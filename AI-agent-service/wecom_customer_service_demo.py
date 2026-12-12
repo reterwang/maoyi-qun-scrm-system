@@ -114,6 +114,7 @@ PACKAGED_CONFIG_PATH = RESOURCE_DIR / "customer_service_config.packaged.json"
 LOG_DIR = BASE_DIR / "logs"
 UPLOAD_DIR = BASE_DIR / "uploads"
 MANUAL_REPLY_UPLOAD_DIR = UPLOAD_DIR / "manual_reply"
+QUICK_REPLY_UPLOAD_DIR = UPLOAD_DIR / "quick_reply"
 DEFAULT_MEDIA_DIR = BASE_DIR / "media"
 
 
@@ -153,6 +154,14 @@ HIGH_INTENT_VERSIONED_CONFIG = {
 # so every account sees the same immutable history without persisting it into
 # the editable customer_service_config.json file.
 VERSION_HISTORY = [
+    {
+        "version": "1.0.102", "date": "2026-12-12", "title": "进群咨询自动发图",
+        "changes": [
+            "私聊内客服号欢迎语命中指定关键词后，商户消息再命中进群关键词时，自动按顺序发送两张图片。",
+            "图片分两条发送且不带文字，每次欢迎语对应的咨询只触发一次，命中后不调用 AI。",
+            "系统设置新增快捷触发页签，支持欢迎语关键词、进群关键词和两张图片上传配置。",
+        ],
+    },
     {
         "version": "1.0.100", "date": "2026-12-10", "title": "会话已读与查看状态分离",
         "changes": [
@@ -694,6 +703,11 @@ DEFAULT_CONFIG = {
     ],
     "confirm_ack_enabled": False,
     "confirm_ack_reply": "好的",
+    "quick_reply_enabled": False,
+    "quick_reply_welcome_keyword": "",
+    "quick_reply_join_keywords": [],
+    "quick_reply_images": [],
+    "quick_reply_image_send_gap_seconds": 1.0,
     "issue_tracking_enabled": True,
     "issue_keywords": [
         "怎么",
@@ -1068,6 +1082,7 @@ def save_state():
 def ensure_runtime_files():
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     MANUAL_REPLY_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    QUICK_REPLY_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     local_media_directory().mkdir(parents=True, exist_ok=True)
     if not CONFIG_PATH.exists():
         with CONFIG_PATH.open("w", encoding="utf-8") as file:
@@ -9196,6 +9211,212 @@ def save_manual_reply_images(images):
     return saved
 
 
+QUICK_REPLY_RULE = "quick_reply_join_images"
+
+
+def quick_reply_image_paths():
+    """Return the configured quick-reply image files in fixed send order."""
+    paths = [str(item or "").strip() for item in (CONFIG.get("quick_reply_images") or [])]
+    return [path for path in paths if path]
+
+
+def quick_reply_join_keyword_hit(content):
+    text = str(content or "").strip()
+    if not text:
+        return False
+    keywords = CONFIG.get("quick_reply_join_keywords") or []
+    return any(str(keyword or "").strip() and str(keyword).strip() in text for keyword in keywords)
+
+
+def quick_reply_welcome_keyword_row(conversation_id):
+    """Return the latest outbound welcome row containing the configured keyword."""
+    keyword = str(CONFIG.get("quick_reply_welcome_keyword") or "").strip()
+    if not keyword or not conversation_id:
+        return None
+    with closing(db_connect()) as conn:
+        row = conn.execute(
+            "SELECT id, message_id, received_at FROM messages "
+            "WHERE conversation_id = ? AND direction = 'out' AND instr(content, ?) > 0 "
+            "ORDER BY id DESC LIMIT 1",
+            (conversation_id, keyword),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def quick_reply_join_already_triggered(conversation_id, welcome_row):
+    """Block only when this exact welcome (consultation) was already answered.
+
+    Each new consultation resends the welcome, so deduplication is anchored to
+    the latest matching welcome row instead of the conversation id. Repeated
+    consultations in one conversation can therefore trigger again, while a
+    merchant asking twice after the same welcome still receives one send.
+    """
+    if not welcome_row:
+        return True
+    with closing(db_connect()) as conn:
+        row = conn.execute(
+            """
+            SELECT 1 FROM reply_records
+            WHERE conversation_id = ?
+              AND rule = ?
+              AND status IN ('sent', 'simulated', 'sending', 'partial')
+              AND (
+                    json_extract(result, '$.welcome_message_row_id') = ?
+                    OR (
+                        json_extract(result, '$.welcome_message_row_id') IS NULL
+                        AND created_at >= ?
+                    )
+              )
+            LIMIT 1
+            """,
+            (
+                conversation_id,
+                QUICK_REPLY_RULE,
+                int(welcome_row["id"]),
+                int(welcome_row.get("received_at") or 0),
+            ),
+        ).fetchone()
+    return row is not None
+
+
+def quick_reply_should_trigger(conversation_id, content):
+    """Return the matched welcome row when all local gates pass, else None."""
+
+    def reject(reason, extra=None):
+        log_event(
+            "quick_reply_check_failed",
+            {"conversation_id": conversation_id, "reason": reason, **(extra or {})},
+        )
+        return None
+
+    # Feature off, group chats and the personal channel are normal traffic;
+    # keep the event log quiet and only report join-intent blocks below.
+    if not CONFIG.get("quick_reply_enabled") or not is_private_chat(conversation_id) or personal_wechat_enabled():
+        return None
+    if not quick_reply_join_keyword_hit(content):
+        return None
+    welcome_row = quick_reply_welcome_keyword_row(conversation_id)
+    if not welcome_row:
+        return reject(
+            "welcome_keyword_miss",
+            {"welcome_keyword": str(CONFIG.get("quick_reply_welcome_keyword") or "")[:60]},
+        )
+    if quick_reply_join_already_triggered(conversation_id, welcome_row):
+        return reject("already_triggered", {"welcome_message_row_id": welcome_row["id"]})
+    paths = quick_reply_image_paths()
+    if len(paths) != 2 or not all(Path(path).is_file() for path in paths):
+        return reject("images_not_ready", {"configured_paths": len(paths)})
+    return welcome_row
+
+
+def send_quick_reply_images(conversation_id, message_ids=None, welcome_row=None):
+    """Send the two configured quick-reply images, in order, with no text."""
+    paths = quick_reply_image_paths()
+    if len(paths) != 2 or not all(Path(path).is_file() for path in paths):
+        raise ValueError("quick reply images are not fully configured")
+    result = {
+        "send_mode": "quick_reply",
+        "images": [],
+        "welcome_message_row_id": int(welcome_row["id"]) if welcome_row else None,
+    }
+    if dry_run_enabled():
+        result.update({"would_send": True, "send_type": "simulated"})
+        add_reply_record(
+            conversation_id, message_ids, rule=QUICK_REPLY_RULE,
+            reply_content="[图片] 2 张", status="simulated",
+            result=json.dumps(result, ensure_ascii=False),
+        )
+        return result
+    row_id = add_reply_record(
+        conversation_id, message_ids, rule=QUICK_REPLY_RULE,
+        reply_content="[图片] 2 张", status="sending",
+        result=json.dumps(result, ensure_ascii=False),
+    )
+    completed = 0
+    send_error = None
+    try:
+        for index, path in enumerate(paths, start=1):
+            if index > 1:
+                time.sleep(max(0.0, float(CONFIG.get("quick_reply_image_send_gap_seconds") or 1.0)))
+            image_result = send_image(conversation_id, path)
+            result["images"].append({"file_path": path, "response": image_result})
+            completed += 1
+            log_event(
+                "quick_reply_image_sent",
+                {
+                    "conversation_id": conversation_id,
+                    "index": index,
+                    "file_path": path,
+                    "message_id": extract_outbound_message_id(image_result),
+                },
+            )
+        status = "sent"
+        mark_replied(conversation_id)
+    except Exception as exc:
+        send_error = exc
+        status = "partial" if completed else "failed"
+        log_event(
+            "quick_reply_image_send_error",
+            {
+                "conversation_id": conversation_id,
+                "completed": completed,
+                "error_type": type(exc).__name__,
+                "error": str(exc),
+            },
+        )
+    try:
+        update_reply_record_status(
+            row_id, status,
+            result=json.dumps(result, ensure_ascii=False),
+            error=str(send_error) if send_error else None,
+            sent_at=int(now_ts()),
+        )
+    except Exception as exc:
+        log_event("quick_reply_post_send_error", {"reply_record_id": row_id, "error_type": type(exc).__name__})
+    if send_error:
+        log_event("quick_reply_send_failed", {
+            "conversation_id": conversation_id, "status": status,
+            "completed": completed, "error": str(send_error),
+        })
+    return result
+
+
+def save_quick_reply_images(images):
+    """Persist exactly two uploaded quick-reply images with fixed send order."""
+    if not isinstance(images, list) or len(images) != 2:
+        raise ValueError("快捷触发需要两张图片")
+    max_bytes = max(1, int(CONFIG.get("manual_reply_max_image_bytes") or 8 * 1024 * 1024))
+    saved = []
+    for index, item in enumerate(images, start=1):
+        if not isinstance(item, dict):
+            raise ValueError("快捷触发图片格式无效")
+        data_url = str(item.get("data_url") or item.get("data") or "")
+        content_type = str(item.get("content_type") or item.get("type") or "")
+        name = str(item.get("name") or f"quick_reply_{index}")
+        if "," in data_url and data_url.strip().lower().startswith("data:"):
+            header, encoded = data_url.split(",", 1)
+            if not content_type and ";" in header:
+                content_type = header[5:].split(";", 1)[0]
+        else:
+            encoded = data_url
+        if content_type and not content_type.lower().startswith("image/"):
+            raise ValueError(f"不支持的图片类型：{name}")
+        try:
+            raw = base64.b64decode(encoded, validate=True)
+        except Exception as exc:
+            raise ValueError(f"图片数据无效：{name}") from exc
+        if not raw:
+            raise ValueError(f"图片内容为空：{name}")
+        if len(raw) > max_bytes:
+            raise ValueError(f"图片过大：{name}")
+        suffix = manual_reply_image_extension(content_type, name)
+        QUICK_REPLY_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+        file_path = QUICK_REPLY_UPLOAD_DIR / f"quick_reply_{index}{suffix}"
+        file_path.write_bytes(raw)
+        saved.append(str(file_path))
+    return saved
+
+
 def record_sent_image_media(conversation_id, image, response):
     """Map an already-saved manual reply image to its outbound message."""
     path = Path(str((image or {}).get("file_path") or "")).resolve()
@@ -12613,6 +12834,18 @@ def process_task(task):
         log_event("reply_skipped", {**details, "reason": "internal_replied_before_ai"})
         print(f"skip reply: internal replied before ai {conversation_id}")
         return
+    quick_reply_welcome_row = quick_reply_should_trigger(conversation_id, cleaned_content)
+    if quick_reply_welcome_row:
+        send_quick_reply_images(conversation_id, task.get("message_ids"), quick_reply_welcome_row)
+        log_event(
+            "quick_reply_triggered",
+            {
+                **details,
+                "rule": QUICK_REPLY_RULE,
+                "welcome_message_row_id": quick_reply_welcome_row["id"],
+            },
+        )
+        return
     handoff_required = False
     handoff_reason = ""
     reply_meta = {}
@@ -14165,9 +14398,11 @@ DASHBOARD_HTML = r"""<!doctype html>
     .history-footer { flex: 0 0 auto; padding: 10px 18px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; }
     .settings-head { flex: 0 0 auto; min-height: 64px; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
     .settings-scroll { flex: 1 1 auto; overflow: auto; }
-    .settings-nav { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--line); background: #fff; }
+    .settings-nav { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border-bottom: 1px solid var(--line); background: #fff; }
     .settings-tab { border: 0; border-radius: 0; border-bottom: 2px solid transparent; padding: 10px 4px; color: var(--muted); font-size: 12px; }
     .settings-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--accent-soft); }
+    .quick-reply-previews { display: flex; gap: 8px; margin: 6px 0 0; }
+    .quick-reply-previews img { width: 96px; height: 96px; object-fit: cover; border: 1px solid var(--line); border-radius: 8px; background: #f5f6f8; }
     .settings-section { padding-top: 4px; }
     .settings-section.hidden { display: none; }
     .settings-drawer.version-tab-active .settings-footer { display: none; }
@@ -14721,7 +14956,7 @@ DASHBOARD_HTML = r"""<!doctype html>
     .history-footer { flex: 0 0 auto; padding: 10px 18px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; }
     .settings-head { flex: 0 0 auto; min-height: 64px; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
     .settings-scroll { flex: 1 1 auto; overflow: auto; }
-    .settings-nav { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--line); background: #fff; }
+    .settings-nav { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border-bottom: 1px solid var(--line); background: #fff; }
     .settings-tab { border: 0; border-radius: 0; border-bottom: 2px solid transparent; padding: 10px 4px; color: var(--muted); font-size: 12px; }
     .settings-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--accent-soft); }
     .settings-section { padding-top: 4px; }
@@ -15663,8 +15898,25 @@ DASHBOARD_HTML = r"""<!doctype html>
         </div>
         <label>上下文消息条数</label>
         <input id="qualityContextLimit" type="number" min="1">
+        <hr style="margin:16px 0">
+        <strong>快捷触发</strong>
+        <label class="check"><input id="quickReplyEnabled" type="checkbox"> 进群咨询自动发图</label>
+        <div class="hint">仅私聊生效：客服号发出的欢迎语命中“欢迎语关键词”后，商户消息再命中“进群关键词”时，自动按顺序发送两张图片；每次欢迎语对应的咨询只触发一次，命中后不调用 AI。图片分两条发送且不带文字。</div>
+        <label>欢迎语关键词</label>
+        <input id="quickReplyWelcomeKeyword" placeholder="欢迎语中出现的一段词">
+        <label>进群关键词，每行一个</label>
+        <textarea id="quickReplyJoinKeywords" placeholder="怎么进群&#10;侠客联盟"></textarea>
+        <div class="grid2">
+          <div><label>图片一（先发）</label><input id="quickReplyImage1" type="file" accept="image/*"></div>
+          <div><label>图片二（后发）</label><input id="quickReplyImage2" type="file" accept="image/*"></div>
+        </div>
+        <div class="quick-reply-previews">
+          <img id="quickReplyImage1Preview" alt="图片一预览" style="display:none">
+          <img id="quickReplyImage2Preview" alt="图片二预览" style="display:none">
+        </div>
       </div>
     </div>
+
     <div class="settings-footer">
       <span id="configHint" class="top-notice">修改后点击保存，当前进程会立即热加载。</span>
       <button id="saveConfigBtn" class="primary" type="button">保存设置</button>
@@ -16940,6 +17192,7 @@ DASHBOARD_HTML = r"""<!doctype html>
         ["smart-pick", "挑货"],
         ["runtime", "Runtime"],
         ["quality", "质量"],
+        ["quick", "快捷触发"],
         ["version", "版本"]
       ];
       const source = Array.from(container.children);
@@ -16953,6 +17206,7 @@ DASHBOARD_HTML = r"""<!doctype html>
         if (headingIndex <= 2) return headingIndex;
         if (headingIndex === 3) return 3;
         if (headingIndex <= 6) return 4;
+        if (headingIndex === 8) return 6;
         return 5;
       };
       source.forEach((node) => {
@@ -18107,6 +18361,10 @@ DASHBOARD_HTML = r"""<!doctype html>
       $("internalSenderPauseSeconds").value = config.merchant_unanswered_timeout_seconds ?? config.internal_sender_pause_seconds ?? 300;
       $("confirmAckEnabled").checked = !!config.confirm_ack_enabled;
       $("confirmAckReply").value = config.confirm_ack_reply || "好的";
+      $("quickReplyEnabled").checked = !!config.quick_reply_enabled;
+      $("quickReplyWelcomeKeyword").value = config.quick_reply_welcome_keyword || "";
+      $("quickReplyJoinKeywords").value = (config.quick_reply_join_keywords || []).join("\n");
+      renderQuickReplyPreviews(config.quick_reply_images || []);
       $("aiRuntimeUrl").value = config.ai_runtime_url || "http://192.168.24.70:18119";
       updateKnowledgeReviewTarget($("aiRuntimeUrl").value);
       $("aiRuntimeTimeoutSeconds").value = config.ai_runtime_timeout_seconds || 240;
@@ -18228,6 +18486,9 @@ DASHBOARD_HTML = r"""<!doctype html>
         merchant_unanswered_timeout_seconds: Number($("internalSenderPauseSeconds").value || 0),
         confirm_ack_enabled: $("confirmAckEnabled").checked,
         confirm_ack_reply: $("confirmAckReply").value.trim() || "好的",
+        quick_reply_enabled: $("quickReplyEnabled").checked,
+        quick_reply_welcome_keyword: $("quickReplyWelcomeKeyword").value.trim(),
+        quick_reply_join_keywords: $("quickReplyJoinKeywords").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
         ai_runtime_url: normalizedRuntimeUrl,
         ai_runtime_timeout_seconds: Number($("aiRuntimeTimeoutSeconds").value || 240),
         issue_tracking_enabled: $("issueTrackingEnabled").checked,
@@ -18299,15 +18560,38 @@ DASHBOARD_HTML = r"""<!doctype html>
       if (Object.values(highIntentSecrets).some(Boolean)) next._high_intent_secrets = highIntentSecrets;
       const dashboardConfigPassword = $("dashboardConfigPassword").value.trim();
       if (dashboardConfigPassword) next.dashboard_config_password = dashboardConfigPassword;
+      let configPasswordValue = "";
       if (config.dashboard_config_password_configured) {
         const password = prompt("请输入配置保存密码");
         if (password === null) {
           $("configHint").textContent = "已取消保存";
           return;
         }
+        configPasswordValue = password;
         next["_config_password"] = password;
       }
+      const quickReplyFiles = [$("quickReplyImage1").files[0], $("quickReplyImage2").files[0]];
+      if (quickReplyFiles.some(Boolean)) {
+        if (!quickReplyFiles.every(Boolean)) {
+          throw new Error("快捷触发图片需同时选择两张");
+        }
+        const images = [];
+        for (const file of quickReplyFiles) {
+          images.push(await readManualReplyImage(file));
+        }
+        const uploaded = await api("/api/quick-reply/images", {
+          method: "POST",
+          body: JSON.stringify({
+            images,
+            ...(configPasswordValue ? { _config_password: configPasswordValue } : {})
+          })
+        });
+        next.quick_reply_images = uploaded.paths || [];
+      }
       config = await api("/api/config", { method: "POST", body: JSON.stringify(next) });
+      $("quickReplyImage1").value = "";
+      $("quickReplyImage2").value = "";
+      renderQuickReplyPreviews(config.quick_reply_images || []);
       $("imageRecognitionModel").value = config.image_recognition_model || "deepseek-v4-flash-vision-exp";
       $("imageRecognitionToken").value = "";
       $("imageRecognitionToken").placeholder = config.image_recognition_token_configured ? "已加密保存，留空则保留" : "未配置";
@@ -19159,6 +19443,32 @@ DASHBOARD_HTML = r"""<!doctype html>
         reader.readAsDataURL(file);
       });
     }
+
+    function renderQuickReplyPreviews(paths) {
+      [0, 1].forEach((index) => {
+        const preview = $(`quickReplyImage${index + 1}Preview`);
+        if (!preview) return;
+        const path = (paths || [])[index];
+        preview.src = path ? `/api/quick-reply/image?index=${index}&v=${encodeURIComponent(String(path))}` : "";
+        preview.style.display = path ? "" : "none";
+      });
+    }
+
+    function bindQuickReplyImageInputs() {
+      ["quickReplyImage1", "quickReplyImage2"].forEach((id, index) => {
+        const input = $(id);
+        const preview = $(`quickReplyImage${index + 1}Preview`);
+        if (!input || !preview) return;
+        input.addEventListener("change", () => {
+          const file = input.files && input.files[0];
+          if (file) {
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "";
+          }
+        });
+      });
+    }
+    bindQuickReplyImageInputs();
 
     function renderManualReplyImages() {
       const box = $("manualReplyImagePreviews");
@@ -24554,6 +24864,19 @@ class CallbackHandler(BaseHTTPRequestHandler):
             self.write_json(public_config())
             return
 
+        if path == "/api/quick-reply/image":
+            try:
+                index = int((query.get("index") or ["0"])[0])
+                paths = quick_reply_image_paths()
+                if index not in (0, 1) or index >= len(paths):
+                    self.write_json({"error": "quick reply image not configured"}, status=404)
+                    return
+                raw = Path(paths[index]).read_bytes()
+                self.write_bytes(raw, content_type=media_content_type(raw), cache_control="private, no-store")
+            except (OSError, ValueError, TypeError):
+                self.write_json({"error": "quick reply image unavailable"}, status=404)
+            return
+
         if path == "/api/pick-group-settings":
             self.write_json(pick_group_settings())
             return
@@ -25778,6 +26101,19 @@ class CallbackHandler(BaseHTTPRequestHandler):
                 save_config(payload)
                 self.write_json(public_config())
             except (json.JSONDecodeError, ValueError, OSError, LocalSecretError) as exc:
+                self.write_json({"error": str(exc)}, status=400)
+            return
+
+        if path == "/api/quick-reply/images":
+            try:
+                payload = self.read_json_body()
+                password_ok, password_error = verify_config_save_password(payload)
+                if not password_ok:
+                    self.write_json({"error": password_error}, status=403)
+                    return
+                images = payload.get("images") if isinstance(payload, dict) else None
+                self.write_json({"paths": save_quick_reply_images(images)})
+            except (json.JSONDecodeError, ValueError, OSError) as exc:
                 self.write_json({"error": str(exc)}, status=400)
             return
 
