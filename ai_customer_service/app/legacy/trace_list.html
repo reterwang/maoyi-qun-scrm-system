@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旧 Trace 记录 · AI 客服</title>
+  <style>
+    :root { color-scheme:light; --bg:#f4f6f8; --surface:#fff; --border:#dce3e8; --text:#18242d; --muted:#687783; --accent:#176b52; --danger:#a73532; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; color:var(--text); background:var(--bg); font:14px/1.65 "Microsoft YaHei","Segoe UI",sans-serif; }
+    button,input,select,a { font:inherit; }
+    a { color:var(--accent); text-underline-offset:3px; }
+    button,.button { display:inline-block; padding:7px 13px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text); cursor:pointer; text-decoration:none; }
+    button:hover,.button:hover { background:#eef3f1; }
+    button.primary { color:#fff; background:var(--accent); border-color:var(--accent); }
+    button.primary:hover { background:#125640; }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    :focus-visible { outline:3px solid #9dcbb8; outline-offset:3px; }
+    header { border-bottom:1px solid var(--border); background:var(--surface); }
+    .header-inner,main { max-width:1440px; margin:auto; padding:22px 28px; }
+    .header-inner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
+    h1 { font-size:23px; margin:0; }
+    h2 { font-size:17px; margin:0; }
+    p { margin:0; }
+    .muted,.subline { color:var(--muted); }
+    .subline { margin-top:4px; font-size:12px; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:8px; margin-bottom:18px; }
+    .filters { padding:20px; }
+    .section-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
+    fieldset { min-width:0; padding:0; margin:0; border:0; }
+    .range-buttons { display:flex; flex-wrap:wrap; gap:6px; }
+    .range-buttons button[aria-pressed="true"] { color:var(--accent); border-color:#9dcbb8; background:#eff7f3; }
+    .filter-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px 16px; }
+    .field { min-width:0; }
+    .field.wide { grid-column:span 2; }
+    label { display:block; margin-bottom:5px; font-size:13px; }
+    input,select { width:100%; min-width:0; min-height:39px; border:1px solid #c8d2da; border-radius:6px; background:#fff; color:var(--text); padding:7px 10px; }
+    input[aria-invalid="true"],select[aria-invalid="true"] { border-color:var(--danger); }
+    input:disabled,select:disabled { background:#f7f9fa; color:var(--muted); }
+    .filter-note { margin-top:12px; color:var(--muted); font-size:12px; }
+    .filter-actions { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-top:16px; }
+    .notice { margin-top:14px; padding:12px 16px; border:1px solid #e4bbb5; border-radius:8px; background:#fff2f0; color:var(--danger); white-space:pre-wrap; overflow-wrap:anywhere; }
+    .results-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:10px; padding:18px 20px; border-bottom:1px solid var(--border); }
+    .total { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
+    .list-message { padding:42px 20px; text-align:center; color:var(--muted); white-space:pre-wrap; overflow-wrap:anywhere; }
+    .list-message.error { color:var(--danger); background:#fffafa; }
+    .list-message.loading::before { content:""; display:inline-block; vertical-align:-3px; width:16px; height:16px; border:2px solid #c7dbd1; border-top-color:var(--accent); border-radius:50%; margin-right:9px; animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .table-scroll { overflow-x:auto; }
+    table { width:100%; min-width:1180px; border-collapse:collapse; table-layout:fixed; text-align:left; }
+    col.time-column { width:195px; }
+    col.account-column { width:195px; }
+    col.status-column { width:98px; }
+    col.action-column { width:98px; }
+    col.duration-column { width:100px; }
+    col.detail-column { width:100px; }
+    th { padding:11px 16px; background:#f7f9fa; color:var(--muted); font-weight:400; font-size:12px; border-bottom:1px solid var(--border); }
+    td { padding:16px; vertical-align:top; border-bottom:1px solid #e8edef; overflow-wrap:anywhere; }
+    tbody tr:last-child td { border-bottom:0; }
+    tbody tr:hover { background:#fafcfb; }
+    .cell-main { font-weight:500; }
+    .cell-meta { display:block; margin-top:5px; font-size:12px; color:var(--muted); white-space:pre-wrap; overflow-wrap:anywhere; }
+    .identifier { font-family:Consolas,"Microsoft YaHei",monospace; font-size:11px; }
+    .question { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; overflow:hidden; max-height:4.95em; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .pill { display:inline-block; font-size:12px; padding:2px 8px; border-radius:12px; color:var(--accent); background:#eaf4ee; }
+    .pill.failed { color:var(--danger); background:#ffede9; }
+    .pill.running { color:#825e1c; background:#fff5d9; }
+    .pill.neutral { color:var(--muted); background:#edf1f3; }
+    .duration { font-variant-numeric:tabular-nums; }
+    .detail-link { white-space:nowrap; }
+    .pagination { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding:16px 20px; border-top:1px solid var(--border); }
+    .page-info { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+    footer { color:var(--muted); font-size:12px; padding-bottom:20px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    @media(max-width:1000px) { .filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:600px) { .header-inner,main { padding:18px 16px; } .filters { padding:16px; } .filter-grid { grid-template-columns:1fr; } .field.wide { grid-column:auto; } .filter-actions { align-items:flex-start; flex-direction:column; } .results-head,.pagination { padding:14px 16px; } }
+    @media(prefers-reduced-motion:reduce) { .list-message.loading::before { animation:none; } }
+    .title-row { display:flex; align-items:center; gap:14px; }
+    .button.version-switch { background:#fff0d6; border-color:#d4a44f; color:#754b00; font-size:12px; font-weight:600; white-space:nowrap; padding:5px 12px; }
+    .button.version-switch:hover { background:#ffe2ad; border-color:#bb8628; }
+    html { scrollbar-gutter:stable; }
+    body.drawer-open { overflow:hidden; }
+    .trace-drawer { position:fixed; inset:0 0 0 auto; margin:0; padding:0; width:min(1120px,calc(100vw - 80px)); max-width:none; height:100vh; max-height:none; border:0; border-left:1px solid var(--border); background:var(--bg); color:var(--text); box-shadow:-12px 0 40px #18242d26; }
+    .trace-drawer[open] { display:flex; flex-direction:column; }
+    .trace-drawer::backdrop { background:#18242d55; }
+    .drawer-toolbar { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 20px; border-bottom:1px solid var(--border); background:var(--surface); }
+    .drawer-title { min-width:0; flex:1; }
+    .drawer-title p { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .drawer-position { color:var(--muted); font-size:12px; white-space:nowrap; }
+    .drawer-body { flex:1; min-height:0; position:relative; }
+    .drawer-frame { display:block; border:0; width:100%; height:100%; background:var(--bg); }
+    .drawer-loading { position:absolute; inset:0; padding:36px 24px; color:var(--muted); background:var(--bg); }
+    .drawer-loading p { margin-bottom:12px; }
+  </style>
+</head>
+<body>
+  <header><div class="header-inner">
+    <div><div class="title-row"><h1>旧 Trace 记录</h1><a id="versionSwitch" class="button version-switch" href="/traces" aria-label="切换新版 Trace">切换新版</a></div><p class="subline">按时间、账号与执行结果查找 AI 请求，进入详情查看执行过程</p></div>
+    <nav class="actions" aria-label="列表操作">
+      <a class="button" href="/flow">流程工作台</a>
+      <a class="button" href="/test">返回测试台</a>
+      <button id="refreshButton" type="button" disabled>刷新列表</button>
+    </nav>
+  </div></header>
+  <main>
+    <section class="panel filters" aria-labelledby="filtersTitle">
+      <form id="filterForm" novalidate>
+        <fieldset id="filterFields">
+          <legend class="sr-only">Trace 列表筛选</legend>
+          <div class="section-head">
+            <h2 id="filtersTitle">筛选记录</h2>
+            <div class="range-buttons" role="group" aria-label="快捷时间范围">
+              <button id="range24" type="button" data-hours="24" aria-pressed="false">最近24小时</button>
+              <button id="range7" type="button" data-hours="168" aria-pressed="false">最近7天</button>
+              <button id="rangeAll" type="button" data-hours="all" aria-pressed="false">全部</button>
+            </div>
+          </div>
+          <div class="filter-grid">
+            <div class="field"><label for="startedAfter">开始时间（从）</label><input id="startedAfter" name="started_after" type="datetime-local" step="0.001" aria-describedby="timezoneNote"></div>
+            <div class="field"><label for="startedBefore">结束时间（至）</label><input id="startedBefore" name="started_before" type="datetime-local" step="0.001" aria-describedby="timezoneNote"></div>
+            <div class="field"><label for="accountId">来源账号（选择或输入 ID）</label><input id="accountId" name="account_id" type="text" list="accountOptions" placeholder="全部来源账号" maxlength="256" autocomplete="off" spellcheck="false" aria-describedby="accountHint"><datalist id="accountOptions"></datalist><p id="accountHint" class="subline" role="status">正在读取已有来源账号…</p></div>
+            <div class="field"><label for="traceStatus">执行状态</label><select id="traceStatus" name="status"><option value="">全部状态</option value="running">运行中</option><option value="completed">已完成</option><option value="failed">失败</option></select></div>
+            <div class="field"><label for="finalAction">最终动作</label><select id="finalAction" name="final_action"><option value="">全部动作</option><option value="reply">回复</option><option value="clarify">追问</option><option value="transfer">转人工</option><option value="reject">拒绝</option><option value="no_reply">无需回复</option></select></div>
+            <div class="field wide"><label for="keyword">关键词</label><input id="keyword" name="q" type="search" placeholder="搜索问题 / 会话 / Trace ID" autocomplete="off"></div>
+            <div class="field"><label for="pageSize">每页条数</label><select id="pageSize" name="page_size"><option value="25">25 条 / 页</option><option value="50">50 条 / 页</option></select></div>
+          </div>
+          <p id="timezoneNote" class="filter-note">时间范围按 Trace 开始时间筛选；输入和列表显示使用浏览器本地时区，查询时转换为 UTC。</p>
+          <p class="filter-note">来源账号表示哪一个 SCRM／工作台账号提交了问题，按 account_id 精确筛选；留空查看全部。账号仅作留档标签，不限制 AI 使用。</p>
+          <div class="filter-actions">
+            <div class="actions"><button id="queryButton" class="primary" type="submit">查询</button><button id="resetButton" type="button">重置</button></div>
+            <p class="subline">修改筛选后点击查询；刷新保留已查询的筛选和固定时间范围。</p>
+          </div>
+        </fieldset>
+        <div id="filterNotice" class="notice" role="alert" hidden></div>
+      </form>
+    </section>
+    <section id="results" class="panel" aria-labelledby="resultsTitle" aria-busy="false">
+      <div class="results-head"><h2 id="resultsTitle">执行记录</h2><p id="totalCount" class="total" aria-live="polite">总计 —</p></div>
+      <p id="listMessage" class="list-message" role="status" aria-live="polite">尚未查询执行记录。</p>
+      <div id="tableWrap" class="table-scroll" role="region" aria-label="Trace 执行记录表，可横向滚动" tabindex="0" hidden>
+        <table>
+          <caption class="sr-only">Trace 列表：时间、来源账号、问题摘要、执行状态、最终动作、耗时和详情入口</caption>
+          <colgroup><col class="time-column"><col class="account-column"><col><col class="status-column"><col class="action-column"><col class="duration-column"><col class="detail-column"></colgroup>
+          <thead><tr><th scope="col">时间（本地）</th><th scope="col">来源账号</th><th scope="col">问题摘要 / Trace / 会话</th><th scope="col">执行状态</th><th scope="col">最终动作</th><th scope="col">耗时</th><th scope="col">查看详情</th></tr></thead>
+          <tbody id="traceRows"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <p id="pageInfo" class="page-info">第 1 页 · 每页 25 条</p>
+        <nav class="actions" aria-label="列表分页"><button id="previousButton" type="button" disabled>上一页</button><button id="nextButton" type="button" disabled>下一页</button></nav>
+      </div>
+    </section>
+    <footer>此页仅读取 Trace 列表摘要；进入详情后查看执行过程。</footer>
+    <noscript><p class="notice">请启用 JavaScript 以查询 Trace 列表。</p></noscript>
+  </main>
+  <dialog id="traceDrawer" class="trace-drawer" aria-labelledby="drawerTitle" aria-modal="true">
+    <div class="drawer-toolbar">
+      <div class="drawer-title"><h2 id="drawerTitle">Trace 详情</h2><p id="drawerQuestion" class="subline"></p></div>
+      <div class="actions" aria-label="详情操作">
+        <button id="drawerPrevious" type="button">上一条</button><span id="drawerPosition" class="drawer-position" aria-live="polite"></span><button id="drawerNext" type="button">下一条</button>
+        <a id="drawerOpen" class="button" target="_blank" rel="noopener noreferrer">独立打开</a>
+        <button id="drawerClose" type="button" aria-label="关闭 Trace 详情" autofocus>关闭</button>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <div id="drawerFrameHost" class="drawer-frame"></div>
+      <div id="drawerLoading" class="drawer-loading"><p id="drawerMessage" role="status">正在加载详情…</p><button id="drawerRetry" type="button" hidden>重试加载</button></div>
+    </div>
+  </dialog>
+  <script>
+    "use strict";
+    const USER_CONFIG = Object.freeze({listEndpoint:"/api/legacy/traces", listPath:"/traces/legacy", defaultPageSize:25, timeoutMs:20000});
+    const $ = id => document.getElementById(id);
+    const statusLabels = Object.freeze({running:"运行中", completed:"已完成", failed:"失败"});
+    const actionLabels = Object.freeze({reply:"回复", clarify:"追问", transfer:"转人工", reject:"拒绝", no_reply:"无需回复"});
+    const fieldIds = {started_after:"startedAfter", started_before:"startedBefore", account_id:"accountId", status:"traceStatus", final_action:"finalAction", q:"keyword", page_size:"pageSize"};
+    const fieldLabels = {started_after:"开始时间", started_before:"结束时间", account_id:"来源账号 ID", status:"执行状态", final_action:"最终动作", q:"关键词", page:"页码", page_size:"每页条数"};
+    let appliedState = null;
+    let lastResult = null;
+    let loading = false;
+    let requestEpoch = 0;
+    let activeRequest = null;
+    let accountRequest = null;
+    let accountTimer = null;
+    let accountEpoch = 0;
+    let drawerItems = [], drawerLinks = [];
+    let drawerIndex = -1, drawerEpoch = 0, drawerTimer = null, drawerReturnTarget = null;
+
+    function finishDrawerClose() {
+      if ($("traceDrawer").open || drawerIndex < 0) return;
+      drawerEpoch += 1;
+      clearTimeout(drawerTimer);
+      $("drawerFrameHost").replaceChildren();
+      document.body.classList.remove("drawer-open");
+      if (drawerLinks[drawerIndex]) drawerLinks[drawerIndex].setAttribute("aria-expanded", "false");
+      drawerIndex = -1;
+      const target = drawerReturnTarget && drawerReturnTarget.isConnected ? drawerReturnTarget : $("tableWrap");
+      target.focus({preventScroll:true});
+      drawerReturnTarget = null;
+    }
+    function closeTraceDrawer() {
+      if ($("traceDrawer").open) $("traceDrawer").close();
+      finishDrawerClose();
+    }
+    function loadDrawerTrace(index) {
+      if (index < 0 || index >= drawerItems.length) return;
+      if (drawerLinks[drawerIndex]) drawerLinks[drawerIndex].setAttribute("aria-expanded", "false");
+      drawerIndex = index;
+      drawerReturnTarget = drawerLinks[index];
+      if (drawerReturnTarget) drawerReturnTarget.setAttribute("aria-expanded", "true");
+      const record = drawerItems[index];
+      $("drawerQuestion").textContent = record.query || record.trace_id;
+      $("drawerQuestion").title = record.query || record.trace_id;
+      $("drawerPosition").textContent = (index + 1) + " / " + drawerItems.length;
+      $("drawerPrevious").disabled = index === 0;
+      $("drawerNext").disabled = index === drawerItems.length - 1;
+      const url = new URL(drawerLinks[index].href, location.origin);
+      $("drawerOpen").href = url.href;
+      url.searchParams.set("embed", "1");
+      const epoch = ++drawerEpoch;
+      clearTimeout(drawerTimer);
+      $("drawerLoading").hidden = false;
+      $("drawerMessage").textContent = "正在加载详情…";
+      $("drawerRetry").hidden = true;
+      const frame = element("iframe", null, "drawer-frame");
+      frame.title = "Trace 详情：" + (record.query || record.trace_id);
+      const failed = message => {
+        if (epoch !== drawerEpoch) return;
+        clearTimeout(drawerTimer);
+        $("drawerLoading").hidden = false;
+        $("drawerMessage").textContent = message;
+        $("drawerRetry").hidden = false;
+      };
+      frame.addEventListener("load", () => {
+        if (epoch !== drawerEpoch || !$("traceDrawer").open) return;
+        try {
+          if (frame.contentWindow.location.href === "about:blank") return;
+          if (!frame.contentDocument.getElementById("notice")) {
+            failed("详情页暂时无法加载，可重试或独立打开。"); return;
+          }
+          frame.contentDocument.addEventListener("keydown", event => {
+            if (event.key === "Escape" && !event.isComposing) { event.preventDefault(); closeTraceDrawer(); }
+          }, true);
+          clearTimeout(drawerTimer);
+          $("drawerLoading").hidden = true;
+        } catch (_) { failed("详情页无法在侧栏中读取，可独立打开查看。"); }
+      });
+      frame.addEventListener("error", () => failed("详情页加载失败，可重试或独立打开。"));
+      drawerTimer = setTimeout(() => failed("详情页加载超时，可重试或独立打开。"), USER_CONFIG.timeoutMs);
+      frame.src = url.href;
+      $("drawerFrameHost").replaceChildren(frame);
+    }
+    function openTraceDrawer(index) {
+      if (!$("traceDrawer").open) {
+        document.body.classList.add("drawer-open");
+        $("traceDrawer").showModal();
+      }
+      loadDrawerTrace(index);
+      $("drawerClose").focus({preventScroll:true});
+    }
+    $("drawerClose").addEventListener("click", closeTraceDrawer);
+    $("traceDrawer").addEventListener("cancel", event => { event.preventDefault(); closeTraceDrawer(); });
+    $("traceDrawer").addEventListener("close", finishDrawerClose);
+    let drawerBackdropPressed = false;
+    $("traceDrawer").addEventListener("pointerdown", event => {
+      const rect = $("traceDrawer").getBoundingClientRect();
+      drawerBackdropPressed = event.target === $("traceDrawer") && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom);
+    });
+    $("traceDrawer").addEventListener("click", event => {
+      if (drawerBackdropPressed && event.target === $("traceDrawer")) closeTraceDrawer();
+      drawerBackdropPressed = false;
+    });
+    $("drawerPrevious").addEventListener("click", () => loadDrawerTrace(drawerIndex - 1));
+    $("drawerNext").addEventListener("click", () => loadDrawerTrace(drawerIndex + 1));
+    $("drawerRetry").addEventListener("click", () => loadDrawerTrace(drawerIndex));
+
+    async function loadAccountOptions() {
+      const epoch = ++accountEpoch;
+      if (accountRequest) accountRequest.abort();
+      const controller = new AbortController();
+      accountRequest = controller;
+      const timer = setTimeout(() => controller.abort(), USER_CONFIG.timeoutMs);
+      const params = new URLSearchParams({q: $("accountId").value.trim(), limit:"200"});
+      try {
+        const response = await fetch("/api/legacy/traces/accounts?" + params.toString(), {cache:"no-store", signal:controller.signal});
+        if (!response.ok) throw new Error("来源账号列表暂时不可用，仍可输入完整账号 ID 查询。");
+        const payload = await response.json();
+        if (epoch !== accountEpoch) return;
+        if (!payload || !Array.isArray(payload.items)) throw new Error("来源账号列表格式异常，仍可手动输入账号 ID。");
+        const fragment = document.createDocumentFragment();
+        for (const item of payload.items) {
+          if (!item || typeof item.account_id !== "string") continue;
+          const option = element("option", (item.account_id === "anonymous" ? "匿名来源" : item.account_id) + " · " + item.trace_count + " 条记录");
+          option.value = item.account_id;
+          fragment.append(option);
+        }
+        $("accountOptions").replaceChildren(fragment);
+        $("accountHint").textContent = payload.items.length
+          ? "可选择已有来源账号或输入完整 ID；留空查看全部账号。"
+          : "未找到匹配的历史账号，可输入完整 ID 查询；留空查看全部。";
+      } catch (error) {
+        if (epoch === accountEpoch && error.name !== "AbortError") $("accountHint").textContent = error.message || "账号选项加载失败，仍可手动输入。";
+      } finally {
+        clearTimeout(timer);
+        if (epoch === accountEpoch) accountRequest = null;
+      }
+    }
+
+    function hasOwn(object, key) { return Object.prototype.hasOwnProperty.call(object, key); }
+    function element(tag, text, className = "") {
+      const node = document.createElement(tag);
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      if (className) node.className = className;
+      return node;
+    }
+    function scalar(value) { return typeof value === "string" || (typeof value === "number" && Number.isFinite(value)) ? String(value) : ""; }
+    function pad(value, width = 2) { return String(value).padStart(width, "0"); }
+    function localInputValue(iso) {
+      if (!iso) return "";
+      const date = new Date(iso);
+      return pad(date.getFullYear(), 4) + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) + "T" + pad(date.getHours()) + ":" + pad(date.getMinutes()) + ":" + pad(date.getSeconds()) + "." + pad(date.getMilliseconds(), 3);
+    }
+    function isCalendarDate(year, month, day) {
+      const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+      const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      return year >= 1 && year <= 9999 && month >= 1 && month <= 12 && day >= 1 && day <= days[month - 1];
+    }
+    // Validate before formatting: invalid URL dates must never reach datetime-local or toISOString().
+    function parseUrlTime(value) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|[+-]\d{2}:\d{2})$/.exec(value);
+      if (!match || !isCalendarDate(Number(match[1]), Number(match[2]), Number(match[3])) || Number(match[4]) > 23 || Number(match[5]) > 59 || Number(match[6]) > 59) return null;
+      if (match[8] !== "Z" && (Number(match[8].slice(1, 3)) > 23 || Number(match[8].slice(4, 6)) > 59)) return null;
+      const date = new Date(value);
+      if (!Number.isFinite(date.getTime()) || date.getFullYear() < 1 || date.getFullYear() > 9999) return null;
+      return date.toISOString();
+    }
+    function recentRange(hours) {
+      const now = Date.now();
+      return {started_after:new Date(now - hours * 3600000).toISOString(), started_before:new Date(now).toISOString()};
+    }
+    function defaultState() {
+      return {...recentRange(24), account_id:"", status:"", final_action:"", q:"", page:1, page_size:USER_CONFIG.defaultPageSize};
+    }
+    function clearValidation() {
+      $("filterNotice").hidden = true;
+      $("filterNotice").textContent = "";
+      for (const id of Object.values(fieldIds)) $(id).removeAttribute("aria-invalid");
+    }
+    function showValidation(issues, prefix = "") {
+      $("filterNotice").textContent = prefix + issues.map(issue => issue.message).join("\n");
+      $("filterNotice").hidden = false;
+      for (const issue of issues) if (hasOwn(fieldIds, issue.key)) $(fieldIds[issue.key]).setAttribute("aria-invalid", "true");
+    }
+    function readUrlState() {
+      const params = new URLSearchParams(location.search);
+      if (!params.toString()) return {state:defaultState(), issues:[]};
+      const issues = [];
+      const state = {started_after:"", started_before:"", account_id:"", status:"", final_action:"", q:"", page:1, page_size:USER_CONFIG.defaultPageSize};
+      const values = {};
+      for (const key of Object.keys(fieldLabels)) {
+        const entries = params.getAll(key);
+        if (entries.length > 1) issues.push({key, message:fieldLabels[key] + "参数重复，请重新查询。"});
+        values[key] = entries[0] ?? "";
+      }
+      for (const key of ["started_after", "started_before"]) {
+        if (!params.has(key)) continue;
+        const iso = parseUrlTime(values[key]);
+        if (iso === null) issues.push({key, message:fieldLabels[key] + "无效，需为包含时区的有效 ISO 时间；未填入无效时间。"});
+        else state[key] = iso;
+      }
+      for (const key of ["account_id", "q"]) state[key] = values[key];
+      for (const [key, labels] of [["status", statusLabels], ["final_action", actionLabels]]) {
+        if (values[key] && !hasOwn(labels, values[key])) issues.push({key, message:fieldLabels[key] + "参数无效，请重新选择。"});
+        else state[key] = values[key];
+      }
+      if (params.has("page")) {
+        const page = Number(values.page);
+        if (!/^[1-9]\d*$/.test(values.page) || !Number.isSafeInteger(page)) issues.push({key:"page", message:"页码必须是正整数；点击查询可从第 1 页开始。"});
+        else state.page = page;
+      }
+      if (params.has("page_size")) {
+        if (values.page_size !== "25" && values.page_size !== "50") issues.push({key:"page_size", message:"每页条数只能为 25 或 50。"});
+        else state.page_size = Number(values.page_size);
+      }
+      if (state.started_after && state.started_before && Date.parse(state.started_after) >= Date.parse(state.started_before)) issues.push({key:"started_before", message:"结束时间必须晚于开始时间。"});
+      return {state, issues};
+    }
+    function stateParams(state) {
+      const params = new URLSearchParams();
+      for (const key of ["started_after", "started_before", "account_id", "status", "final_action", "q"]) if (state[key] !== "") params.set(key, state[key]);
+      params.set("page", String(state.page));
+      params.set("page_size", String(state.page_size));
+      return params;
+    }
+    function saveUrl(state) {
+      // Keep pagination even for "all time", so an all-time URL is never an empty/default URL.
+      history.replaceState(history.state, "", USER_CONFIG.listPath + "?" + stateParams(state).toString());
+      $("versionSwitch").href = "/traces?" + stateParams(state).toString();
+    }
+    function updateRangeButtons() {
+      const after = $("startedAfter").value;
+      const before = $("startedBefore").value;
+      const duration = after && before ? new Date(before).getTime() - new Date(after).getTime() : NaN;
+      $("range24").setAttribute("aria-pressed", String(duration === 24 * 3600000));
+      $("range7").setAttribute("aria-pressed", String(duration === 168 * 3600000));
+      $("rangeAll").setAttribute("aria-pressed", String(!after && !before));
+    }
+    function fillForm(state) {
+      $("startedAfter").value = localInputValue(state.started_after);
+      $("startedBefore").value = localInputValue(state.started_before);
+      $("accountId").value = state.account_id;
+      $("traceStatus").value = state.status;
+      $("finalAction").value = state.final_action;
+      $("keyword").value = state.q;
+      $("pageSize").value = String(state.page_size);
+      updateRangeButtons();
+    }
+    function readLocalTime(key, issues) {
+      const input = $(fieldIds[key]);
+      const value = input.value;
+      if (input.validity.badInput) { issues.push({key, message:fieldLabels[key] + "不完整或无效，请填写有效的本地时间。"}); return ""; }
+      if (!value) return "";
+      const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/.exec(value);
+      const date = new Date(value);
+      if (!match || !Number.isFinite(date.getTime()) || !isCalendarDate(Number(match[1]), Number(match[2]), Number(match[3])) || date.getFullYear() !== Number(match[1]) || date.getMonth() + 1 !== Number(match[2]) || date.getDate() !== Number(match[3]) || date.getHours() !== Number(match[4]) || date.getMinutes() !== Number(match[5]) || date.getSeconds() !== Number(match[6] || 0) || date.getMilliseconds() !== Number((match[7] || "").padEnd(3, "0"))) {
+        issues.push({key, message:fieldLabels[key] + "无效或处于本地时区的夏令时跳变区间，请重新选择。"});
+        return "";
+      }
+      return new Date(value).toISOString();
+    }
+    function readFormState() {
+      const issues = [];
+      const state = {
+        started_after:readLocalTime("started_after", issues), started_before:readLocalTime("started_before", issues),
+        account_id:$("accountId").value, status:$("traceStatus").value, final_action:$("finalAction").value,
+        q:$("keyword").value.trim(), page:1, page_size:Number($("pageSize").value)
+      };
+      if (state.started_after && state.started_before && Date.parse(state.started_after) >= Date.parse(state.started_before)) issues.push({key:"started_before", message:"结束时间必须晚于开始时间。"});
+      if (state.status && !hasOwn(statusLabels, state.status)) issues.push({key:"status", message:"请选择有效的执行状态。"});
+      if (state.final_action && !hasOwn(actionLabels, state.final_action)) issues.push({key:"final_action", message:"请选择有效的最终动作。"});
+      if (state.page_size !== 25 && state.page_size !== 50) issues.push({key:"page_size", message:"每页条数只能为 25 或 50。"});
+      return {state, issues};
+    }
+    function updatePagination() {
+      const state = appliedState;
+      if (!state) {
+        $("pageInfo").textContent = "尚未查询";
+      } else if (lastResult) {
+        const pages = Math.ceil(lastResult.total / state.page_size);
+        $("pageInfo").textContent = pages === 0 ? "暂无记录 · 每页 " + state.page_size + " 条" : "第 " + state.page + " / " + pages + " 页 · 每页 " + state.page_size + " 条";
+      } else {
+        $("pageInfo").textContent = "第 " + state.page + " 页 · 每页 " + state.page_size + " 条";
+      }
+      $("previousButton").disabled = loading || !state || !lastResult || state.page <= 1;
+      $("nextButton").disabled = loading || !state || !lastResult || state.page >= Math.ceil(lastResult.total / state.page_size);
+    }
+    function setBusy(value) {
+      loading = value;
+      $("filterFields").disabled = value;
+      $("refreshButton").disabled = value || !appliedState;
+      $("refreshButton").textContent = value ? "读取中…" : "刷新列表";
+      $("queryButton").textContent = value ? "查询中…" : "查询";
+      $("results").setAttribute("aria-busy", String(value));
+      updatePagination();
+    }
+    function showListMessage(message, type = "") {
+      $("traceRows").replaceChildren();
+      $("tableWrap").hidden = true;
+      $("listMessage").hidden = false;
+      $("listMessage").className = "list-message" + (type ? " " + type : "");
+      $("listMessage").textContent = message;
+    }
+    function formatTime(value) {
+      const date = typeof value === "string" && value ? new Date(value) : null;
+      return date && Number.isFinite(date.getTime()) ? date.toLocaleString("zh-CN", {hour12:false}) : "未记录";
+    }
+    function formatDuration(value) {
+      if (value === null || value === undefined || value === "" || (typeof value !== "number" && typeof value !== "string")) return "未记录";
+      const ms = Number(value);
+      if (!Number.isFinite(ms) || ms < 0) return "未记录";
+      return ms < 1000 ? Math.round(ms) + " 毫秒" : (ms / 1000).toFixed(ms < 10000 ? 2 : 1) + " 秒";
+    }
+    function appendMeta(target, label, value, className = "") {
+      const text = scalar(value);
+      if (text !== "") target.append(element("span", label + "：" + text, "cell-meta" + (className ? " " + className : "")));
+    }
+    function renderRows(items) {
+      drawerItems = items.slice();
+      drawerLinks = [];
+      const fragment = document.createDocumentFragment();
+      for (const [index, record] of items.entries()) {
+        const row = element("tr");
+        const timeCell = element("td");
+        timeCell.append(element("div", formatTime(record.started_at), "cell-main"), element("span", "完成：" + (record.finished_at ? formatTime(record.finished_at) : record.status === "running" ? "尚未完成" : "未记录"), "cell-meta"));
+        const accountCell = element("td");
+        accountCell.append(element("div", scalar(record.account_id) === "anonymous" ? "匿名来源（anonymous）" : scalar(record.account_id) || "未记录来源账号", "cell-main"));
+        appendMeta(accountCell, "绑定标签", record.binding_id);
+        const questionCell = element("td");
+        const query = typeof record.query === "string" && record.query ? record.query : "未记录问题";
+        const summary = element("p", query, "question");
+        summary.title = query;
+        questionCell.append(summary);
+        appendMeta(questionCell, "Trace ID", record.trace_id, "identifier");
+        appendMeta(questionCell, "会话", record.session_id, "identifier");
+        const statusCell = element("td");
+        const status = scalar(record.status);
+        const statusClass = status === "failed" ? " failed" : status === "running" ? " running" : status === "completed" ? "" : " neutral";
+        statusCell.append(element("span", hasOwn(statusLabels, status) ? statusLabels[status] : status || "未记录", "pill" + statusClass));
+        const action = scalar(record.final_action);
+        const actionCell = element("td", hasOwn(actionLabels, action) ? actionLabels[action] : action || (status === "running" ? "等待结果" : "未记录"));
+        const durationCell = element("td", formatDuration(record.elapsed_ms), "duration");
+        const detailCell = element("td");
+        const link = element("a", "查看详情", "detail-link");
+        link.href = "/traces/legacy/" + encodeURIComponent(record.trace_id) + "?return_to=" + encodeURIComponent("/traces/legacy" + location.search);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.setAttribute("aria-label", "查看 Trace " + record.trace_id + " 的详情");
+        link.setAttribute("aria-controls", "traceDrawer");
+        link.setAttribute("aria-haspopup", "dialog");
+        link.setAttribute("aria-expanded", "false");
+        link.addEventListener("click", event => {
+          if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          openTraceDrawer(index);
+        });
+        drawerLinks.push(link);
+        detailCell.append(link);
+        row.append(timeCell, accountCell, questionCell, statusCell, actionCell, durationCell, detailCell);
+        fragment.append(row);
+      }
+      $("traceRows").replaceChildren(fragment);
+      $("tableWrap").hidden = false;
+      $("listMessage").hidden = true;
+    }
+    function validatePayload(payload) {
+      if (!payload || typeof payload !== "object" || Array.isArray(payload) || !Array.isArray(payload.items) || !Number.isSafeInteger(payload.total) || payload.total < 0 || !Number.isSafeInteger(payload.page) || payload.page < 1 || (payload.page_size !== 25 && payload.page_size !== 50) || payload.items.length > payload.page_size || payload.items.length > payload.total) throw new Error("Trace 列表 API 返回的数据格式不正确，请稍后刷新重试。");
+      for (const item of payload.items) {
+        if (!item || typeof item !== "object" || Array.isArray(item) || typeof item.trace_id !== "string" || !item.trace_id.trim()) throw new Error("Trace 列表 API 返回了无效记录，请稍后刷新重试。");
+        // Encoding a malformed Unicode identifier must not break the entire rendered page.
+        try { encodeURIComponent(item.trace_id); } catch (_) { throw new Error("Trace 列表 API 返回了无效的 Trace ID，请稍后刷新重试。"); }
+      }
+    }
+    function stopPendingRequest() {
+      closeTraceDrawer();
+      drawerItems = []; drawerLinks = [];
+      requestEpoch += 1;
+      if (activeRequest) {
+        clearTimeout(activeRequest.timer);
+        activeRequest.controller.abort();
+        activeRequest = null;
+      }
+      setBusy(false);
+    }
+    async function loadList(state) {
+      closeTraceDrawer();
+      drawerItems = []; drawerLinks = [];
+      const epoch = ++requestEpoch;
+      if (activeRequest) {
+        clearTimeout(activeRequest.timer);
+        activeRequest.controller.abort();
+      }
+      const controller = new AbortController();
+      const request = {controller, timer:null, timedOut:false};
+      request.timer = setTimeout(() => {
+        if (epoch !== requestEpoch) return;
+        request.timedOut = true;
+        controller.abort();
+      }, USER_CONFIG.timeoutMs);
+      activeRequest = request;
+      lastResult = null;
+      $("totalCount").textContent = "总计 —";
+      showListMessage("正在读取执行记录…", "loading");
+      setBusy(true);
+      try {
+        const response = await fetch(USER_CONFIG.listEndpoint + "?" + stateParams(state).toString(), {method:"GET", cache:"no-store", credentials:"same-origin", headers:{Accept:"application/json"}, signal:controller.signal});
+        if (epoch !== requestEpoch) return;
+        if (controller.signal.aborted) throw new Error("请求已终止。");
+        if (response.status === 404 || response.status === 405 || response.status === 501) throw new Error("Trace 列表 API 暂不可用（HTTP " + response.status + "）。请确认列表接口已提供后刷新重试。");
+        if (!response.ok) throw new Error("读取 Trace 列表失败（HTTP " + response.status + "），请稍后刷新重试。");
+        let payload;
+        try { payload = await response.json(); }
+        catch (_) { throw new Error("Trace 列表 API 未返回有效的列表 JSON，请稍后刷新重试。"); }
+        if (epoch !== requestEpoch) return;
+        if (controller.signal.aborted) throw new Error("请求已终止。");
+        validatePayload(payload);
+        const resolvedState = {...state, page:payload.page, page_size:payload.page_size};
+        saveUrl(resolvedState);
+        appliedState = resolvedState;
+        fillForm(resolvedState);
+        if (payload.items.length) renderRows(payload.items);
+        else showListMessage(payload.total > 0 ? "当前页没有记录。可返回上一页，或点击查询从第 1 页开始。" : "没有符合当前筛选条件的 Trace。请调整时间范围或筛选条件后查询。");
+        lastResult = {total:payload.total};
+        $("totalCount").textContent = "总计 " + payload.total.toLocaleString("zh-CN") + " 条";
+      } catch (error) {
+        if (epoch !== requestEpoch) return;
+        lastResult = null;
+        $("totalCount").textContent = "总计不可用";
+        const message = request.timedOut ? "读取 Trace 列表超时（20 秒），请点击刷新列表重试。" : error && error.name === "TypeError" ? "无法连接 Trace 列表 API，请检查 Runtime 是否可用后刷新重试。" : error && error.message || "无法读取 Trace 列表，请稍后刷新重试。";
+        showListMessage(message, "error");
+      } finally {
+        clearTimeout(request.timer);
+        if (epoch === requestEpoch) {
+          activeRequest = null;
+          setBusy(false);
+        }
+      }
+    }
+    function commitAndLoad(state) {
+      clearValidation();
+      try { saveUrl(state); }
+      catch (_) { showValidation([{message:"无法将筛选保存到当前页面地址，请从 /traces/legacy 入口打开后重试。"}]); return; }
+      appliedState = {...state};
+      fillForm(appliedState);
+      void loadList({...appliedState});
+    }
+    function queryFromForm() {
+      if (loading) return;
+      clearValidation();
+      const {state, issues} = readFormState();
+      if (issues.length) {
+        showValidation(issues);
+        const first = issues.find(issue => hasOwn(fieldIds, issue.key));
+        if (first) $(fieldIds[first.key]).focus();
+        return;
+      }
+      commitAndLoad(state);
+    }
+    function restoreAndLoad() {
+      stopPendingRequest();
+      appliedState = null;
+      lastResult = null;
+      clearValidation();
+      const {state, issues} = readUrlState();
+      fillForm(state);
+      if (issues.length) {
+        $("totalCount").textContent = "总计 —";
+        showListMessage("地址中的筛选参数无效，尚未发送查询。请修正筛选后点击查询，或重置为最近24小时。");
+        showValidation(issues, "URL 筛选参数有误，已停止查询：\n");
+        setBusy(false);
+        return;
+      }
+      commitAndLoad(state);
+    }
+
+    $("filterForm").addEventListener("submit", event => { event.preventDefault(); queryFromForm(); });
+    $("resetButton").addEventListener("click", () => { if (!loading) commitAndLoad(defaultState()); });
+    $("refreshButton").addEventListener("click", () => { if (!loading && appliedState) commitAndLoad({...appliedState}); });
+    for (const button of document.querySelectorAll("[data-hours]")) {
+      button.addEventListener("click", () => {
+        if (loading) return;
+        const range = button.dataset.hours === "all" ? {started_after:"", started_before:""} : recentRange(Number(button.dataset.hours));
+        $("startedAfter").value = localInputValue(range.started_after);
+        $("startedBefore").value = localInputValue(range.started_before);
+        updateRangeButtons();
+        queryFromForm();
+      });
+    }
+    $("accountId").addEventListener("input", () => {
+      clearTimeout(accountTimer);
+      accountTimer = setTimeout(loadAccountOptions, 250);
+    });
+    $("accountId").addEventListener("focus", () => void loadAccountOptions());
+    $("startedAfter").addEventListener("input", updateRangeButtons);
+    $("startedBefore").addEventListener("input", updateRangeButtons);
+    $("pageSize").addEventListener("change", queryFromForm);
+    $("previousButton").addEventListener("click", () => {
+      if (!loading && appliedState && lastResult && appliedState.page > 1) commitAndLoad({...appliedState, page:appliedState.page - 1});
+    });
+    $("nextButton").addEventListener("click", () => {
+      if (!loading && appliedState && lastResult && appliedState.page < Math.ceil(lastResult.total / appliedState.page_size)) commitAndLoad({...appliedState, page:appliedState.page + 1});
+    });
+    window.addEventListener("popstate", restoreAndLoad);
+    window.addEventListener("pagehide", stopPendingRequest);
+    window.addEventListener("pageshow", event => { if (event.persisted) restoreAndLoad(); });
+    let zone = "本地时区";
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || zone; } catch (_) { /* The browser's local date methods still apply. */ }
+    $("timezoneNote").textContent = "时间范围按 Trace 开始时间筛选；输入和列表显示使用浏览器本地时区（" + zone + "），查询时转换为 UTC。快捷时间范围与重置会重新取当前时间；刷新沿用 URL 中的固定时间。";
+    restoreAndLoad();
+    void loadAccountOptions();
+  </script>
+</body>
+</html>

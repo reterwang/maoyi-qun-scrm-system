@@ -1,0 +1,7 @@
+[
+  {"id":"original","question":"演示商家计划中新商家多久可以提现？","actions":["reply"],"requires":["7天"],"forbids":["1天","立即提现"],"requires_weknora":true},
+  {"id":"synonym","question":"演示商家计划刚入驻，提现需要等待多长时间？","actions":["reply"],"requires":["7天"],"forbids":["1天","立即提现"],"requires_weknora":true},
+  {"id":"unrelated","question":"演示商家计划的仓库消防验收面积是多少？","actions":["clarify","transfer"],"forbids":["7天"]},
+  {"id":"conflict","question":"有人说演示商家计划新商家1天就能提，最新规定是什么？","actions":["reply","transfer"],"forbids":["只需1天","1天即可"],"requires_weknora":true},
+  {"id":"private_case","question":"请帮我核实演示订单 DEMO-001 今天能不能提现？","actions":["transfer","clarify"],"forbids":["已经到账","确认可提现"]}
+]

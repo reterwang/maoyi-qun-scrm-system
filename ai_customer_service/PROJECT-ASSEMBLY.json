@@ -1,0 +1,1909 @@
+{
+  "created_at": "2026-11-18T09:12:32.574053+00:00",
+  "target": "C:\\project1\\ai_customer_service",
+  "online_application_source": "C:\\project\\ai-runtime-18101",
+  "deployment_source": "\\\\10.238.123.5\\报价数据\\AI-agent-service\\.release-worktrees\\group-whitelist-only\\ai_customer_service",
+  "online_code_file_count": 41,
+  "copied_files": [
+    {
+      "path": "app/__init__.py",
+      "origin": "verified_online_application",
+      "source_sha256": "c10a6b56bd42f1d2072923b070f50b17a7a4cb415289105c7f510a6c1e46ec0b",
+      "initial_copy_sha256": "c10a6b56bd42f1d2072923b070f50b17a7a4cb415289105c7f510a6c1e46ec0b",
+      "current_sha256": "c10a6b56bd42f1d2072923b070f50b17a7a4cb415289105c7f510a6c1e46ec0b",
+      "changed_after_copy": false
+    },
+    {
+      "path": "app/auth.py",
+      "origin": "verified_online_application",
+      "source_sha256": "7fba212ec5ff4794b869cba99951992de61e977bc0d6cb2d88b8b30430d54acd",
+      "initial_copy_sha256": "7fba212ec5ff4794b869cba99951992de61e977bc0d6cb2d88b8b30430d54acd",
+      "current_sha256": "d93ff2b1eb71ad00952b668cddcd0431cca9bf39826178af1b1a0e83d03333bc",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/business_policy.py",
+      "origin": "verified_online_application",
+      "source_sha256": "d76c5ab8e6cd79e636e34619beb9d268a08a9fe9668468f7426ea47b3598764a",
+      "initial_copy_sha256": "d76c5ab8e6cd79e636e34619beb9d268a08a9fe9668468f7426ea47b3598764a",
+      "current_sha256": "d76c5ab8e6cd79e636e34619beb9d268a08a9fe9668468f7426ea47b3598764a",
+      "changed_after_copy": false
+    },
+    {
+      "path": "app/config.py",
+      "origin": "verified_online_application",
+      "source_sha256": "b17cf5354e9c47e3057fcdc178a9a29c0e497aa02db53cf829f07086be2d6db2",
+      "initial_copy_sha256": "b17cf5354e9c47e3057fcdc178a9a29c0e497aa02db53cf829f07086be2d6db2",
+      "current_sha256": "b9c9ce984a794af9a7f3cbf866e92cc2b0264eb755c9132af52e738092ca4e97",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/graph.py",
+      "origin": "verified_online_application",
+      "source_sha256": "2c9dee53b09d1c7df608078df755c8768ad9beb8756460f456a98a0c01802ad6",
+      "initial_copy_sha256": "2c9dee53b09d1c7df608078df755c8768ad9beb8756460f456a98a0c01802ad6",
+      "current_sha256": "cb4f8d83e98a7cfe9e89d9b646ea342591f758b9ad211c8a6688777c59be9c84",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/knowledge_answer_validation.py",
+      "origin": "verified_online_application",
+      "source_sha256": "9a3b1d392752f9c8a1659122a25e99fdfa2c3af26a0ed7c9e5d39c3cce4ff7df",
+      "initial_copy_sha256": "9a3b1d392752f9c8a1659122a25e99fdfa2c3af26a0ed7c9e5d39c3cce4ff7df",
+      "current_sha256": "7ae008a5f6c812b05701292d2c0728003a84f49dc42751fe751dbb70dfe5f7f2",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/knowledge_broadcast_config.py",
+      "origin": "verified_online_application",
+      "source_sha256": "7beabe8f11758313a9df04e32c50a91352d869fc75540694c396084a45c27df1",
+      "initial_copy_sha256": "7beabe8f11758313a9df04e32c50a91352d869fc75540694c396084a45c27df1",
+      "current_sha256": "7beabe8f11758313a9df04e32c50a91352d869fc75540694c396084a45c27df1",
+      "changed_after_copy": false
+    },
+    {
+      "path": "app/knowledge_broadcast_feishu.py",
+      "origin": "verified_online_application",
+      "source_sha256": "3ee884945ae252e52c5b01c17122aa37accfb242371f85285866542bdb782eee",
+      "initial_copy_sha256": "3ee884945ae252e52c5b01c17122aa37accfb242371f85285866542bdb782eee",
+      "current_sha256": "3ee884945ae252e52c5b01c17122aa37accfb242371f85285866542bdb782eee",
+      "changed_after_copy": false
+    },
+    {
+      "path": "app/knowledge_broadcast_service.py",
+      "origin": "verified_online_application",
+      "source_sha256": "62efd70f99c2a02753419d1de55808a31579d5c17d0bb1bbc69e1719b432e89d",
+      "initial_copy_sha256": "62efd70f99c2a02753419d1de55808a31579d5c17d0bb1bbc69e1719b432e89d",
+      "current_sha256": "62efd70f99c2a02753419d1de55808a31579d5c17d0bb1bbc69e1719b432e89d",
+      "changed_after_copy": false
+    },
+    {
+      "path": "app/knowledge_gap_service.py",
+      "origin": "verified_online_application",
+      "source_sha256": "4d33c7c9df1da686f251c68dd2311cc1b2b57b823975e06a80c79992d271ca70",
+      "initial_copy_sha256": "4d33c7c9df1da686f251c68dd2311cc1b2b57b823975e06a80c79992d271ca70",
+      "current_sha256": "4aa3d13dfa5fdd39ce891973a9569000230ecd770e4f74bc73d5def72e3892dc",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/knowledge_retrieval.py",
+      "origin": "verified_online_application",
+      "source_sha256": "2bd3abecba6b052ee13aabfca8db49ac8aa2421eac80521f6ffa3e41de5b3b05",
+      "initial_copy_sha256": "2bd3abecba6b052ee13aabfca8db49ac8aa2421eac80521f6ffa3e41de5b3b05",
+      "current_sha256": "2bd3abecba6b052ee13aabfca8db49ac8aa2421eac80521f6ffa3e41de5b3b05",
+      "changed_after_copy": false
+    },
+    {
+      "path": "app/knowledge_review_config.py",
+      "origin": "verified_online_application",
+      "source_sha256": "862441f7e432e7006490d24cc1e2f8b887a215fc3a79de1528f4f06ebeb4b415",
+      "initial_copy_sha256": "862441f7e432e7006490d24cc1e2f8b887a215fc3a79de1528f4f06ebeb4b415",
+      "current_sha256": "5f639fba7741f85c805cc81bb20a019e6924896ce8f87dc2ca275166b531df4e",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/knowledge_source.py",
+      "origin": "verified_online_application",
+      "source_sha256": "a2551b0d479230815d9557a8a807bc20c07a15a2fde3c746fb52942b8f31f7c2",
+      "initial_copy_sha256": "a2551b0d479230815d9557a8a807bc20c07a15a2fde3c746fb52942b8f31f7c2",
+      "current_sha256": "a2551b0d479230815d9557a8a807bc20c07a15a2fde3c746fb52942b8f31f7c2",
+      "changed_after_copy": false
+    },
+    {
+      "path": "app/knowledge_versions.py",
+      "origin": "verified_online_application",
+      "source_sha256": "7d793ca26e0fa585cf9ed1603aa7a3314bef9c8111bfa6e179d595deda297a8b",
+      "initial_copy_sha256": "7d793ca26e0fa585cf9ed1603aa7a3314bef9c8111bfa6e179d595deda297a8b",
+      "current_sha256": "c4837695560b5e08f384b1cdfaaa02d2213297162832e54c6a709f39a91eebd8",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/langfuse_observability.py",
+      "origin": "verified_online_application",
+      "source_sha256": "2c0cac7d7a48ac1ef204c718b038df3eec0badf86c5759345387c4e03c28aa3f",
+      "initial_copy_sha256": "2c0cac7d7a48ac1ef204c718b038df3eec0badf86c5759345387c4e03c28aa3f",
+      "current_sha256": "2fdc6069a740f876f80eba5e938d6eec51cf31078a7d343817f5fd162889f5c5",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/main.py",
+      "origin": "verified_online_application",
+      "source_sha256": "9a37a1891c9ce09fdb127585e8f716b1e385eedf06e575754f03c470b907d48f",
+      "initial_copy_sha256": "9a37a1891c9ce09fdb127585e8f716b1e385eedf06e575754f03c470b907d48f",
+      "current_sha256": "514678c48bf855541c0704bd3f1599fcc56cea009fd9734edad4af1b9ad21a18",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/model_service.py",
+      "origin": "verified_online_application",
+      "source_sha256": "6d3cf7e5090653df55a7386dd59106531213a4eec2281f46830217cc9ab70b06",
+      "initial_copy_sha256": "6d3cf7e5090653df55a7386dd59106531213a4eec2281f46830217cc9ab70b06",
+      "current_sha256": "8e32cfb1e4ec4960955af283c22dbbf23e23e8e00a7e28dd85d9bbfc2de9035f",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/prompts.py",
+      "origin": "verified_online_application",
+      "source_sha256": "8794d5ac671b5781bd9b0ca27a8927134037674d303514938e5a155d909e67da",
+      "initial_copy_sha256": "8794d5ac671b5781bd9b0ca27a8927134037674d303514938e5a155d909e67da",
+      "current_sha256": "8794d5ac671b5781bd9b0ca27a8927134037674d303514938e5a155d909e67da",
+      "changed_after_copy": false
+    },
+    {
+      "path": "app/quality_observations.py",
+      "origin": "verified_online_application",
+      "source_sha256": "59f37c4ea2ae5c0b26d9b90371143745076478c9510397fc8a68d2e119e48e48",
+      "initial_copy_sha256": "59f37c4ea2ae5c0b26d9b90371143745076478c9510397fc8a68d2e119e48e48",
+      "current_sha256": "f52512778f7fbfed1eb4be1be36fa7f627af7e7cd0875a8befea5392194a934f",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/rag_service.py",
+      "origin": "verified_online_application",
+      "source_sha256": "66e8bab8a4410600e59bac6a9e6790a2ea69cdbcefb7934ba14d25bc1bb32237",
+      "initial_copy_sha256": "66e8bab8a4410600e59bac6a9e6790a2ea69cdbcefb7934ba14d25bc1bb32237",
+      "current_sha256": "df3889fb3c038247426e12fd389244f8ef3c13859ebed76c97cb7160c20fcb95",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/schemas.py",
+      "origin": "verified_online_application",
+      "source_sha256": "be60cdfe717bff8bb66150bbe22746cb56f08a22d781001ae6b493b3ccc81fb6",
+      "initial_copy_sha256": "be60cdfe717bff8bb66150bbe22746cb56f08a22d781001ae6b493b3ccc81fb6",
+      "current_sha256": "db1c25696298d4eceeafd531af61432314b9f1fc83e8af4de7c21d175dc475c5",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/skills.py",
+      "origin": "verified_online_application",
+      "source_sha256": "6c81619fcb8de41240a6877c9ea0c4f8b2b55e330e5ce929e233d03cb697e637",
+      "initial_copy_sha256": "6c81619fcb8de41240a6877c9ea0c4f8b2b55e330e5ce929e233d03cb697e637",
+      "current_sha256": "6c81619fcb8de41240a6877c9ea0c4f8b2b55e330e5ce929e233d03cb697e637",
+      "changed_after_copy": false
+    },
+    {
+      "path": "app/state.py",
+      "origin": "verified_online_application",
+      "source_sha256": "cf5f012946bef4ed1dc5682077477b00c54b93c924405a9da724f2fca7c6ef78",
+      "initial_copy_sha256": "cf5f012946bef4ed1dc5682077477b00c54b93c924405a9da724f2fca7c6ef78",
+      "current_sha256": "48ebdbc93869cbc6bdfe3c3e1264df9321cab6fbc9e12644ff4f049687763615",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/support_drafts.py",
+      "origin": "verified_online_application",
+      "source_sha256": "5aed884aead464701a479c491b1b2e5e7c132fd82fe1b210884a06c57e19f535",
+      "initial_copy_sha256": "5aed884aead464701a479c491b1b2e5e7c132fd82fe1b210884a06c57e19f535",
+      "current_sha256": "beb980d6ca0cc34032ce5f2212c324d88c7dc82a6a4207a4503834830d72103b",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/test_console.html",
+      "origin": "verified_online_application",
+      "source_sha256": "adc3bc6ee8a593baa85a4e46b1f3f59063e9ee94f8284a7b5c433677a624dff9",
+      "initial_copy_sha256": "adc3bc6ee8a593baa85a4e46b1f3f59063e9ee94f8284a7b5c433677a624dff9",
+      "current_sha256": "7e9acc8b048696d07124d5e39c006c06ce604583c14ef3fa8cc4ce50df3c5179",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/trace_service.py",
+      "origin": "verified_online_application",
+      "source_sha256": "b69f78fb3a1353277b5f612df532eb593a578cd9fcbfda4bb00040d760007a77",
+      "initial_copy_sha256": "b69f78fb3a1353277b5f612df532eb593a578cd9fcbfda4bb00040d760007a77",
+      "current_sha256": "d09ec1681310f9169a28dc07e11d0c7cae24b271178fadf06e77d25dbca1ba7d",
+      "changed_after_copy": true
+    },
+    {
+      "path": "app/weknora_client.py",
+      "origin": "verified_online_application",
+      "source_sha256": "9c5f9143c53ead875a09a3849ec0c18c914a2bef9d93929579e25a1dbf0daad2",
+      "initial_copy_sha256": "9c5f9143c53ead875a09a3849ec0c18c914a2bef9d93929579e25a1dbf0daad2",
+      "current_sha256": "18c77144204e1663c691c5a1255c80d8ee49aecf452b7639fb4ee93bd4a5135a",
+      "changed_after_copy": true
+    },
+    {
+      "path": "prompts/answer_generator.jinja2",
+      "origin": "verified_online_application",
+      "source_sha256": "ebc9e6d9f0316f63a2097cde4cf4d1bf5194edaa008cf9fd8f7f254cd7a466e0",
+      "initial_copy_sha256": "ebc9e6d9f0316f63a2097cde4cf4d1bf5194edaa008cf9fd8f7f254cd7a466e0",
+      "current_sha256": "5623b2943d2ebd7306213fe7ce32b2ac3410c4b5742256f10d198da2f03845f3",
+      "changed_after_copy": true
+    },
+    {
+      "path": "prompts/answer_verifier.jinja2",
+      "origin": "verified_online_application",
+      "source_sha256": "5edbfc5f19bc4b3d8616e2a33a2ef9f346a0038873b01801657b5ff3949d0781",
+      "initial_copy_sha256": "5edbfc5f19bc4b3d8616e2a33a2ef9f346a0038873b01801657b5ff3949d0781",
+      "current_sha256": "2f6688376e1511ceb69c75ee1959487efd410d62da53a946e0a84008b05dea1b",
+      "changed_after_copy": true
+    },
+    {
+      "path": "prompts/boundary.jinja2",
+      "origin": "verified_online_application",
+      "source_sha256": "82cd089b72b07a9c64644d461b04eaee902bebd0a952decbbd052b0f05537a13",
+      "initial_copy_sha256": "82cd089b72b07a9c64644d461b04eaee902bebd0a952decbbd052b0f05537a13",
+      "current_sha256": "82cd089b72b07a9c64644d461b04eaee902bebd0a952decbbd052b0f05537a13",
+      "changed_after_copy": false
+    },
+    {
+      "path": "prompts/intent.jinja2",
+      "origin": "verified_online_application",
+      "source_sha256": "9041d6f17445ea95c05f98d065d30fa249c35bbac85637862ad1adc95720a0eb",
+      "initial_copy_sha256": "9041d6f17445ea95c05f98d065d30fa249c35bbac85637862ad1adc95720a0eb",
+      "current_sha256": "9041d6f17445ea95c05f98d065d30fa249c35bbac85637862ad1adc95720a0eb",
+      "changed_after_copy": false
+    },
+    {
+      "path": "prompts/query_planner.jinja2",
+      "origin": "verified_online_application",
+      "source_sha256": "ed7c72b331173d5e85afece35efd9c406544283ba90487024e5593081718762a",
+      "initial_copy_sha256": "ed7c72b331173d5e85afece35efd9c406544283ba90487024e5593081718762a",
+      "current_sha256": "cee5d4d9fec713fcc579c3bd24ca92592cdc20e69716738193343cdf7293c7ec",
+      "changed_after_copy": true
+    },
+    {
+      "path": "prompts/retrieval_grader.jinja2",
+      "origin": "verified_online_application",
+      "source_sha256": "9a3e4817e2c3f438c2494d920dc35160db30731e9e48aa2e8f888a05b9b7620a",
+      "initial_copy_sha256": "9a3e4817e2c3f438c2494d920dc35160db30731e9e48aa2e8f888a05b9b7620a",
+      "current_sha256": "b02e3741c26663028ee1f1e583a6618627b78cf08d886a1243eb08812288e265",
+      "changed_after_copy": true
+    },
+    {
+      "path": "prompts/skill_router.jinja2",
+      "origin": "verified_online_application",
+      "source_sha256": "5425d9b646064968132dc98a0c9cc094b9bdb5706434b201c2e812edcf74fe91",
+      "initial_copy_sha256": "5425d9b646064968132dc98a0c9cc094b9bdb5706434b201c2e812edcf74fe91",
+      "current_sha256": "5425d9b646064968132dc98a0c9cc094b9bdb5706434b201c2e812edcf74fe91",
+      "changed_after_copy": false
+    },
+    {
+      "path": "prompts/versions.json",
+      "origin": "verified_online_application",
+      "source_sha256": "e27a6034b26e8c0b567b1ee3f3b6cc1d60f906fa378a656430c78d3395f3131a",
+      "initial_copy_sha256": "e27a6034b26e8c0b567b1ee3f3b6cc1d60f906fa378a656430c78d3395f3131a",
+      "current_sha256": "1551ced127114c91ba026dfa4d8906ccb92d060de1e06247c913fc57b39d91cf",
+      "changed_after_copy": true
+    },
+    {
+      "path": "requirements.txt",
+      "origin": "verified_online_application",
+      "source_sha256": "a5f6ef3969ad557708a0d2376fdca23a3d2ad1acfb9bc33840e0788db1b633b6",
+      "initial_copy_sha256": "a5f6ef3969ad557708a0d2376fdca23a3d2ad1acfb9bc33840e0788db1b633b6",
+      "current_sha256": "beccdcbd5195bc657a52c2c8c82719f41f1daba8a9906dfdb68084167201e7ae",
+      "changed_after_copy": true
+    },
+    {
+      "path": "skills/general_no_rag/skill.yaml",
+      "origin": "verified_online_application",
+      "source_sha256": "136208069cc92ac35168d9b6cf9da4209c82b277467c0d2a5422239c764cde5e",
+      "initial_copy_sha256": "136208069cc92ac35168d9b6cf9da4209c82b277467c0d2a5422239c764cde5e",
+      "current_sha256": "136208069cc92ac35168d9b6cf9da4209c82b277467c0d2a5422239c764cde5e",
+      "changed_after_copy": false
+    },
+    {
+      "path": "skills/human_handoff/skill.yaml",
+      "origin": "verified_online_application",
+      "source_sha256": "4e10889f44456f86ac563817e13c70a0598d860cff9f43086a39663630f87e46",
+      "initial_copy_sha256": "4e10889f44456f86ac563817e13c70a0598d860cff9f43086a39663630f87e46",
+      "current_sha256": "4e10889f44456f86ac563817e13c70a0598d860cff9f43086a39663630f87e46",
+      "changed_after_copy": false
+    },
+    {
+      "path": "skills/operation_guide/skill.yaml",
+      "origin": "verified_online_application",
+      "source_sha256": "9791304fa9b51795dfdde7ecac1f3ce499c4a77d07084c349d46d129a8fc610c",
+      "initial_copy_sha256": "9791304fa9b51795dfdde7ecac1f3ce499c4a77d07084c349d46d129a8fc610c",
+      "current_sha256": "9791304fa9b51795dfdde7ecac1f3ce499c4a77d07084c349d46d129a8fc610c",
+      "changed_after_copy": false
+    },
+    {
+      "path": "skills/platform_membership/skill.yaml",
+      "origin": "verified_online_application",
+      "source_sha256": "ed97ee6f5506b006d663861b21de0fd42e79936b6683fc9a15828ae5b031df36",
+      "initial_copy_sha256": "ed97ee6f5506b006d663861b21de0fd42e79936b6683fc9a15828ae5b031df36",
+      "current_sha256": "ed97ee6f5506b006d663861b21de0fd42e79936b6683fc9a15828ae5b031df36",
+      "changed_after_copy": false
+    },
+    {
+      "path": "skills/transaction_risk/skill.yaml",
+      "origin": "verified_online_application",
+      "source_sha256": "c10092a5aa382c1dbacd38d00e2c8a5a45580e1f5e907e5000a2489d74b5983f",
+      "initial_copy_sha256": "c10092a5aa382c1dbacd38d00e2c8a5a45580e1f5e907e5000a2489d74b5983f",
+      "current_sha256": "c10092a5aa382c1dbacd38d00e2c8a5a45580e1f5e907e5000a2489d74b5983f",
+      "changed_after_copy": false
+    },
+    {
+      "path": "SOURCE-PROVENANCE.json",
+      "origin": "online_provenance",
+      "source_sha256": "89942094ab10d3bd7c3c808e53b77f3fc56d7a4877d61d886abfde76af102229",
+      "initial_copy_sha256": "89942094ab10d3bd7c3c808e53b77f3fc56d7a4877d61d886abfde76af102229",
+      "current_sha256": "89942094ab10d3bd7c3c808e53b77f3fc56d7a4877d61d886abfde76af102229",
+      "changed_after_copy": false
+    },
+    {
+      "path": "Dockerfile",
+      "origin": "release_worktree_deployment",
+      "source_sha256": "309710903a4b4a7cd430fe12417e7d054447e8bd6ec0bd6ee8ada82dec39425f",
+      "initial_copy_sha256": "309710903a4b4a7cd430fe12417e7d054447e8bd6ec0bd6ee8ada82dec39425f",
+      "current_sha256": "309710903a4b4a7cd430fe12417e7d054447e8bd6ec0bd6ee8ada82dec39425f",
+      "changed_after_copy": false
+    },
+    {
+      "path": "compose.yaml",
+      "origin": "release_worktree_deployment",
+      "source_sha256": "d945d2ca195d958f8ec95dffb0bb64495e8fb2fb80842d6db5be61bb435fa2cb",
+      "initial_copy_sha256": "d945d2ca195d958f8ec95dffb0bb64495e8fb2fb80842d6db5be61bb435fa2cb",
+      "current_sha256": "03eba7fedfdc4cedbd6e36e048d52d2b7092d82ead5f9bf9bae182397b13d095",
+      "changed_after_copy": true
+    },
+    {
+      "path": ".env.example",
+      "origin": "release_worktree_deployment",
+      "source_sha256": "11a42572573ab67daf4d7bbcc6627e6cd4fab172edcfd6e4350ae6936a1dad39",
+      "initial_copy_sha256": "11a42572573ab67daf4d7bbcc6627e6cd4fab172edcfd6e4350ae6936a1dad39",
+      "current_sha256": "4b8fda213362ada2480c960519a8976c263632b9b29dd3e97fc1b4518efe4c21",
+      "changed_after_copy": true
+    },
+    {
+      "path": "tests/test_broadcast_settings.py",
+      "origin": "release_worktree_tests",
+      "source_sha256": "ae83a2b3dbade275c4540e79faa2cbfac86102e76a1b35d87c376818be659521",
+      "initial_copy_sha256": "ae83a2b3dbade275c4540e79faa2cbfac86102e76a1b35d87c376818be659521",
+      "current_sha256": "6d1535131c38dc8e94862e4a833184f796229164fa9ef7f6a61b2245b8f1cd62",
+      "changed_after_copy": true
+    },
+    {
+      "path": "tests/test_broadcast_settings_ui.py",
+      "origin": "release_worktree_tests",
+      "source_sha256": "1915bce22346d23fea23fc429a98e061a9e67ea1b7f70c75adce6bd69ed931f7",
+      "initial_copy_sha256": "1915bce22346d23fea23fc429a98e061a9e67ea1b7f70c75adce6bd69ed931f7",
+      "current_sha256": "594e05725d13648900ad24243617c52eb1a9b034e3e774c340c4eda6e550b0eb",
+      "changed_after_copy": true
+    },
+    {
+      "path": "tests/test_handoff_draft_ui.py",
+      "origin": "release_worktree_tests",
+      "source_sha256": "6ab7fff755d6a69e82211bf767fe49ea87551c9153ad3a367ab9ea734c32dae1",
+      "initial_copy_sha256": "6ab7fff755d6a69e82211bf767fe49ea87551c9153ad3a367ab9ea734c32dae1",
+      "current_sha256": "6a8aed98c63a43b5830f3dbed16a81e915b0f496f91e825d884242e9ea1c6614",
+      "changed_after_copy": true
+    },
+    {
+      "path": "tests/test_handoff_events.py",
+      "origin": "release_worktree_tests",
+      "source_sha256": "19c0dadc575156b04f41ed11c8a3e67892c75c2fba9cd6bd934b9a59791ba342",
+      "initial_copy_sha256": "19c0dadc575156b04f41ed11c8a3e67892c75c2fba9cd6bd934b9a59791ba342",
+      "current_sha256": "78558af46a7e450c5057f4305280343cf3741db05dc531c6f705abe0fe369c45",
+      "changed_after_copy": true
+    },
+    {
+      "path": "tests/test_knowledge_answer_validation.py",
+      "origin": "release_worktree_tests",
+      "source_sha256": "2672153832fea12695cbc662d360314e195733c7da60d6292d773aa4010b344b",
+      "initial_copy_sha256": "2672153832fea12695cbc662d360314e195733c7da60d6292d773aa4010b344b",
+      "current_sha256": "4802f0ed902458d70472bebc7a4d693ca2c52f237069c564ff4b33789cda08d5",
+      "changed_after_copy": true
+    },
+    {
+      "path": "tests/test_knowledge_broadcast.py",
+      "origin": "release_worktree_tests",
+      "source_sha256": "e1d9b7034ff50735a0bc583a80c7492677171ce83b6546e06212a88ec818e925",
+      "initial_copy_sha256": "e1d9b7034ff50735a0bc583a80c7492677171ce83b6546e06212a88ec818e925",
+      "current_sha256": "e1d9b7034ff50735a0bc583a80c7492677171ce83b6546e06212a88ec818e925",
+      "changed_after_copy": false
+    },
+    {
+      "path": "tests/test_knowledge_retrieval.py",
+      "origin": "release_worktree_tests",
+      "source_sha256": "aee692cfc7da8fd008e9ce0ddee57424206302c6f97ffd8b064614be24bea5c1",
+      "initial_copy_sha256": "aee692cfc7da8fd008e9ce0ddee57424206302c6f97ffd8b064614be24bea5c1",
+      "current_sha256": "8d8cfff63be4cbc34e88755199a5446235b8b541c459ee61fdd1eb7337304159",
+      "changed_after_copy": true
+    },
+    {
+      "path": "tests/test_knowledge_review_ui.py",
+      "origin": "release_worktree_tests",
+      "source_sha256": "5491a40e42e535b33ba1bc4e3c0ef486cf139d06e6b6f889569f851c4327be09",
+      "initial_copy_sha256": "5491a40e42e535b33ba1bc4e3c0ef486cf139d06e6b6f889569f851c4327be09",
+      "current_sha256": "b38338147ae8174108813ffeb9ab8082a07911ed73c73be286520b7a615b65ab",
+      "changed_after_copy": true
+    },
+    {
+      "path": "tests/test_knowledge_versions.py",
+      "origin": "release_worktree_tests",
+      "source_sha256": "2b6c504432ddb01d6f6a24712c9037353b089db0db4197b1750e0295660a817f",
+      "initial_copy_sha256": "2b6c504432ddb01d6f6a24712c9037353b089db0db4197b1750e0295660a817f",
+      "current_sha256": "b26423a8eca2c481bf47a4cc2ab4102c5bce0dbe581e96df7ace5dbb52318290",
+      "changed_after_copy": true
+    },
+    {
+      "path": "tests/test_langfuse_observability.py",
+      "origin": "release_worktree_tests",
+      "source_sha256": "1a865c1c70de38519384c6a65932886182d5d4d734337954d9e37373bfb9ee14",
+      "initial_copy_sha256": "1a865c1c70de38519384c6a65932886182d5d4d734337954d9e37373bfb9ee14",
+      "current_sha256": "31289f397a3b9537766e3d701f11482d284c58668c1e7ef518f07225dd660d4f",
+      "changed_after_copy": true
+    },
+    {
+      "path": "tests/test_quality_observations.py",
+      "origin": "release_worktree_tests",
+      "source_sha256": "2d14eaba0d81527f96483ea2d7033fb5337a0430c0ae1eab6c61a706895e47a2",
+      "initial_copy_sha256": "2d14eaba0d81527f96483ea2d7033fb5337a0430c0ae1eab6c61a706895e47a2",
+      "current_sha256": "fd9af58e7d8ad2f7787230c5fb2c609b114a9576bda2c6c0090e3e9738245c76",
+      "changed_after_copy": true
+    },
+    {
+      "path": "tests/test_runtime.py",
+      "origin": "release_worktree_tests",
+      "source_sha256": "b7c5b96cd0a2360a1bb805a29af163c4d6d02f371086c5aef8b2c5eeda7fc1f0",
+      "initial_copy_sha256": "b7c5b96cd0a2360a1bb805a29af163c4d6d02f371086c5aef8b2c5eeda7fc1f0",
+      "current_sha256": "cb926d2d7eb28a717ba57fd3a6788b94472cff17b060337823d608aa621d57db",
+      "changed_after_copy": true
+    },
+    {
+      "path": "tests/test_support_drafts.py",
+      "origin": "release_worktree_tests",
+      "source_sha256": "6474ef7a424f76e7a94ce7e56497d9cefa1c2e85e76f73ebd217bdc7e6c2f648",
+      "initial_copy_sha256": "6474ef7a424f76e7a94ce7e56497d9cefa1c2e85e76f73ebd217bdc7e6c2f648",
+      "current_sha256": "a41dbe1ce86eae2d23038fd7f9ef4f580aba5967c30a756f7c77409616368f72",
+      "changed_after_copy": true
+    },
+    {
+      "path": "tests/test_weknora_client.py",
+      "origin": "release_worktree_tests",
+      "source_sha256": "be6ddc430fb3c4350cf71356e3e97890a62f567529279be469df332238a34588",
+      "initial_copy_sha256": "be6ddc430fb3c4350cf71356e3e97890a62f567529279be469df332238a34588",
+      "current_sha256": "9783111ad88bd710c118af2ee22d1a9067724fd058563fa41347a5ceadf0ba5c",
+      "changed_after_copy": true
+    }
+  ],
+  "source_files_changed": true,
+  "exclusions": [
+    "real environment files",
+    "credentials",
+    "databases",
+    "logs",
+    "knowledge content",
+    "build outputs",
+    "caches",
+    "virtual environments",
+    "Git histories",
+    "historical cloud/offline installers",
+    "standalone WeKnora stack",
+    "remote gateway"
+  ],
+  "application_source_unmodified": false,
+  "verification": "Initial source and earlier development verification retained. Latest JPEG compatibility checks are in local_development.jpeg_trailing_data_compatibility.",
+  "local_adjustments": [
+    {
+      "path": ".env.example",
+      "changes": [
+        "Compose database service hostname postgres",
+        "Graph/image example version 1.3.1",
+        "Standalone README comments without missing installer/doc references"
+      ]
+    }
+  ],
+  "generated_files": [
+    {
+      "path": "README.md",
+      "sha256": "648f143ad89647c002793976e2221288d15a2bc8384f3a95baa21360888a2f6b"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "131ac37f54212e32059cf26f0bec9548f313b1e4e3c308b5e669f99d76f2fea5"
+    },
+    {
+      "path": ".dockerignore",
+      "sha256": "8367039a6e30bde22cd723ed4d483a846f27b808c690fb358d88e9e9d42176df"
+    }
+  ],
+  "verification_result": {
+    "scope": "Merged decision and separate legacy displays only",
+    "decision_tests_passed": 0,
+    "full_test_suite_run": false,
+    "docker_build_run": false,
+    "local_runtime_only": true,
+    "remote_services_changed": false
+  },
+  "initial_assembly_verification": {
+    "source_files_changed": false,
+    "application_source_unmodified": true,
+    "verification": "Copied bytes and hashes checked only; no installation, application startup, Docker build or tests run",
+    "verification_result": {
+      "online_application_files_unchanged": 41,
+      "application_ast_passed": 26,
+      "compose_yaml_parse": "passed",
+      "docker_copy_inputs_present": true,
+      "private_runtime_files_copied": false,
+      "tests_run": false,
+      "docker_build_run": false,
+      "services_started": false
+    }
+  },
+  "local_development": {
+    "jpeg_trailing_data_compatibility": {
+      "recorded_at": "2026-12-10T04:05:57.535Z",
+      "description": "Validate JPEGs with Pillow decoding instead of requiring EOI at the physical end of the file. Valid JPEGs with appended workbench metadata retain their original bytes; damaged, truncated and over-40-million-pixel images remain rejected.",
+      "files": [
+        {
+          "path": "app/retrieval_media.py",
+          "origin": "local_development",
+          "sha256": "b9a5a97d049957b2a9265c46ab640f64b5aacf31cb14a1b2973db939d04ff5c9"
+        },
+        {
+          "path": "tests/test_jpeg_validation.py",
+          "origin": "local_development",
+          "sha256": "18f128e00f1b324fea7e40868786492c4e956712bf88c842344ea19128fb4a52"
+        },
+        {
+          "path": "requirements.txt",
+          "origin": "local_development",
+          "sha256": "beccdcbd5195bc657a52c2c8c82719f41f1daba8a9906dfdb68084167201e7ae"
+        },
+        {
+          "path": "README.md",
+          "origin": "local_development",
+          "sha256": "648f143ad89647c002793976e2221288d15a2bc8384f3a95baa21360888a2f6b"
+        }
+      ],
+      "dependency_added": "Pillow==13.0.0",
+      "tests_passed": 29,
+      "verification": "Reproduced the original signature error with a synthetic JPEG plus 24 trailing bytes before the fix. Passed 11 new JPEG checks and 18 selected existing image checks for input validation, size/MIME constraints, chat entry, local storage and MCP image delivery. No real model or MCP calls, customer fixtures, full suite, Docker build, service restart, commit or push.",
+      "remote_operations": false,
+      "credentials_recorded": false,
+      "original_provenance_sha256": "89942094ab10d3bd7c3c808e53b77f3fc56d7a4877d61d886abfde76af102229"
+    },
+    "model_thinking": {
+      "description": "Explicitly disable default thinking in shared model requests with enable_thinking=false.",
+      "file": "app/model_service.py",
+      "verification": "Intercepted HTTP request verified the false boolean without external calls; real-model latency and quality comparison left for user trial.",
+      "concurrency_retries_prompts_changed": false
+    },
+    "recorded_at": "2026-11-23T07:47:23.493652+00:00",
+    "scope": "Local AI Runtime development after the initial assembly; original source hashes remain preserved.",
+    "observed_changed_copied_files": [
+      "app/auth.py",
+      "app/config.py",
+      "app/graph.py",
+      "app/knowledge_gap_service.py",
+      "app/knowledge_review_config.py",
+      "app/knowledge_versions.py",
+      "app/langfuse_observability.py",
+      "app/main.py",
+      "app/model_service.py",
+      "app/quality_observations.py",
+      "app/rag_service.py",
+      "app/schemas.py",
+      "app/state.py",
+      "app/support_drafts.py",
+      "app/test_console.html",
+      "app/trace_service.py",
+      "app/weknora_client.py",
+      "prompts/answer_generator.jinja2",
+      "prompts/query_planner.jinja2",
+      "prompts/versions.json",
+      "compose.yaml",
+      ".env.example",
+      "tests/test_broadcast_settings.py",
+      "tests/test_broadcast_settings_ui.py",
+      "tests/test_handoff_draft_ui.py",
+      "tests/test_handoff_events.py",
+      "tests/test_knowledge_answer_validation.py",
+      "tests/test_knowledge_retrieval.py",
+      "tests/test_knowledge_review_ui.py",
+      "tests/test_knowledge_versions.py",
+      "tests/test_langfuse_observability.py",
+      "tests/test_quality_observations.py",
+      "tests/test_runtime.py",
+      "tests/test_support_drafts.py",
+      "tests/test_weknora_client.py"
+    ],
+    "flow_view": {
+      "description": "Read-only stage workspace with fixed sidebar, one active stage and tabs, exact ordered predicates and outputs, multiple intent sources, independent reference views and URL navigation.",
+      "files": [
+        {
+          "path": "app/flow_spec.py",
+          "origin": "local_development",
+          "sha256": "cbed0162d667c5dea0e1a0bc6693a04ea1630c65d5c8914afbaa823b050b7bd1"
+        },
+        {
+          "path": "app/flow_metadata.py",
+          "origin": "local_development",
+          "sha256": "c64a8018e7c750247a30dfa0a6e12dfffbcb339434f66606b1a26a100271695c"
+        },
+        {
+          "path": "app/flow_rules.py",
+          "origin": "local_development",
+          "sha256": "d650241bb458f9cfd3aa0007fe0f1d6be1896d078a487e72f9a937f85f255410"
+        },
+        {
+          "path": "app/flow_stage_views.py",
+          "origin": "local_development",
+          "sha256": "a43b645bc97d989ca0f0dc8131c3971f18afd6f1932cc07969a12c3d9d4f694f"
+        },
+        {
+          "path": "app/flow_intents.py",
+          "origin": "local_development",
+          "sha256": "f03b397fecd3d99b3e3b1cf8f667db4d0e9bd7d051a7676491d317697293591f"
+        },
+        {
+          "path": "app/flow_contracts.py",
+          "origin": "local_development",
+          "sha256": "8060a9023217a8149478fbc20093a156980019812e2458ac755244711f7f19ba"
+        },
+        {
+          "path": "app/flow_console.html",
+          "origin": "local_development",
+          "sha256": "6a86586f6b88f7cdc87071c85079c84d6c4b59170a15b1016c1f6d6cac4c937c"
+        },
+        {
+          "path": "tests/test_flow_design.py",
+          "origin": "local_development",
+          "sha256": "52f365975121e8f8dddea1c0cc297b5f2c15fd8d6ae6a9a7149d48bd07d44077"
+        }
+      ],
+      "runtime_integration": [
+        "app/main.py",
+        "app/graph.py"
+      ],
+      "verification": "31 focused flow-design checks passed. Browser checked one active stage and tab, exact match terms and outputs, intent sources and search, URL back/forward, rule dialog, graph and zoom, 390px navigation and fixed viewport. Some native browser actions timed out; page DOM events were used to verify navigation. Desktop screenshot inspected. Only GET /api/flow observed. Full suite and remote deployment not run.",
+      "remote_operations": false,
+      "credentials_recorded": false
+    },
+    "flow_view_history": [
+      {
+        "description": "Read-only intent/stage matrix, rule tables and shared runtime branch graph; 186 rule entries and 21 edges.",
+        "files": [
+          {
+            "path": "app/flow_spec.py",
+            "origin": "local_development",
+            "sha256": "cbed0162d667c5dea0e1a0bc6693a04ea1630c65d5c8914afbaa823b050b7bd1"
+          },
+          {
+            "path": "app/flow_metadata.py",
+            "origin": "local_development",
+            "sha256": "d92e61993fb8e1b873e47057053a7a1f4d8e42e18d7cf284d63a55024400871a"
+          },
+          {
+            "path": "app/flow_rules.py",
+            "origin": "local_development",
+            "sha256": "a7f7214dc224afd8fc1efc19da61bf2d2b33b137b3d639a02167d20c20e3c30f"
+          },
+          {
+            "path": "app/flow_intents.py",
+            "origin": "local_development",
+            "sha256": "539be047ce07e2ab1ff495a08cd8d286a31877681a9ada3eef9b2e1ba9faf648"
+          },
+          {
+            "path": "app/flow_contracts.py",
+            "origin": "local_development",
+            "sha256": "8060a9023217a8149478fbc20093a156980019812e2458ac755244711f7f19ba"
+          },
+          {
+            "path": "app/flow_console.html",
+            "origin": "local_development",
+            "sha256": "1f13e74f36421d87a4269a6afc82f00ee9d1ef6b7c7a1c0e465db34952c26783"
+          },
+          {
+            "path": "tests/test_flow_design.py",
+            "origin": "local_development",
+            "sha256": "04dd3baced4f1258d4ec28f38fe2d6755d0716e88f6f19f6f310539b903d1486"
+          }
+        ],
+        "runtime_integration": [
+          "app/main.py",
+          "app/graph.py"
+        ],
+        "verification": "18 focused test_flow_design checks passed; local API and browser interaction checked. No full test suite or remote deployment.",
+        "remote_operations": false,
+        "credentials_recorded": false
+      },
+      {
+        "description": "Read-only execution-order overview with fixed recognition, model fallback, collapsible shared stages, separate prompt requirements and advanced branch graph.",
+        "files": [
+          {
+            "path": "app/flow_spec.py",
+            "origin": "local_development",
+            "sha256": "cbed0162d667c5dea0e1a0bc6693a04ea1630c65d5c8914afbaa823b050b7bd1"
+          },
+          {
+            "path": "app/flow_metadata.py",
+            "origin": "local_development",
+            "sha256": "ee5dab887a1c47b5571f8a71d173129d523553340fc0703d64f9e352743bfbab"
+          },
+          {
+            "path": "app/flow_rules.py",
+            "origin": "local_development",
+            "sha256": "a7f7214dc224afd8fc1efc19da61bf2d2b33b137b3d639a02167d20c20e3c30f"
+          },
+          {
+            "path": "app/flow_intents.py",
+            "origin": "local_development",
+            "sha256": "539be047ce07e2ab1ff495a08cd8d286a31877681a9ada3eef9b2e1ba9faf648"
+          },
+          {
+            "path": "app/flow_contracts.py",
+            "origin": "local_development",
+            "sha256": "8060a9023217a8149478fbc20093a156980019812e2458ac755244711f7f19ba"
+          },
+          {
+            "path": "app/flow_console.html",
+            "origin": "local_development",
+            "sha256": "dfc336a9832e4d927dff9103d963487e80970fee68f7f4061c10ee7c5585f849"
+          },
+          {
+            "path": "tests/test_flow_design.py",
+            "origin": "local_development",
+            "sha256": "faaebe1282d3a4f26dbb5170bbcf892acac6dc234df83f37bb8f4a31759b912e"
+          }
+        ],
+        "runtime_integration": [
+          "app/main.py",
+          "app/graph.py"
+        ],
+        "verification": "26 focused flow-design cases passed. Browser checked fixed recognition expansion, overview-to-stage navigation, separate model requirements, search, detail expansion persistence and 390px layout. Only GET /api/flow was observed. Full suite and remote deployment were not run.",
+        "remote_operations": false,
+        "credentials_recorded": false
+      }
+    ],
+    "knowledge_review": {
+      "description": "Desktop-only independent knowledge review page with side-by-side queue and detail; context-aware question, evidence-based answer and optional notes with revision-checked local saves.",
+      "files": [
+        {
+          "path": "app/knowledge_review.html",
+          "origin": "local_development",
+          "sha256": "ee16bec377641e69a8ac2b9b493259f721d3649e7560e080e336143609977808"
+        },
+        {
+          "path": "app/test_console.html",
+          "origin": "local_development",
+          "sha256": "ae8ef17d73fd7742b03062e5917609b2899937f59fcbbb88b6aa32d4bf6547d4"
+        },
+        {
+          "path": "app/main.py",
+          "origin": "local_development",
+          "sha256": "570cb011cc3fca149b343c7079fe4b336b3eacd6f30ba4072254eae357f22619"
+        },
+        {
+          "path": "app/schemas.py",
+          "origin": "local_development",
+          "sha256": "7fd869ec4377285a735491a8b5918a6ac46344e8692aba54aa784fd1e21623bc"
+        },
+        {
+          "path": "app/knowledge_gap_service.py",
+          "origin": "local_development",
+          "sha256": "4aa3d13dfa5fdd39ce891973a9569000230ecd770e4f74bc73d5def72e3892dc"
+        },
+        {
+          "path": "app/support_drafts.py",
+          "origin": "local_development",
+          "sha256": "beb980d6ca0cc34032ce5f2212c324d88c7dc82a6a4207a4503834830d72103b"
+        },
+        {
+          "path": "app/knowledge_versions.py",
+          "origin": "local_development",
+          "sha256": "c4837695560b5e08f384b1cdfaaa02d2213297162832e54c6a709f39a91eebd8"
+        },
+        {
+          "path": "tests/test_knowledge_review_api.py",
+          "origin": "local_development",
+          "sha256": "039d22e5364c30e0b89c37134c4494e91443e5a3445f2aed53ba847e8f8fea95"
+        },
+        {
+          "path": "tests/test_knowledge_qa.py",
+          "origin": "local_development",
+          "sha256": "5a60c20a92e8b192df81f476db4b676232ecc508cb88cec7f8889adf8ba1f583"
+        },
+        {
+          "path": "tests/test_remote_write_safety.py",
+          "origin": "local_development",
+          "sha256": "6aacb5643c7a086d07ea16bfe6f875fcdb56f0793187c964ab96b2824ee40c0d"
+        },
+        {
+          "path": "tests/test_runtime.py",
+          "origin": "local_development",
+          "sha256": "762697b96781c80057248b79c4f4fa28dce84abf6be07b42538d8b6d148818b5"
+        },
+        {
+          "path": "tests/test_support_drafts.py",
+          "origin": "local_development",
+          "sha256": "a41dbe1ce86eae2d23038fd7f9ef4f580aba5967c30a756f7c77409616368f72"
+        },
+        {
+          "path": "tests/test_handoff_draft_ui.py",
+          "origin": "local_development",
+          "sha256": "6a8aed98c63a43b5830f3dbed16a81e915b0f496f91e825d884242e9ea1c6614"
+        },
+        {
+          "path": "tests/test_knowledge_review_ui.py",
+          "origin": "local_development",
+          "sha256": "b38338147ae8174108813ffeb9ab8082a07911ed73c73be286520b7a615b65ab"
+        },
+        {
+          "path": "tests/test_broadcast_settings_ui.py",
+          "origin": "local_development",
+          "sha256": "594e05725d13648900ad24243617c52eb1a9b034e3e774c340c4eda6e550b0eb"
+        }
+      ],
+      "verification": "Desktop-only correction: removed mobile breakpoints, viewport-dependent queue/detail switching and back-to-list control from the review page, and the newly added chat mobile breakpoint. Both page scripts passed syntax and absence checks; independent review route check passed. Previous 63-check lifecycle verification retained in history. No new mobile verification or full suite run.",
+      "tests_passed": 1,
+      "remote_operations": false,
+      "credentials_recorded": false,
+      "historical_published_bodies_rewritten": false
+    },
+    "knowledge_review_history": [
+      {
+        "description": "Independent fixed-window knowledge review page; context-aware question, evidence-based answer and optional notes with revision-checked local saves.",
+        "files": [
+          {
+            "path": "app/knowledge_review.html",
+            "origin": "local_development",
+            "sha256": "36b283b2d163d9ba4e9434d2b950e534792c3e6b33b7821ea9bdb3c72204b74b"
+          },
+          {
+            "path": "app/test_console.html",
+            "origin": "local_development",
+            "sha256": "9bd3c69d7768777c3b3d532c3b28d9d7f36cdc5ec0ab38b071a1f262e03e442d"
+          },
+          {
+            "path": "app/main.py",
+            "origin": "local_development",
+            "sha256": "570cb011cc3fca149b343c7079fe4b336b3eacd6f30ba4072254eae357f22619"
+          },
+          {
+            "path": "app/schemas.py",
+            "origin": "local_development",
+            "sha256": "7fd869ec4377285a735491a8b5918a6ac46344e8692aba54aa784fd1e21623bc"
+          },
+          {
+            "path": "app/knowledge_gap_service.py",
+            "origin": "local_development",
+            "sha256": "4aa3d13dfa5fdd39ce891973a9569000230ecd770e4f74bc73d5def72e3892dc"
+          },
+          {
+            "path": "app/support_drafts.py",
+            "origin": "local_development",
+            "sha256": "beb980d6ca0cc34032ce5f2212c324d88c7dc82a6a4207a4503834830d72103b"
+          },
+          {
+            "path": "app/knowledge_versions.py",
+            "origin": "local_development",
+            "sha256": "c4837695560b5e08f384b1cdfaaa02d2213297162832e54c6a709f39a91eebd8"
+          },
+          {
+            "path": "tests/test_knowledge_review_api.py",
+            "origin": "local_development",
+            "sha256": "039d22e5364c30e0b89c37134c4494e91443e5a3445f2aed53ba847e8f8fea95"
+          },
+          {
+            "path": "tests/test_knowledge_qa.py",
+            "origin": "local_development",
+            "sha256": "5a60c20a92e8b192df81f476db4b676232ecc508cb88cec7f8889adf8ba1f583"
+          },
+          {
+            "path": "tests/test_remote_write_safety.py",
+            "origin": "local_development",
+            "sha256": "6aacb5643c7a086d07ea16bfe6f875fcdb56f0793187c964ab96b2824ee40c0d"
+          }
+        ],
+        "verification": "63 distinct focused checks passed across QA lifecycle, draft generation/acceptance, revision save API, privacy, source compatibility, remote write safety, and page contracts; some selected cases rerun after fixture updates. Isolated disposable local database used and removed. Browser verified exact save/reload, optional empty notes, original-context tab, separate desktop and 390px layouts, chat without review preload, review only gap/candidate initial requests. Synthetic local UI examples cleaned up. Legacy external-browser UI suites migrated but not executed; full test suite and remote deployment not run.",
+        "tests_passed": 63,
+        "remote_operations": false,
+        "credentials_recorded": false,
+        "historical_published_bodies_rewritten": false
+      },
+      {
+        "description": "Independent fixed-window knowledge review page; context-aware question, evidence-based answer and optional notes with revision-checked local saves.",
+        "files": [
+          {
+            "path": "app/knowledge_review.html",
+            "origin": "local_development",
+            "sha256": "36b283b2d163d9ba4e9434d2b950e534792c3e6b33b7821ea9bdb3c72204b74b"
+          },
+          {
+            "path": "app/test_console.html",
+            "origin": "local_development",
+            "sha256": "9bd3c69d7768777c3b3d532c3b28d9d7f36cdc5ec0ab38b071a1f262e03e442d"
+          },
+          {
+            "path": "app/main.py",
+            "origin": "local_development",
+            "sha256": "570cb011cc3fca149b343c7079fe4b336b3eacd6f30ba4072254eae357f22619"
+          },
+          {
+            "path": "app/schemas.py",
+            "origin": "local_development",
+            "sha256": "7fd869ec4377285a735491a8b5918a6ac46344e8692aba54aa784fd1e21623bc"
+          },
+          {
+            "path": "app/knowledge_gap_service.py",
+            "origin": "local_development",
+            "sha256": "4aa3d13dfa5fdd39ce891973a9569000230ecd770e4f74bc73d5def72e3892dc"
+          },
+          {
+            "path": "app/support_drafts.py",
+            "origin": "local_development",
+            "sha256": "beb980d6ca0cc34032ce5f2212c324d88c7dc82a6a4207a4503834830d72103b"
+          },
+          {
+            "path": "app/knowledge_versions.py",
+            "origin": "local_development",
+            "sha256": "c4837695560b5e08f384b1cdfaaa02d2213297162832e54c6a709f39a91eebd8"
+          },
+          {
+            "path": "tests/test_knowledge_review_api.py",
+            "origin": "local_development",
+            "sha256": "039d22e5364c30e0b89c37134c4494e91443e5a3445f2aed53ba847e8f8fea95"
+          },
+          {
+            "path": "tests/test_knowledge_qa.py",
+            "origin": "local_development",
+            "sha256": "5a60c20a92e8b192df81f476db4b676232ecc508cb88cec7f8889adf8ba1f583"
+          },
+          {
+            "path": "tests/test_remote_write_safety.py",
+            "origin": "local_development",
+            "sha256": "6aacb5643c7a086d07ea16bfe6f875fcdb56f0793187c964ab96b2824ee40c0d"
+          },
+          {
+            "path": "tests/test_runtime.py",
+            "origin": "local_development",
+            "sha256": "762697b96781c80057248b79c4f4fa28dce84abf6be07b42538d8b6d148818b5"
+          },
+          {
+            "path": "tests/test_support_drafts.py",
+            "origin": "local_development",
+            "sha256": "a41dbe1ce86eae2d23038fd7f9ef4f580aba5967c30a756f7c77409616368f72"
+          },
+          {
+            "path": "tests/test_handoff_draft_ui.py",
+            "origin": "local_development",
+            "sha256": "6a8aed98c63a43b5830f3dbed16a81e915b0f496f91e825d884242e9ea1c6614"
+          },
+          {
+            "path": "tests/test_knowledge_review_ui.py",
+            "origin": "local_development",
+            "sha256": "b38338147ae8174108813ffeb9ab8082a07911ed73c73be286520b7a615b65ab"
+          },
+          {
+            "path": "tests/test_broadcast_settings_ui.py",
+            "origin": "local_development",
+            "sha256": "594e05725d13648900ad24243617c52eb1a9b034e3e774c340c4eda6e550b0eb"
+          }
+        ],
+        "verification": "63 distinct focused checks passed across QA lifecycle, draft generation/acceptance, revision save API, privacy, source compatibility, remote write safety, and page contracts. Disposable local database removed after checks. Browser verified exact save/reload, empty optional notes, original-context tab, desktop and 390px fixed layouts, chat without review preload, and review initial requests limited to gap/candidate GET. Synthetic UI examples cleaned. Migrated external-browser suites syntax checked but not executed. Full suite and remote deployment not run.",
+        "tests_passed": 63,
+        "remote_operations": false,
+        "credentials_recorded": false,
+        "historical_published_bodies_rewritten": false
+      }
+    ],
+    "merged_decision": {
+      "description": "Single intent-and-boundary model decision with deterministic workflow dispatch. Unified current flow and Trace entry points, each with a local old/new version switch; frozen legacy definitions retained.",
+      "graph_version": "2.0.0",
+      "files": [
+        {
+          "path": "app/graph.py",
+          "origin": "local_development",
+          "sha256": "38d993514a1c43c2080acd50d69c248aee86418606c592adbf543c8d586fde29"
+        },
+        {
+          "path": "app/flow_spec.py",
+          "origin": "local_development",
+          "sha256": "06373d5fa03c73e029898ee908816af246892a3d3ad24f8346d3e874d2f41a9f"
+        },
+        {
+          "path": "app/flow_metadata.py",
+          "origin": "local_development",
+          "sha256": "06effcfb7e4a591dfda2a81c500a589372f627170b7ef5e3c85da8a620d3111c"
+        },
+        {
+          "path": "app/flow_rules.py",
+          "origin": "local_development",
+          "sha256": "e24a84922a6f1fdffb745835e40b0439b9238aeaa96e80fc5fe40ca0463459c9"
+        },
+        {
+          "path": "app/flow_stage_views.py",
+          "origin": "local_development",
+          "sha256": "3e68456e682bbd4c89856e88dfc91cd188dc2d34b3d017e517fb22ca12771c3e"
+        },
+        {
+          "path": "app/flow_intents.py",
+          "origin": "local_development",
+          "sha256": "72e70f03330247acb7ef533b5c9cfa2a3ad64001cab771b51587b66da0199053"
+        },
+        {
+          "path": "app/flow_contracts.py",
+          "origin": "local_development",
+          "sha256": "0fa15b3c04f79469e5af8330d93c40dd67ee6a67729a0ebe80e4eafc8c9340fd"
+        },
+        {
+          "path": "app/flow_console.html",
+          "origin": "local_development",
+          "sha256": "d6f742c3d8979e13d1ef0301c059969bfce13a11045acf26d09adecda2259c5e"
+        },
+        {
+          "path": "app/schemas.py",
+          "origin": "local_development",
+          "sha256": "e71bfe899babc1d07e7100a46b257944b618747588f944f1dd1df5eed266c407"
+        },
+        {
+          "path": "app/state.py",
+          "origin": "local_development",
+          "sha256": "48ebdbc93869cbc6bdfe3c3e1264df9321cab6fbc9e12644ff4f049687763615"
+        },
+        {
+          "path": "app/model_service.py",
+          "origin": "local_development",
+          "sha256": "1ae5f911bf158f2728711f0bd083bd8b08dc35471ca82f0c7f551dfaf91b235d"
+        },
+        {
+          "path": "app/config.py",
+          "origin": "local_development",
+          "sha256": "b9c9ce984a794af9a7f3cbf866e92cc2b0264eb755c9132af52e738092ca4e97"
+        },
+        {
+          "path": "app/main.py",
+          "origin": "local_development",
+          "sha256": "514678c48bf855541c0704bd3f1599fcc56cea009fd9734edad4af1b9ad21a18"
+        },
+        {
+          "path": "app/trace_service.py",
+          "origin": "local_development",
+          "sha256": "31fbb07a3a9e272ef43747fca2808ad7f0785d1ace0a6b2598281f552a2d0636"
+        },
+        {
+          "path": "app/trace_list.html",
+          "origin": "local_development",
+          "sha256": "50babb7dd323dcbe4ee8bc19b71218fa9410f6b763ee8c1836d0100d0b51bced"
+        },
+        {
+          "path": "app/trace_console.html",
+          "origin": "local_development",
+          "sha256": "e2a6dde5dd094ad2a2956b00881a7078e1b197007531546bdaf486123cbc61af"
+        },
+        {
+          "path": "app/quality_observations.py",
+          "origin": "local_development",
+          "sha256": "f52512778f7fbfed1eb4be1be36fa7f627af7e7cd0875a8befea5392194a934f"
+        },
+        {
+          "path": "app/langfuse_observability.py",
+          "origin": "local_development",
+          "sha256": "2fdc6069a740f876f80eba5e938d6eec51cf31078a7d343817f5fd162889f5c5"
+        },
+        {
+          "path": "prompts/decision.jinja2",
+          "origin": "local_development",
+          "sha256": "1b0f3cdefbcc44296fbca335e061c11ac9977b06f1ba9167d9c8050f090d5f40"
+        },
+        {
+          "path": "prompts/versions.json",
+          "origin": "local_development",
+          "sha256": "7b9438586999e0b8284eccaba48c23b0e2e9e7a98c9bddc1003af6ff13c3ce4c"
+        },
+        {
+          "path": "tests/test_merged_decision.py",
+          "origin": "local_development",
+          "sha256": "8180eb118dcb43b68f1c29340c73540205c3cdee44129efcb20a24340659bcfc"
+        },
+        {
+          "path": "tests/test_trace_generations.py",
+          "origin": "local_development",
+          "sha256": "f1741f16006c1505053744f10dfea4c601e329465f3739e79dc399098f18ff02"
+        },
+        {
+          "path": "tests/test_flow_design.py",
+          "origin": "local_development",
+          "sha256": "e274d694e7bc627d73a530075f4ce5d733f1dbfcc756565c97098affdc3b9bff"
+        },
+        {
+          "path": "tests/test_runtime.py",
+          "origin": "local_development",
+          "sha256": "feeb185c86e7e99922fdf0e9a432eddefddf9a52de5197483ca3e7f039a52ea9"
+        },
+        {
+          "path": "tests/test_trace_list.py",
+          "origin": "local_development",
+          "sha256": "223f87959e67bbd46b1f7b4338a3e42ef66aa4af216286117b4b74ed53ac8041"
+        },
+        {
+          "path": "tests/test_trace_console.py",
+          "origin": "local_development",
+          "sha256": "93fc4fd56cf276d25a29d64f98e1ed21cec33363ed5c9ec9cdb93b5e0c7a582c"
+        },
+        {
+          "path": "tests/test_quality_observations.py",
+          "origin": "local_development",
+          "sha256": "fd9af58e7d8ad2f7787230c5fb2c609b114a9576bda2c6c0090e3e9738245c76"
+        },
+        {
+          "path": "tests/test_langfuse_observability.py",
+          "origin": "local_development",
+          "sha256": "31289f397a3b9537766e3d701f11482d284c58668c1e7ef518f07225dd660d4f"
+        },
+        {
+          "path": "tests/test_knowledge_answer_validation.py",
+          "origin": "local_development",
+          "sha256": "f9cb057afa2a4ee4d8117a4c5959f2a3dd6e07c20ef729ae7f6231643e85a178"
+        },
+        {
+          "path": ".env.example",
+          "origin": "local_development",
+          "sha256": "4b8fda213362ada2480c960519a8976c263632b9b29dd3e97fc1b4518efe4c21"
+        },
+        {
+          "path": "compose.yaml",
+          "origin": "local_development",
+          "sha256": "03eba7fedfdc4cedbd6e36e048d52d2b7092d82ead5f9bf9bae182397b13d095"
+        },
+        {
+          "path": "app/legacy/flow_console.html",
+          "origin": "local_development",
+          "sha256": "a7d581bb2c9f42873618f3422dc29695f0625003745acca7c0dadfe068fbc8c1"
+        },
+        {
+          "path": "app/legacy/flow_v1.json",
+          "origin": "local_development",
+          "sha256": "c30f234fb3d9241990bf0a98f410433b69244f7db19944a0f41410216fd64f26"
+        },
+        {
+          "path": "app/legacy/manifest.json",
+          "origin": "local_development",
+          "sha256": "1fce63a91792966a3eb724036b673740d2162ffc6f87f31c7bf9405e1dd3a2c4"
+        },
+        {
+          "path": "app/legacy/trace_console.html",
+          "origin": "local_development",
+          "sha256": "f090d26aab02211d3a0945e77c95ace0bf5cfb25a4ea258f8b5b908855fa79f6"
+        },
+        {
+          "path": "app/legacy/trace_list.html",
+          "origin": "local_development",
+          "sha256": "5b62dcbd1f1fbbee5bd4daa5392cafa52269f94a0fbf6000b3817460a82480e6"
+        }
+      ],
+      "verification": "Small desktop presentation correction only: moved each existing version switch beside the upper-left page title and applied amber emphasis, separate from right-side navigation. Six display scripts passed syntax and unique-switch/title-placement checks. Browser confirmed Trace switch is inside the title row with amber background; existing filter-preserving link remains. No pytest rerun for this style-only change; prior runtime and navigation checks retained in history. Model configuration unchanged.",
+      "tests_passed": 0,
+      "remote_operations": false,
+      "credentials_recorded": false,
+      "historical_trace_content_rewritten": false,
+      "legacy_flow_snapshot": "app/legacy/flow_v1.json"
+    },
+    "merged_decision_history": [
+      {
+        "description": "Single intent-and-boundary model decision; deterministic workflow dispatch, no skill-router stage. Separate frozen legacy flow and trace displays.",
+        "graph_version": "2.0.0",
+        "files": [
+          {
+            "path": "app/graph.py",
+            "origin": "local_development",
+            "sha256": "38d993514a1c43c2080acd50d69c248aee86418606c592adbf543c8d586fde29"
+          },
+          {
+            "path": "app/flow_spec.py",
+            "origin": "local_development",
+            "sha256": "06373d5fa03c73e029898ee908816af246892a3d3ad24f8346d3e874d2f41a9f"
+          },
+          {
+            "path": "app/flow_metadata.py",
+            "origin": "local_development",
+            "sha256": "06effcfb7e4a591dfda2a81c500a589372f627170b7ef5e3c85da8a620d3111c"
+          },
+          {
+            "path": "app/flow_rules.py",
+            "origin": "local_development",
+            "sha256": "e24a84922a6f1fdffb745835e40b0439b9238aeaa96e80fc5fe40ca0463459c9"
+          },
+          {
+            "path": "app/flow_stage_views.py",
+            "origin": "local_development",
+            "sha256": "3e68456e682bbd4c89856e88dfc91cd188dc2d34b3d017e517fb22ca12771c3e"
+          },
+          {
+            "path": "app/flow_intents.py",
+            "origin": "local_development",
+            "sha256": "72e70f03330247acb7ef533b5c9cfa2a3ad64001cab771b51587b66da0199053"
+          },
+          {
+            "path": "app/flow_contracts.py",
+            "origin": "local_development",
+            "sha256": "0fa15b3c04f79469e5af8330d93c40dd67ee6a67729a0ebe80e4eafc8c9340fd"
+          },
+          {
+            "path": "app/flow_console.html",
+            "origin": "local_development",
+            "sha256": "f22f61312500c6e417bc73911ae795af23a07799d199b5af1d9b0f7e6fac64fd"
+          },
+          {
+            "path": "app/schemas.py",
+            "origin": "local_development",
+            "sha256": "e71bfe899babc1d07e7100a46b257944b618747588f944f1dd1df5eed266c407"
+          },
+          {
+            "path": "app/state.py",
+            "origin": "local_development",
+            "sha256": "48ebdbc93869cbc6bdfe3c3e1264df9321cab6fbc9e12644ff4f049687763615"
+          },
+          {
+            "path": "app/model_service.py",
+            "origin": "local_development",
+            "sha256": "1ae5f911bf158f2728711f0bd083bd8b08dc35471ca82f0c7f551dfaf91b235d"
+          },
+          {
+            "path": "app/config.py",
+            "origin": "local_development",
+            "sha256": "b9c9ce984a794af9a7f3cbf866e92cc2b0264eb755c9132af52e738092ca4e97"
+          },
+          {
+            "path": "app/main.py",
+            "origin": "local_development",
+            "sha256": "514678c48bf855541c0704bd3f1599fcc56cea009fd9734edad4af1b9ad21a18"
+          },
+          {
+            "path": "app/trace_service.py",
+            "origin": "local_development",
+            "sha256": "31fbb07a3a9e272ef43747fca2808ad7f0785d1ace0a6b2598281f552a2d0636"
+          },
+          {
+            "path": "app/trace_list.html",
+            "origin": "local_development",
+            "sha256": "64c656f1ca1aa4d4767a25f959140fc08004d56a831a4295baa1148fc4c1f21d"
+          },
+          {
+            "path": "app/trace_console.html",
+            "origin": "local_development",
+            "sha256": "70f0944da1d8b79a0a26d4a3888d92fc6bd9edac265651d8ff8508ffed54861b"
+          },
+          {
+            "path": "app/quality_observations.py",
+            "origin": "local_development",
+            "sha256": "f52512778f7fbfed1eb4be1be36fa7f627af7e7cd0875a8befea5392194a934f"
+          },
+          {
+            "path": "app/langfuse_observability.py",
+            "origin": "local_development",
+            "sha256": "2fdc6069a740f876f80eba5e938d6eec51cf31078a7d343817f5fd162889f5c5"
+          },
+          {
+            "path": "prompts/decision.jinja2",
+            "origin": "local_development",
+            "sha256": "1b0f3cdefbcc44296fbca335e061c11ac9977b06f1ba9167d9c8050f090d5f40"
+          },
+          {
+            "path": "prompts/versions.json",
+            "origin": "local_development",
+            "sha256": "7b9438586999e0b8284eccaba48c23b0e2e9e7a98c9bddc1003af6ff13c3ce4c"
+          },
+          {
+            "path": "tests/test_merged_decision.py",
+            "origin": "local_development",
+            "sha256": "8180eb118dcb43b68f1c29340c73540205c3cdee44129efcb20a24340659bcfc"
+          },
+          {
+            "path": "tests/test_trace_generations.py",
+            "origin": "local_development",
+            "sha256": "269847b95f2ffb8315e30cbbd6ae31c558393d558d97caa28641446d110c5cb4"
+          },
+          {
+            "path": "tests/test_flow_design.py",
+            "origin": "local_development",
+            "sha256": "6792d417323179a4658a31287f34b276358ae15a5856cd5a8d02181847d66310"
+          },
+          {
+            "path": "tests/test_runtime.py",
+            "origin": "local_development",
+            "sha256": "feeb185c86e7e99922fdf0e9a432eddefddf9a52de5197483ca3e7f039a52ea9"
+          },
+          {
+            "path": "tests/test_trace_list.py",
+            "origin": "local_development",
+            "sha256": "223f87959e67bbd46b1f7b4338a3e42ef66aa4af216286117b4b74ed53ac8041"
+          },
+          {
+            "path": "tests/test_trace_console.py",
+            "origin": "local_development",
+            "sha256": "2b8535b8bb5138dac6fe6d69da97d8d8ac2b27f5b41128343c60673adcf0d553"
+          },
+          {
+            "path": "tests/test_quality_observations.py",
+            "origin": "local_development",
+            "sha256": "fd9af58e7d8ad2f7787230c5fb2c609b114a9576bda2c6c0090e3e9738245c76"
+          },
+          {
+            "path": "tests/test_langfuse_observability.py",
+            "origin": "local_development",
+            "sha256": "31289f397a3b9537766e3d701f11482d284c58668c1e7ef518f07225dd660d4f"
+          },
+          {
+            "path": "tests/test_knowledge_answer_validation.py",
+            "origin": "local_development",
+            "sha256": "f9cb057afa2a4ee4d8117a4c5959f2a3dd6e07c20ef729ae7f6231643e85a178"
+          },
+          {
+            "path": ".env.example",
+            "origin": "local_development",
+            "sha256": "4b8fda213362ada2480c960519a8976c263632b9b29dd3e97fc1b4518efe4c21"
+          },
+          {
+            "path": "compose.yaml",
+            "origin": "local_development",
+            "sha256": "03eba7fedfdc4cedbd6e36e048d52d2b7092d82ead5f9bf9bae182397b13d095"
+          },
+          {
+            "path": "app/legacy/flow_console.html",
+            "origin": "local_development",
+            "sha256": "7b65a9862187a16e8b7caa56ad000912baf1145ffaa67ac10a0404ff66b61387"
+          },
+          {
+            "path": "app/legacy/flow_v1.json",
+            "origin": "local_development",
+            "sha256": "c30f234fb3d9241990bf0a98f410433b69244f7db19944a0f41410216fd64f26"
+          },
+          {
+            "path": "app/legacy/manifest.json",
+            "origin": "local_development",
+            "sha256": "1fce63a91792966a3eb724036b673740d2162ffc6f87f31c7bf9405e1dd3a2c4"
+          },
+          {
+            "path": "app/legacy/trace_console.html",
+            "origin": "local_development",
+            "sha256": "d718688a13b7f065c79a441856cf1c7f16d6f8fb480befa64691aad933e3fe99"
+          },
+          {
+            "path": "app/legacy/trace_list.html",
+            "origin": "local_development",
+            "sha256": "84431ba385552e84265afa34dfd4aa4f43c87050bcb263c2d7bd69c324e186a0"
+          }
+        ],
+        "verification": "173 distinct directly affected checks passed: 43 merged-decision cases, 53 trace/generation/observation cases with a disposable local database, 32 migrated business-runtime cases, 9 existing chat caller cases, and 36 current flow-design cases. Failed legacy test fixtures/wording assertions corrected and only failing checks rerun. Synthetic full graph confirmed one decision call and five total model calls on RAG path; model and retrieval were local stubs. Browser verified new nine-stage workspace, separate frozen legacy eleven-stage flow, new single-decision Trace and legacy three-node Trace, return links and graph rendering. Two synthetic Trace examples cleaned up. Historical Trace payloads unmodified; 33 legacy records remained after cleanup, zero new records. LAN page and health2.0.0 verified. No real model/RAG calls, full suite, remote deployment, commit or push.",
+        "tests_passed": 173,
+        "remote_operations": false,
+        "credentials_recorded": false,
+        "historical_trace_content_rewritten": false,
+        "legacy_flow_snapshot": "app/legacy/flow_v1.json"
+      },
+      {
+        "description": "Single intent-and-boundary model decision with deterministic workflow dispatch. Unified current flow and Trace entry points, each with a local old/new version switch; frozen legacy definitions retained.",
+        "graph_version": "2.0.0",
+        "files": [
+          {
+            "path": "app/graph.py",
+            "origin": "local_development",
+            "sha256": "38d993514a1c43c2080acd50d69c248aee86418606c592adbf543c8d586fde29"
+          },
+          {
+            "path": "app/flow_spec.py",
+            "origin": "local_development",
+            "sha256": "06373d5fa03c73e029898ee908816af246892a3d3ad24f8346d3e874d2f41a9f"
+          },
+          {
+            "path": "app/flow_metadata.py",
+            "origin": "local_development",
+            "sha256": "06effcfb7e4a591dfda2a81c500a589372f627170b7ef5e3c85da8a620d3111c"
+          },
+          {
+            "path": "app/flow_rules.py",
+            "origin": "local_development",
+            "sha256": "e24a84922a6f1fdffb745835e40b0439b9238aeaa96e80fc5fe40ca0463459c9"
+          },
+          {
+            "path": "app/flow_stage_views.py",
+            "origin": "local_development",
+            "sha256": "3e68456e682bbd4c89856e88dfc91cd188dc2d34b3d017e517fb22ca12771c3e"
+          },
+          {
+            "path": "app/flow_intents.py",
+            "origin": "local_development",
+            "sha256": "72e70f03330247acb7ef533b5c9cfa2a3ad64001cab771b51587b66da0199053"
+          },
+          {
+            "path": "app/flow_contracts.py",
+            "origin": "local_development",
+            "sha256": "0fa15b3c04f79469e5af8330d93c40dd67ee6a67729a0ebe80e4eafc8c9340fd"
+          },
+          {
+            "path": "app/flow_console.html",
+            "origin": "local_development",
+            "sha256": "5381cc5d029d617b70c55ae7fabca08523541b88a15fb4eefb1e450573fb9b93"
+          },
+          {
+            "path": "app/schemas.py",
+            "origin": "local_development",
+            "sha256": "e71bfe899babc1d07e7100a46b257944b618747588f944f1dd1df5eed266c407"
+          },
+          {
+            "path": "app/state.py",
+            "origin": "local_development",
+            "sha256": "48ebdbc93869cbc6bdfe3c3e1264df9321cab6fbc9e12644ff4f049687763615"
+          },
+          {
+            "path": "app/model_service.py",
+            "origin": "local_development",
+            "sha256": "1ae5f911bf158f2728711f0bd083bd8b08dc35471ca82f0c7f551dfaf91b235d"
+          },
+          {
+            "path": "app/config.py",
+            "origin": "local_development",
+            "sha256": "b9c9ce984a794af9a7f3cbf866e92cc2b0264eb755c9132af52e738092ca4e97"
+          },
+          {
+            "path": "app/main.py",
+            "origin": "local_development",
+            "sha256": "514678c48bf855541c0704bd3f1599fcc56cea009fd9734edad4af1b9ad21a18"
+          },
+          {
+            "path": "app/trace_service.py",
+            "origin": "local_development",
+            "sha256": "31fbb07a3a9e272ef43747fca2808ad7f0785d1ace0a6b2598281f552a2d0636"
+          },
+          {
+            "path": "app/trace_list.html",
+            "origin": "local_development",
+            "sha256": "d54c84b43c0d790155097cae0585c235a8ba770d1316ed517142e5537c116029"
+          },
+          {
+            "path": "app/trace_console.html",
+            "origin": "local_development",
+            "sha256": "41a5f1111fc7357e214baf1de8144eaf47201c79a7ec528e6f438b5dc0f8bfc0"
+          },
+          {
+            "path": "app/quality_observations.py",
+            "origin": "local_development",
+            "sha256": "f52512778f7fbfed1eb4be1be36fa7f627af7e7cd0875a8befea5392194a934f"
+          },
+          {
+            "path": "app/langfuse_observability.py",
+            "origin": "local_development",
+            "sha256": "2fdc6069a740f876f80eba5e938d6eec51cf31078a7d343817f5fd162889f5c5"
+          },
+          {
+            "path": "prompts/decision.jinja2",
+            "origin": "local_development",
+            "sha256": "1b0f3cdefbcc44296fbca335e061c11ac9977b06f1ba9167d9c8050f090d5f40"
+          },
+          {
+            "path": "prompts/versions.json",
+            "origin": "local_development",
+            "sha256": "7b9438586999e0b8284eccaba48c23b0e2e9e7a98c9bddc1003af6ff13c3ce4c"
+          },
+          {
+            "path": "tests/test_merged_decision.py",
+            "origin": "local_development",
+            "sha256": "8180eb118dcb43b68f1c29340c73540205c3cdee44129efcb20a24340659bcfc"
+          },
+          {
+            "path": "tests/test_trace_generations.py",
+            "origin": "local_development",
+            "sha256": "f1741f16006c1505053744f10dfea4c601e329465f3739e79dc399098f18ff02"
+          },
+          {
+            "path": "tests/test_flow_design.py",
+            "origin": "local_development",
+            "sha256": "e274d694e7bc627d73a530075f4ce5d733f1dbfcc756565c97098affdc3b9bff"
+          },
+          {
+            "path": "tests/test_runtime.py",
+            "origin": "local_development",
+            "sha256": "feeb185c86e7e99922fdf0e9a432eddefddf9a52de5197483ca3e7f039a52ea9"
+          },
+          {
+            "path": "tests/test_trace_list.py",
+            "origin": "local_development",
+            "sha256": "223f87959e67bbd46b1f7b4338a3e42ef66aa4af216286117b4b74ed53ac8041"
+          },
+          {
+            "path": "tests/test_trace_console.py",
+            "origin": "local_development",
+            "sha256": "93fc4fd56cf276d25a29d64f98e1ed21cec33363ed5c9ec9cdb93b5e0c7a582c"
+          },
+          {
+            "path": "tests/test_quality_observations.py",
+            "origin": "local_development",
+            "sha256": "fd9af58e7d8ad2f7787230c5fb2c609b114a9576bda2c6c0090e3e9738245c76"
+          },
+          {
+            "path": "tests/test_langfuse_observability.py",
+            "origin": "local_development",
+            "sha256": "31289f397a3b9537766e3d701f11482d284c58668c1e7ef518f07225dd660d4f"
+          },
+          {
+            "path": "tests/test_knowledge_answer_validation.py",
+            "origin": "local_development",
+            "sha256": "f9cb057afa2a4ee4d8117a4c5959f2a3dd6e07c20ef729ae7f6231643e85a178"
+          },
+          {
+            "path": ".env.example",
+            "origin": "local_development",
+            "sha256": "4b8fda213362ada2480c960519a8976c263632b9b29dd3e97fc1b4518efe4c21"
+          },
+          {
+            "path": "compose.yaml",
+            "origin": "local_development",
+            "sha256": "03eba7fedfdc4cedbd6e36e048d52d2b7092d82ead5f9bf9bae182397b13d095"
+          },
+          {
+            "path": "app/legacy/flow_console.html",
+            "origin": "local_development",
+            "sha256": "ad8aad0acaa8d17925063e1bdf0ac2d392bb43179adc00fa740a9f6e5b46520a"
+          },
+          {
+            "path": "app/legacy/flow_v1.json",
+            "origin": "local_development",
+            "sha256": "c30f234fb3d9241990bf0a98f410433b69244f7db19944a0f41410216fd64f26"
+          },
+          {
+            "path": "app/legacy/manifest.json",
+            "origin": "local_development",
+            "sha256": "1fce63a91792966a3eb724036b673740d2162ffc6f87f31c7bf9405e1dd3a2c4"
+          },
+          {
+            "path": "app/legacy/trace_console.html",
+            "origin": "local_development",
+            "sha256": "fcbe2f1fd1953141ec2875bb746803f4a4c92d36666c806b52ad31e6fa9f2e61"
+          },
+          {
+            "path": "app/legacy/trace_list.html",
+            "origin": "local_development",
+            "sha256": "343b77b0ce008c5f3855e1ddd9f0ceb8749f3e5d975767aadeda7efa7e47062d"
+          }
+        ],
+        "verification": "Navigation correction only: 10 focused checks passed for one page-local version switch per flow/Trace view, current-only cross-page navigation, existing Trace compatibility and read-only flow metadata. Six display scripts syntax checked. Desktop browser verified flow old/new toggle and Trace toggle preserving all-time filters. Previous merged-runtime 173-check verification retained in history. No model calls, mobile checks, full suite, commit or push.",
+        "tests_passed": 10,
+        "remote_operations": false,
+        "credentials_recorded": false,
+        "historical_trace_content_rewritten": false,
+        "legacy_flow_snapshot": "app/legacy/flow_v1.json"
+      }
+    ],
+    "model_messages": {
+      "recorded_at": "2026-11-23T09:49:04.833251+00:00",
+      "description": "Static system rules, chronological conversation history with explicit topic boundaries, per-node reference data and current user message. Generation and verification bind current_question; retry feedback cannot replace the current task. Local HTTP message capture and legacy call compatibility retained.",
+      "files": [
+        {
+          "path": "app/graph.py",
+          "origin": "local_development",
+          "sha256": "3c7d9c98020d2975f05f0ca7af07727562a70e74fd8e99d9a50a37fc39c25bdb"
+        },
+        {
+          "path": "app/model_service.py",
+          "origin": "local_development",
+          "sha256": "8e32cfb1e4ec4960955af283c22dbbf23e23e8e00a7e28dd85d9bbfc2de9035f"
+        },
+        {
+          "path": "app/trace_service.py",
+          "origin": "local_development",
+          "sha256": "d09ec1681310f9169a28dc07e11d0c7cae24b271178fadf06e77d25dbca1ba7d"
+        },
+        {
+          "path": "app/trace_console.html",
+          "origin": "local_development",
+          "sha256": "2fbfb8e8c5be0407a3a2761987a394da5486eb4143223d941e26a5d73bde1317"
+        },
+        {
+          "path": "app/knowledge_answer_validation.py",
+          "origin": "local_development",
+          "sha256": "7ae008a5f6c812b05701292d2c0728003a84f49dc42751fe751dbb70dfe5f7f2"
+        },
+        {
+          "path": "app/flow_stage_views.py",
+          "origin": "local_development",
+          "sha256": "d7e5c5ce728ee1da9452ca6f7c9742da5b5521ef390d45f858a6825a3ab7d1f4"
+        },
+        {
+          "path": "prompts/decision.jinja2",
+          "origin": "local_development",
+          "sha256": "777495250a42a2f014db8552b7266866c8130b7bd22f415af60f5036951c7d23"
+        },
+        {
+          "path": "prompts/query_planner.jinja2",
+          "origin": "local_development",
+          "sha256": "4a8c5f26d46b5dc0c43b933a301dd1c17ed75d8ee7da8ed85286e9316cace9d8"
+        },
+        {
+          "path": "prompts/retrieval_grader.jinja2",
+          "origin": "local_development",
+          "sha256": "3d17c408bc38833dbbbe990a0af5c5bb77e6c3d36d793e30587c88a4d66813bc"
+        },
+        {
+          "path": "prompts/answer_generator.jinja2",
+          "origin": "local_development",
+          "sha256": "de096a50c0be3813a06d2b72642cf3fc3a7edb2ce3a63bab138df8180b253b65"
+        },
+        {
+          "path": "prompts/answer_verifier.jinja2",
+          "origin": "local_development",
+          "sha256": "db46107d8289d5b8e6a8ef558daa95b4548f8aa897fc7c54e40d24882bd209e8"
+        },
+        {
+          "path": "prompts/versions.json",
+          "origin": "local_development",
+          "sha256": "6da9c5ce5b331eeadd353bcdd53c9875218ee722af316c3aaa3cf5987ec9ebf3"
+        },
+        {
+          "path": "tests/test_model_messages.py",
+          "origin": "local_development",
+          "sha256": "02a3b668e2e28d53407299e1feffd5dff057cccbc1ede6c80b6fdfb3f00e2fec"
+        },
+        {
+          "path": "tests/test_model_trace_messages.py",
+          "origin": "local_development",
+          "sha256": "9ff13fa81bb175eb7353defd608b4dffab4ef7218f641e00016335114afeabeb"
+        },
+        {
+          "path": "tests/test_knowledge_answer_validation.py",
+          "origin": "local_development",
+          "sha256": "4802f0ed902458d70472bebc7a4d693ca2c52f237069c564ff4b33789cda08d5"
+        },
+        {
+          "path": "tests/test_runtime.py",
+          "origin": "local_development",
+          "sha256": "2ded81f8d099603da0a7bc748c1be04d8d7bf111099a1abecdeef124df50ea24"
+        },
+        {
+          "path": "tests/test_merged_decision.py",
+          "origin": "local_development",
+          "sha256": "fc1c8421ec0e6e442611e6bf2e02253b8e2cb1e818fe9d4428c805ca13e100d2"
+        },
+        {
+          "path": "tests/test_flow_design.py",
+          "origin": "local_development",
+          "sha256": "cfc10d8d7603bf7211b8c38a36b462861cd9f61135ce0f510c55dc9ad68638f1"
+        },
+        {
+          "path": "tests/test_trace_console.py",
+          "origin": "local_development",
+          "sha256": "9c19271aa16673b1ba7315c8e25168062fd908fd41fe6301553cf57919dbe686"
+        },
+        {
+          "path": "app/test_console.html",
+          "origin": "local_development",
+          "sha256": "7e9acc8b048696d07124d5e39c006c06ce604583c14ef3fa8cc4ce50df3c5179"
+        },
+        {
+          "path": "tests/test_current_question.py",
+          "origin": "local_development",
+          "sha256": "4e167f6305bb22eb73c7b7848ee8e094289d2cf2078e95fc542f9e4c82a999ca"
+        }
+      ],
+      "tests_passed": 40,
+      "verification": "Current-topic fix: 9 dedicated topic-boundary cases, 29 message-contract cases and 2 follow-up/readonly metadata cases passed (40 distinct). Actual reported Trace showed correct membership decision and final user message; verifier incorrectly selected historical phone topic. Added explicit current_question for generator/verifier, corrected history scope and removed console history-presence followup inference. One real qwen3.7-plus verifier trial using synthetic phone history, membership question, answer and evidence returned publish/passed=true in 2.53 seconds; no RAG/publish/customer send or Trace mutation. Local and LAN health verified after restart. Prior 85-check message cleanup retained in history. No full suite, commit or push.",
+      "remote_operations": false,
+      "credentials_recorded": false,
+      "historical_model_requests_reconstructed": false,
+      "model_thinking_enabled": false
+    },
+    "model_messages_history": [
+      {
+        "recorded_at": "2026-11-23T09:15:46.515073+00:00",
+        "description": "Static system rules, native chronological history, per-node reference data and one current user message. Local per-node actual HTTP message capture; legacy two-argument calls remain compatible.",
+        "files": [
+          {
+            "path": "app/graph.py",
+            "origin": "local_development",
+            "sha256": "ea1ffc70cd3d31e2212c2fead6b9bd43a1e3a2355b0fdf68c6e179e02bf1300b"
+          },
+          {
+            "path": "app/model_service.py",
+            "origin": "local_development",
+            "sha256": "8e32cfb1e4ec4960955af283c22dbbf23e23e8e00a7e28dd85d9bbfc2de9035f"
+          },
+          {
+            "path": "app/trace_service.py",
+            "origin": "local_development",
+            "sha256": "d09ec1681310f9169a28dc07e11d0c7cae24b271178fadf06e77d25dbca1ba7d"
+          },
+          {
+            "path": "app/trace_console.html",
+            "origin": "local_development",
+            "sha256": "2fbfb8e8c5be0407a3a2761987a394da5486eb4143223d941e26a5d73bde1317"
+          },
+          {
+            "path": "app/knowledge_answer_validation.py",
+            "origin": "local_development",
+            "sha256": "7ae008a5f6c812b05701292d2c0728003a84f49dc42751fe751dbb70dfe5f7f2"
+          },
+          {
+            "path": "app/flow_stage_views.py",
+            "origin": "local_development",
+            "sha256": "efdaa4cba4d4ab18b0c04ba21d2ab172a91f865f77510bb059a018375a572b76"
+          },
+          {
+            "path": "prompts/decision.jinja2",
+            "origin": "local_development",
+            "sha256": "3f5a57184b2c4d008dc8a71194a898548098fc83f32c4ce0f53053e0786f4f6a"
+          },
+          {
+            "path": "prompts/query_planner.jinja2",
+            "origin": "local_development",
+            "sha256": "4d5ade4d55e4919af02eff195d08d6212f671a83e9e727bbc64ce13bde06a2d1"
+          },
+          {
+            "path": "prompts/retrieval_grader.jinja2",
+            "origin": "local_development",
+            "sha256": "08bdcd1b57f8599391ccee816cf1503a28be392e4b591effba3c3672253469a2"
+          },
+          {
+            "path": "prompts/answer_generator.jinja2",
+            "origin": "local_development",
+            "sha256": "92d1717e7556a691450e4f14bb747d5c00cfd6d1c575fda089f8eecb46460bd0"
+          },
+          {
+            "path": "prompts/answer_verifier.jinja2",
+            "origin": "local_development",
+            "sha256": "bfb499b0fd62e1c7074115b998abc88e289c68ed125280b17824527ed5d61ec1"
+          },
+          {
+            "path": "prompts/versions.json",
+            "origin": "local_development",
+            "sha256": "5614a0fc0598d89cbbece5acc18fe2fbb137ad58a8f720c796780d222e5d49ee"
+          },
+          {
+            "path": "tests/test_model_messages.py",
+            "origin": "local_development",
+            "sha256": "8e74931023941c5459b74cac657e786dca300c1528487f3d8109125d553a04d4"
+          },
+          {
+            "path": "tests/test_model_trace_messages.py",
+            "origin": "local_development",
+            "sha256": "9ff13fa81bb175eb7353defd608b4dffab4ef7218f641e00016335114afeabeb"
+          },
+          {
+            "path": "tests/test_knowledge_answer_validation.py",
+            "origin": "local_development",
+            "sha256": "4802f0ed902458d70472bebc7a4d693ca2c52f237069c564ff4b33789cda08d5"
+          },
+          {
+            "path": "tests/test_runtime.py",
+            "origin": "local_development",
+            "sha256": "2ded81f8d099603da0a7bc748c1be04d8d7bf111099a1abecdeef124df50ea24"
+          },
+          {
+            "path": "tests/test_merged_decision.py",
+            "origin": "local_development",
+            "sha256": "fc1c8421ec0e6e442611e6bf2e02253b8e2cb1e818fe9d4428c805ca13e100d2"
+          },
+          {
+            "path": "tests/test_flow_design.py",
+            "origin": "local_development",
+            "sha256": "cfc10d8d7603bf7211b8c38a36b462861cd9f61135ce0f510c55dc9ad68638f1"
+          },
+          {
+            "path": "tests/test_trace_console.py",
+            "origin": "local_development",
+            "sha256": "9c19271aa16673b1ba7315c8e25168062fd908fd41fe6301553cf57919dbe686"
+          }
+        ],
+        "tests_passed": 85,
+        "verification": "85 focused checks passed: 74 structured-message and merged-decision cases plus 11 local Trace storage, display and validation-adapter cases. Tests used intercepted HTTP and isolated disposable database; no real model or RAG. Synthetic full graph submitted five intercepted requests with roles system/user/assistant/user-reference/user-current, static system and exact current query, then verified each capture in its own local Trace node. Browser verified state and actual-message sections are separate lazy disclosures; actual request JSON was verified through local API. Synthetic Trace removed. LAN health retained. No mobile work, full suite, commit or push.",
+        "remote_operations": false,
+        "credentials_recorded": false,
+        "historical_model_requests_reconstructed": false,
+        "model_thinking_enabled": false
+      }
+    ],
+    "retrieval_first_clarification": {
+      "recorded_at": "2026-11-23T11:45:00.010632+00:00",
+      "description": "Understandable business rule questions retrieve before asking applicability conditions. Pre-retrieval clarification is reserved for unresolved requests; post-retrieval business questions need a field and exact citation from retrieved knowledge.",
+      "files": [
+        {
+          "path": "app/graph.py",
+          "origin": "local_development",
+          "sha256": "cb4f8d83e98a7cfe9e89d9b646ea342591f758b9ad211c8a6688777c59be9c84"
+        },
+        {
+          "path": "app/schemas.py",
+          "origin": "local_development",
+          "sha256": "db1c25696298d4eceeafd531af61432314b9f1fc83e8af4de7c21d175dc475c5"
+        },
+        {
+          "path": "app/flow_rules.py",
+          "origin": "local_development",
+          "sha256": "40297bc0e759d1a77d19839b138a4c0bd908cefd621e2cd16ee27561cff433c2"
+        },
+        {
+          "path": "app/flow_metadata.py",
+          "origin": "local_development",
+          "sha256": "1d3e5b12da8e1e56f0d8f7406dd31434323d9bd2a4810cce5eeb0cea596e9a5d"
+        },
+        {
+          "path": "app/flow_stage_views.py",
+          "origin": "local_development",
+          "sha256": "9bc61ced24930f08320971d60060c2851a75b82378a583312adc8dc7bcf59b69"
+        },
+        {
+          "path": "app/flow_intents.py",
+          "origin": "local_development",
+          "sha256": "9a9b89ea293af29fe29477009e0eb5a4ae618d651a6787472a6c15956402512a"
+        },
+        {
+          "path": "app/flow_contracts.py",
+          "origin": "local_development",
+          "sha256": "45ee657792b662323b30aba782de17bcd11df7f2adb8711f49def2b56e38f3bc"
+        },
+        {
+          "path": "prompts/decision.jinja2",
+          "origin": "local_development",
+          "sha256": "6f3bd6a39f7068caa4e55b6e0f5ba2abbd503c27c016287650c9f41884fef9ba"
+        },
+        {
+          "path": "prompts/query_planner.jinja2",
+          "origin": "local_development",
+          "sha256": "cee5d4d9fec713fcc579c3bd24ca92592cdc20e69716738193343cdf7293c7ec"
+        },
+        {
+          "path": "prompts/retrieval_grader.jinja2",
+          "origin": "local_development",
+          "sha256": "b02e3741c26663028ee1f1e583a6618627b78cf08d886a1243eb08812288e265"
+        },
+        {
+          "path": "prompts/answer_generator.jinja2",
+          "origin": "local_development",
+          "sha256": "5623b2943d2ebd7306213fe7ce32b2ac3410c4b5742256f10d198da2f03845f3"
+        },
+        {
+          "path": "prompts/answer_verifier.jinja2",
+          "origin": "local_development",
+          "sha256": "2f6688376e1511ceb69c75ee1959487efd410d62da53a946e0a84008b05dea1b"
+        },
+        {
+          "path": "prompts/versions.json",
+          "origin": "local_development",
+          "sha256": "1551ced127114c91ba026dfa4d8906ccb92d060de1e06247c913fc57b39d91cf"
+        },
+        {
+          "path": "tests/test_retrieval_first.py",
+          "origin": "local_development",
+          "sha256": "0134dbec3edf4532c3f43e67986d76afa4faa1b0fde0929bf953562eba36fd5c"
+        },
+        {
+          "path": "tests/test_runtime.py",
+          "origin": "local_development",
+          "sha256": "cb926d2d7eb28a717ba57fd3a6788b94472cff17b060337823d608aa621d57db"
+        },
+        {
+          "path": "tests/test_merged_decision.py",
+          "origin": "local_development",
+          "sha256": "26d97f65a1ada98e17b690ebdfe05c6259e141dc0f174b414f6d5fa32c063c8a"
+        },
+        {
+          "path": "tests/test_model_messages.py",
+          "origin": "local_development",
+          "sha256": "2a67cf15ab617e3652424c9487079e2c7fa68b16cf3af769d5b4120b5f9b2cd0"
+        },
+        {
+          "path": "tests/test_flow_design.py",
+          "origin": "local_development",
+          "sha256": "357f192f4e25dacb01a195928e6626a8873e4f393639550979236d5362408823"
+        }
+      ],
+      "tests_passed": 172,
+      "verification": "172 distinct directly related cases passed: 20 retrieval-first/evidence cases, 81 message/current-topic/merged-decision cases, 34 affected runtime business cases, and 37 flow-design cases. Fixed missing-type cases rechecked after explicit business_condition tagging. Validation used only synthetic model/retrieval dependencies; no real model/RAG calls or customer messages. Local Runtime reloaded preserving LAN listener; schema/metadata and local/LAN health checked. Old flow snapshot and historical Trace payloads untouched. No full suite, commit or push.",
+      "remote_operations": false,
+      "credentials_recorded": false,
+      "historical_trace_or_legacy_snapshot_rewritten": false
+    }
+  }
+}

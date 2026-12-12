@@ -1,0 +1,123 @@
+#!/usr/bin/expect -f
+
+# ============================== USER_CONFIG ==============================
+array set USER_CONFIG {
+    bastion rig.zhuanos.com
+    target root@192.168.24.70
+    archive /home/work/scrm-admin-deploy-0.2.0.tar.gz
+    sha256 3d9b9164c308f67f8e5865aa8b197be792b18dc6c43404f86fa4542fa2535482
+    expected_host tjtx168-24-70.zhuanos.com
+    expected_version 0.2.0
+    expected_current_image scrm-admin:0.1.1
+    release_dir /opt/services/scrm-admin/releases/0.2.0-3d9b9164c308
+    timeout_seconds 900
+}
+# ========================================================================
+
+set bastion $USER_CONFIG(bastion)
+set target $USER_CONFIG(target)
+set archive $USER_CONFIG(archive)
+set sha256 $USER_CONFIG(sha256)
+set expected_host $USER_CONFIG(expected_host)
+set expected_version $USER_CONFIG(expected_version)
+set expected_current_image $USER_CONFIG(expected_current_image)
+set release_dir $USER_CONFIG(release_dir)
+set command_timeout $USER_CONFIG(timeout_seconds)
+
+set i 0
+while {$i < [llength $argv]} {
+    set arg [lindex $argv $i]
+    switch -- $arg {
+        --archive { incr i; set archive [lindex $argv $i] }
+        --sha256 { incr i; set sha256 [lindex $argv $i] }
+        --expected-host { incr i; set expected_host [lindex $argv $i] }
+        --expected-version { incr i; set expected_version [lindex $argv $i] }
+        --expected-current-image { incr i; set expected_current_image [lindex $argv $i] }
+        --release-dir { incr i; set release_dir [lindex $argv $i] }
+        --target { incr i; set target [lindex $argv $i] }
+        --timeout { incr i; set command_timeout [lindex $argv $i] }
+        default { puts stderr "Unknown argument: $arg"; exit 2 }
+    }
+    incr i
+}
+
+if {![regexp {^[0-9a-fA-F]{64}$} $sha256]} { puts stderr "INVALID_SHA256"; exit 2 }
+if {![regexp {^/[A-Za-z0-9._/-]+$} $archive]} { puts stderr "INVALID_ARCHIVE_PATH"; exit 2 }
+if {![regexp {^/[A-Za-z0-9._/-]+$} $release_dir]} { puts stderr "INVALID_RELEASE_DIR"; exit 2 }
+if {![regexp {^[A-Za-z0-9._-]+$} $expected_host]} { puts stderr "INVALID_EXPECTED_HOST"; exit 2 }
+if {![regexp {^[0-9]+\.[0-9]+\.[0-9]+$} $expected_version]} { puts stderr "INVALID_EXPECTED_VERSION"; exit 2 }
+if {![regexp {^[A-Za-z0-9._/-]+:[A-Za-z0-9._-]+$} $expected_current_image]} { puts stderr "INVALID_CURRENT_IMAGE"; exit 2 }
+if {![string is integer -strict $command_timeout] || $command_timeout < 1} { puts stderr "INVALID_TIMEOUT"; exit 2 }
+
+set master_check_code [catch {exec ssh -O check $bastion 2>@1} master_check_output]
+if {$master_check_code != 0 || ![regexp {Master running} $master_check_output]} {
+    puts stderr "MASTER_NOT_RUNNING"
+    exit 29
+}
+puts "MASTER_READY: $bastion"
+
+set staged_archive "$release_dir/scrm-admin-deploy-$expected_version.tar.gz"
+set deploy_script "$release_dir/deploy_scrm_admin.sh"
+set remote_command [format {
+actual_host=$(hostname -f 2>/dev/null || hostname)
+[ "$actual_host" = "%s" ] || { echo "TARGET_HOST_MISMATCH actual=$actual_host" >&2; printf '__DEPLOY_RC=3__\n'; exit 3; }
+actual_sha=$(sha256sum -- %s | awk '{print $1}')
+[ "$actual_sha" = "%s" ] || { echo "SOURCE_SHA256_MISMATCH actual=$actual_sha" >&2; printf '__DEPLOY_RC=4__\n'; exit 4; }
+current_container=$(docker compose --project-directory /opt/services/scrm-admin -p scrm-admin -f /opt/services/scrm-admin/compose.yaml ps -q scrm-admin)
+[ -n "$current_container" ] || { echo "CURRENT_CONTAINER_NOT_FOUND" >&2; printf '__DEPLOY_RC=5__\n'; exit 5; }
+current_image=$(docker inspect --format '{{.Config.Image}}' "$current_container")
+echo "CURRENT_SERVICE container=$current_container image=$current_image"
+[ "$current_image" = "%s" ] || { echo "CURRENT_IMAGE_CHANGED expected=%s actual=$current_image" >&2; printf '__DEPLOY_RC=6__\n'; exit 6; }
+docker image inspect "%s" >/dev/null 2>&1 || { echo "ROLLBACK_IMAGE_MISSING %s" >&2; printf '__DEPLOY_RC=7__\n'; exit 7; }
+install -d -m 0700 %s
+install -m 0600 -- %s %s
+staged_sha=$(sha256sum -- %s | awk '{print $1}')
+[ "$staged_sha" = "%s" ] || { echo "STAGED_SHA256_MISMATCH actual=$staged_sha" >&2; printf '__DEPLOY_RC=8__\n'; exit 8; }
+tar -xzf %s -C %s deploy_scrm_admin.sh
+chmod 0700 -- %s
+bash -- %s --archive %s --sha256 %s --expected-host %s --expected-version %s
+rc=$?
+printf '__DEPLOY_RC=%%s__\n' "$rc"
+exit "$rc"
+} $expected_host $archive $sha256 $expected_current_image $expected_current_image $expected_current_image $expected_current_image $release_dir $archive $staged_archive $staged_archive $sha256 $staged_archive $release_dir $deploy_script $deploy_script $staged_archive $sha256 $expected_host $expected_version]
+
+set timeout 45
+log_user 0
+spawn ssh -tt -o BatchMode=yes $bastion
+expect {
+    -re {INPUT:[[:space:]]*$} { puts "BASTION_READY: $bastion"; send -- "$target\r" }
+    -re {(?i)(password|verification code|one[- ]time|passphrase)} { puts stderr "AUTH_INPUT_REQUIRED"; exit 30 }
+    -re {Permission denied} { puts stderr "BASTION_AUTH_FAILED"; exit 31 }
+    timeout { puts stderr "BASTION_INPUT_TIMEOUT"; exit 32 }
+    eof { puts stderr "BASTION_CLOSED"; exit 33 }
+}
+
+expect {
+    -re {Last login:[^\r\n]*[\r\n]+} {
+        puts "TARGET_SHELL_READY: $target"
+        after 800
+        send -- "stty -echo\r"
+        after 250
+        log_user 1
+        send -- "$remote_command\r"
+    }
+    -re {(?m)\][#$][[:space:]]*$} {
+        puts "TARGET_SHELL_READY: $target"
+        send -- "stty -echo\r"
+        after 250
+        log_user 1
+        send -- "$remote_command\r"
+    }
+    -re {(?i)(password|verification code|one[- ]time|passphrase)} { puts stderr "AUTH_INPUT_REQUIRED_TARGET"; exit 41 }
+    timeout { puts stderr "TARGET_SHELL_TIMEOUT"; exit 42 }
+    eof { puts stderr "TARGET_CLOSED"; exit 43 }
+}
+
+set timeout [expr {$command_timeout + 15}]
+set command_rc 1
+expect {
+    -re {__DEPLOY_RC=([0-9]+)__} { set command_rc $expect_out(1,string); send -- "stty echo; exit\r"; exp_continue }
+    -re {INPUT:[[:space:]]*$} { send -- "exit\r"; exp_continue }
+    eof { exit $command_rc }
+    timeout { puts stderr "DEPLOY_COMMAND_TIMEOUT"; exit 50 }
+}

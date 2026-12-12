@@ -1,0 +1,2091 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 客服测试台</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --border: #d9dee5;
+      --text: #18202a;
+      --muted: #687383;
+      --accent: #176b52;
+      --accent-hover: #10533f;
+      --user: #e8f2ee;
+      --assistant: #ffffff;
+      --warning: #9a5b08;
+      --danger: #a83c32;
+      --info: #245b96;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+    }
+
+    header {
+      min-height: 58px;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 650;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .health { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; }
+    .health-dot { width: 8px; height: 8px; border-radius: 50%; background: #9aa3ae; }
+    .health.online .health-dot { background: #2f8a63; }
+    .health.offline .health-dot { background: var(--danger); }
+
+    .secondary, .primary {
+      min-height: 36px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .secondary:hover { background: #f1f3f5; }
+    .primary {
+      min-width: 78px;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .primary:hover { background: var(--accent-hover); }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+
+    .status-bar {
+      min-height: 38px;
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: #eef1f4;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .status-bar strong { color: var(--text); font-weight: 600; }
+
+    .messages {
+      overflow-y: auto;
+      padding: 24px max(20px, calc((100vw - 920px) / 2));
+    }
+
+    .empty {
+      height: 100%;
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .message {
+      margin: 0 0 18px;
+      display: grid;
+      gap: 6px;
+    }
+    .message.user { justify-items: end; }
+    .message.assistant { justify-items: start; }
+    .message-meta { color: var(--muted); font-size: 12px; }
+    .bubble {
+      max-width: min(760px, 88%);
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--assistant);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.65;
+    }
+    .user .bubble { background: var(--user); border-color: #c8ddd4; }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .badge {
+      padding: 3px 7px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #f6f7f8;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .badge.direct, .badge.limited { color: var(--accent); border-color: #a9cdbf; background: #eef7f3; }
+    .badge.clarification { color: var(--warning); border-color: #dfc18e; background: #fff8ea; }
+    .badge.human { color: var(--danger); border-color: #e1aaa5; background: #fff1f0; }
+    .badge.entry { color: var(--info); border-color: #aac1dc; background: #eff6fd; }
+
+    details {
+      width: min(760px, 88%);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    summary { cursor: pointer; user-select: none; }
+    .detail-body {
+      margin-top: 6px;
+      padding: 9px 10px;
+      border-left: 3px solid var(--border);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.55;
+    }
+    .trace-link { color: var(--info); text-decoration: none; }
+    .trace-link:hover { text-decoration: underline; }
+
+    .composer-wrap {
+      padding: 14px max(20px, calc((100vw - 920px) / 2)) 18px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .composer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: end;
+    }
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      max-height: 220px;
+      resize: vertical;
+      padding: 11px 12px;
+      border: 1px solid #b9c1cb;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      line-height: 1.5;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(23, 107, 82, .12); }
+
+    .error .bubble { border-color: #dfaaa5; background: #fff4f3; color: #7d2f28; }
+    .loading .bubble { color: var(--muted); }
+    .review-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      justify-items: end;
+      background: rgba(20, 27, 35, .34);
+    }
+    .review-backdrop[hidden] { display: none; }
+    .review-panel {
+      width: min(720px, 96vw);
+      height: 100%;
+      overflow-y: auto;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -8px 0 24px rgba(24, 32, 42, .12);
+    }
+    .review-head {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .review-head h2 { margin: 0; font-size: 16px; }
+    .review-head-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      font-size: 20px;
+      line-height: 1;
+    }
+    .review-content { padding: 16px; }
+    .publish-target {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border: 1px solid #bfd3c9;
+      border-radius: 6px;
+      background: #f0f7f4;
+      color: var(--accent);
+      font-size: 12px;
+    }
+    .publish-target.blocked { border-color: #e0b5b0; background: #fff4f3; color: var(--danger); }
+    .review-tabs, .mode-switch {
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #eef1f4;
+    }
+    .review-tabs { margin-bottom: 10px; }
+    .review-tabs button, .mode-switch label {
+      flex: 1;
+      min-height: 34px;
+      display: grid;
+      place-items: center;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: center;
+    }
+    .review-tabs button.active, .mode-switch label:has(input:checked) {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(24, 32, 42, .12);
+    }
+    .mode-switch input { position: absolute; opacity: 0; pointer-events: none; }
+    .review-filter {
+      position: sticky;
+      top: 63px;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(130px, auto);
+      gap: 7px;
+      padding: 10px 0 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .review-filter input, .review-filter select {
+      min-width: 0;
+      min-height: 34px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+    }
+    .review-filter-summary { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+    .handoff-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .handoff-controls select { min-height: 36px; border: 1px solid var(--line); background: var(--surface); padding: 0 10px; }
+    .handoff-summary { color: var(--muted); font-size: 12px; margin: 0 0 8px; line-height: 1.6; }
+    .quality-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+    .quality-metric { padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: #f7f9fa; }
+    .quality-metric strong { display: block; font-size: 18px; }
+    .quality-metric span { color: var(--muted); font-size: 12px; }
+    .quality-knowledge { margin: 8px 0; padding: 8px 10px; border-left: 3px solid var(--info); background: #f3f7fc; }
+    .quality-knowledge p { margin: 5px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .quality-answer { margin: 8px 0; padding: 8px 10px; border-left: 3px solid #24855b; background: #f1f8f5; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .review-section { margin-bottom: 24px; }
+    .review-section[hidden] { display: none; }
+    .review-section h3 { margin: 0 0 10px; font-size: 14px; }
+    .draft-notice { padding: 10px 12px; margin-bottom: 12px; border-left: 3px solid var(--info); background: #f3f7fc; font-size: 12px; line-height: 1.7; }
+    .draft-metrics { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0; font-size: 12px; color: var(--muted); }
+    .support-draft { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+    .support-draft .review-meta { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+    .support-draft textarea { min-height: 90px; }
+    .review-item {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+    .review-item:first-child { border-top: 0; }
+    .review-title { margin: 0 0 8px; font-weight: 650; }
+    .review-meta { margin-bottom: 8px; color: var(--muted); font-size: 12px; }
+    .review-form { display: grid; gap: 8px; }
+    .review-form label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+    .review-form input, .review-form textarea {
+      width: 100%;
+      min-height: 36px;
+      padding: 8px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      background: #fff;
+    }
+    .review-form textarea { min-height: 70px; }
+    .review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .review-action-status { align-self: center; color: var(--muted); font-size: 12px; }
+    .review-action-status.error { color: var(--danger); }
+    .review-action-status.success { color: var(--accent); }
+    .review-empty { padding: 10px 0; color: var(--muted); }
+    .count-badge {
+      display: inline-grid;
+      place-items: center;
+      min-width: 20px;
+      height: 20px;
+      margin-left: 5px;
+      padding: 0 5px;
+      border-radius: 10px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+    }
+    .inline-check { display: flex !important; grid-template-columns: auto 1fr; align-items: center; gap: 7px !important; }
+    .inline-check input { width: 16px; min-height: 16px; }
+    .review-priority { display: inline-block; margin-left: 6px; font-weight: 650; }
+    .review-priority.high { color: var(--danger); }
+    .review-priority.normal { color: var(--warning); }
+    .review-priority.low { color: var(--muted); }
+    .published-detail { margin-bottom: 8px; }
+    .published-detail summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-weight: 650;
+      list-style-position: inside;
+    }
+    .published-detail summary::after {
+      content: "查看详情";
+      flex: 0 0 auto;
+      color: var(--info);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .published-detail[open] summary::after { content: "收起详情"; }
+    .published-detail-body {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--border);
+      background: #f7f9fa;
+    }
+    .published-detail-row { display: grid; gap: 3px; }
+    .published-detail-row strong { color: var(--muted); font-size: 12px; }
+    .published-detail-row div { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+    .advanced-fields { width: 100%; max-width: none; margin-top: 2px; }
+    .advanced-fields summary { padding: 7px 0; color: var(--info); }
+    .advanced-fields-body { display: grid; gap: 8px; }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #eef1f4;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .status-pill.good { background: #e9f5ef; color: var(--accent); }
+    .status-pill.warn { background: #fff6e8; color: var(--warning); }
+    .status-pill.bad { background: #fff0ef; color: var(--danger); }
+    .settings-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(20, 27, 35, .46);
+    }
+    .settings-backdrop[hidden] { display: none; }
+    .settings-dialog {
+      width: min(620px, 100%);
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 18px 48px rgba(24, 32, 42, .2);
+    }
+    .settings-head, .settings-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; }
+    .settings-head { border-bottom: 1px solid var(--border); }
+    .settings-head h3 { margin: 0; font-size: 16px; }
+    .settings-form { display: grid; gap: 12px; padding: 16px; }
+    .settings-form > label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+    .settings-form input[type="url"], .settings-form input[type="number"],
+    .settings-form input[type="text"], .settings-form input[type="search"],
+    .settings-form input[type="time"], .settings-form select {
+      width: 100%; min-height: 36px; padding: 8px 9px; border: 1px solid var(--border); border-radius: 6px;
+    }
+    #broadcastGroupFields { display: grid; gap: 10px; }
+    #broadcastGroupFields[hidden] { display: none; }
+    #broadcastGroupFields label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+    .credential-state { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 12px; }
+    .settings-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .settings-status { min-height: 20px; color: var(--muted); font-size: 12px; }
+    .settings-status.error { color: var(--danger); }
+
+    @media (max-width: 640px) {
+      header { padding: 10px 12px; align-items: stretch; flex-direction: column; }
+      .header-actions { width: 100%; align-items: center; justify-content: flex-end; flex-direction: row; flex-wrap: wrap; }
+      .status-bar { padding-inline: 12px; }
+      .messages { padding: 18px 12px; }
+      .composer-wrap { padding: 10px 12px 12px; }
+      .composer { grid-template-columns: 1fr; }
+      .primary { width: 100%; }
+      .bubble, details { max-width: 96%; width: auto; }
+      .review-filter { position: static; grid-template-columns: 1fr 1fr; }
+      .review-filter input, .review-filter-summary { grid-column: 1 / -1; }
+      .publish-target { align-items: flex-start; flex-direction: column; }
+      .review-tabs { overflow-x: auto; }
+      .review-tabs button { min-width: 120px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>AI 客服测试台</h1>
+      <div class="header-actions">
+        <div id="health" class="health"><span class="health-dot"></span><span>检查服务</span></div>
+        <button id="handoffReview" class="secondary" type="button">转人工记录<span id="handoffCount" class="count-badge" hidden>0</span></button>
+        <button id="qualityReview" class="secondary" type="button">效果指标</button>
+        <button id="knowledgeReview" class="secondary" type="button">知识审核<span id="gapCount" class="count-badge" hidden>0</span></button>
+        <button id="newConversation" class="secondary" type="button">新会话</button>
+      </div>
+    </header>
+
+    <section class="status-bar" aria-label="运行状态">
+      <span>模型 <strong id="model">-</strong></span>
+      <span>Graph <strong id="graph">-</strong></span>
+      <span>会话 <strong id="conversation">-</strong></span>
+      <span>历史 <strong id="historyCount">0</strong></span>
+    </section>
+
+    <section id="messages" class="messages" aria-live="polite">
+      <div id="empty" class="empty">输入商户问题开始测试。<br>多句话可以直接分行粘贴。</div>
+    </section>
+
+    <section class="composer-wrap">
+      <form id="composer" class="composer">
+        <textarea id="input" aria-label="商户问题" placeholder="输入问题，支持多行内容" required></textarea>
+        <button id="send" class="primary" type="submit">发送</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="reviewBackdrop" class="review-backdrop" hidden>
+    <aside class="review-panel" aria-label="知识缺口审核">
+      <div class="review-head">
+        <h2>AI 客服审核与复盘</h2>
+        <div class="review-head-actions">
+          <button id="refreshReview" class="secondary" type="button">刷新进度</button>
+          <button id="openReviewSettings" class="secondary" type="button">设置</button>
+          <button id="openBroadcastSettings" class="secondary" type="button">播报设置</button>
+          <button id="closeReview" class="icon-button" type="button" title="关闭">×</button>
+        </div>
+      </div>
+      <div class="review-content">
+        <div class="draft-notice">AI 先准备草稿，客服只需核实与判断。草稿不会自动发送给客户；采纳仅形成待发布知识，验证并发布后才生效。入库不会解除当前会话的人工接管。刷新或切换列表会保留本页未提交的编辑。</div>
+        <div id="draftMetrics" class="draft-metrics" role="status">正在读取近 14 天草稿处理数据…</div>
+        <div id="publishTarget" class="publish-target"><span>正在读取发布目标…</span></div>
+        <section aria-label="回答知识源" class="review-section">
+          <strong>回答知识源</strong>
+          <div id="knowledgeSourceButtons" class="review-head-actions" role="group" aria-label="切换回答知识源"></div>
+          <p id="knowledgeSourceStatus" class="settings-note" role="status">正在读取知识源…</p>
+        </section>
+        <nav id="reviewTabs" class="review-tabs" aria-label="知识审核阶段">
+          <button type="button" data-stage="gap" class="active">待补充 / 生成中 <span id="gapTabCount">0</span></button>
+          <button type="button" data-stage="candidate">草稿待确认 <span id="candidateTabCount">0</span></button>
+          <button type="button" data-stage="published">发布进度与已生效 <span id="publishedTabCount">0</span></button>
+          <button type="button" data-stage="handoff">转人工记录 <span id="handoffTabCount">0</span></button>
+          <button type="button" data-stage="quality">效果观测</button>
+        </nav>
+        <div id="reviewFilter" class="review-filter" role="search" aria-label="知识审核快筛">
+          <input id="reviewFilterInput" type="search" placeholder="搜索问题、标题、答案、事件…" autocomplete="off">
+          <select id="reviewConversationFilter" aria-label="会话类型">
+            <option value="all">全部会话</option>
+            <option value="real">真实会话</option>
+            <option value="simulation">模拟会话</option>
+          </select>
+          <div id="reviewFilterSummary" class="review-filter-summary">正在加载审核队列…</div>
+        </div>
+        <section id="gapSection" class="review-section" data-stage="gap">
+          <h3>待补充事实与生成进度</h3>
+          <div id="gapList"></div>
+        </section>
+        <section id="candidateSection" class="review-section" data-stage="candidate" hidden>
+          <h3>AI 草稿待客服判断</h3>
+          <div id="supportDraftList"></div>
+          <h3>已采纳，待发布知识</h3>
+          <div id="candidateList"></div>
+        </section>
+        <section id="publishedSection" class="review-section" data-stage="published" hidden>
+          <h3>发布进度、已生效与历史版本</h3>
+          <div id="publishedList"></div>
+        </section>
+        <section id="handoffSection" class="review-section" data-stage="handoff" hidden>
+          <h3>AI 转人工消息记录</h3>
+          <div class="handoff-controls" aria-label="转人工记录筛选">
+            <button type="button" class="primary" data-handoff-window="24h">最近 24 小时</button>
+            <button type="button" class="secondary" data-handoff-window="7d">最近 7 天</button>
+            <button type="button" class="secondary" data-handoff-window="30d">最近 30 天</button>
+            <button type="button" class="secondary" data-handoff-window="all">全部</button>
+            <select id="handoffReasonFilter" aria-label="转人工原因">
+              <option value="">全部原因</option>
+              <option value="knowledge_gap">知识缺失</option>
+              <option value="intent_unclear">意图识别不清</option>
+              <option value="high_risk">高风险事项</option>
+              <option value="explicit_request">用户明确要求人工</option>
+              <option value="knowledge_service_unavailable">知识服务异常</option>
+              <option value="answer_validation_failed">回答校验未通过</option>
+              <option value="other">其他原因</option>
+            </select>
+          </div>
+          <div id="handoffSummary" class="handoff-summary" role="status">正在加载最近 24 小时转人工记录…</div>
+          <div id="handoffList"></div>
+        </section>
+        <section id="qualitySection" class="review-section" data-stage="quality" hidden>
+          <h3>AI 客服效果观测</h3>
+          <p class="settings-note">意图、召回和回答准确率需人工评审，当前展示每轮原始结果，不生成未经确认的百分比。</p>
+          <div class="handoff-controls" aria-label="效果指标时间筛选">
+            <button type="button" class="primary" data-quality-window="24h">最近 24 小时</button>
+            <button type="button" class="secondary" data-quality-window="7d">最近 7 天</button>
+            <button type="button" class="secondary" data-quality-window="30d">最近 30 天</button>
+            <button type="button" class="secondary" data-quality-window="all">全部</button>
+            <button id="exportQuality" type="button" class="secondary">导出分析文档</button>
+          </div>
+          <div id="qualityStatus" class="handoff-summary" role="status">正在加载最近 24 小时数据…</div>
+          <div id="qualitySummary" class="quality-summary-grid"></div>
+          <div id="qualityList"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <div id="settingsBackdrop" class="settings-backdrop" hidden>
+    <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="settings-head">
+        <h3 id="settingsTitle">知识发布设置</h3>
+        <button id="closeReviewSettings" class="icon-button" type="button" title="关闭">×</button>
+      </div>
+      <form id="reviewSettingsForm" class="settings-form">
+        <div class="mode-switch" aria-label="发布模式">
+          <label><input type="radio" name="publishMode" value="local_test">本地测试</label>
+          <label><input type="radio" name="publishMode" value="remote_publish">真实发布</label>
+        </div>
+        <p class="settings-note">这是当前 Runtime 的全局设置。本地测试只写入本机知识目录；真实发布会上传远端 RAG，并在可检索后标记为发布成功。切换模式不会自动发布任何候选。</p>
+        <div id="credentialState" class="credential-state"></div>
+        <label>RAG 检索地址<input id="ragApiUrl" type="url" required maxlength="500"></label>
+        <label>RAG 发布地址<input id="ragUpsertUrl" type="url" required maxlength="500"></label>
+        <label>RAG 删除地址<input id="ragDeleteUrl" type="url" required maxlength="500"></label>
+        <label>请求超时（秒）<input id="ragTimeoutSeconds" type="number" min="1" max="120" step="1" required></label>
+        <label>最大验证次数<input id="verificationMaxAttempts" type="number" min="1" max="10" step="1" required></label>
+        <label>首次重试间隔（秒）<input id="verificationRetrySeconds" type="number" min="10" max="3600" step="1" required></label>
+        <div id="settingsStatus" class="settings-status" role="status"></div>
+        <div class="settings-actions">
+          <button id="cancelReviewSettings" class="secondary" type="button">取消</button>
+          <button id="saveReviewSettings" class="primary" type="submit">保存设置</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="broadcastBackdrop" class="settings-backdrop" hidden>
+    <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="broadcastTitle">
+      <div class="settings-head">
+        <h3 id="broadcastTitle">知识审核飞书播报</h3>
+        <button id="closeBroadcastSettings" class="icon-button" type="button" title="关闭">×</button>
+      </div>
+      <form id="broadcastSettingsForm" class="settings-form">
+        <p class="settings-note">统一播报所有账号的真实会话审核日报。设置对连接此服务的所有实例生效，每天最多自动播报一次。修改群聊不会重发已播报的日报。</p>
+        <label><span><input id="broadcastEnabled" type="checkbox"> 开启每日播报</span></label>
+        <label>播报方式<select id="broadcastMode"><option value="group">选择群聊</option><option value="webhook">沿用原 Webhook</option></select></label>
+        <div id="broadcastGroupFields">
+          <p class="settings-note">先将播报应用机器人加入目标群，再刷新选择。仅显示机器人可访问的群聊。</p>
+          <label>筛选群聊<input id="broadcastGroupSearch" type="search" placeholder="输入群名称或群 ID"></label>
+          <label>播报群聊<select id="broadcastGroup" required></select></label>
+          <div class="settings-actions">
+            <button id="refreshBroadcastGroups" class="secondary" type="button">刷新群列表</button>
+            <button id="checkBroadcastGroup" class="secondary" type="button">检查配置</button>
+          </div>
+        </div>
+        <div id="broadcastCredentials" class="credential-state"></div>
+        <label>每日播报时间<input id="broadcastTime" type="time" required></label>
+        <label>统计及播报时区<input id="broadcastTimezone" type="text" placeholder="Asia/Shanghai" required maxlength="100"></label>
+        <label><span><input id="broadcastSendEmpty" type="checkbox"> 无审核记录时也播报</span></label>
+        <p class="settings-note">播报前一天的审核结果。保存不发送消息，错过的时间不补发。群聊模式需要服务端配置播报应用凭据，原 Webhook 的地址不会在页面展示。</p>
+        <div id="broadcastStatus" class="settings-status" role="status"></div>
+        <div class="settings-actions">
+          <button id="cancelBroadcastSettings" class="secondary" type="button">取消</button>
+          <button id="saveBroadcastSettings" class="primary" type="submit" disabled>保存播报设置</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    const elements = {
+      health: document.getElementById("health"),
+      model: document.getElementById("model"),
+      graph: document.getElementById("graph"),
+      conversation: document.getElementById("conversation"),
+      historyCount: document.getElementById("historyCount"),
+      messages: document.getElementById("messages"),
+      empty: document.getElementById("empty"),
+      input: document.getElementById("input"),
+      send: document.getElementById("send"),
+      composer: document.getElementById("composer"),
+      newConversation: document.getElementById("newConversation"),
+      handoffReview: document.getElementById("handoffReview"),
+      qualityReview: document.getElementById("qualityReview"),
+      handoffCount: document.getElementById("handoffCount"),
+      knowledgeReview: document.getElementById("knowledgeReview"),
+      gapCount: document.getElementById("gapCount"),
+      reviewBackdrop: document.getElementById("reviewBackdrop"),
+      closeReview: document.getElementById("closeReview"),
+      refreshReview: document.getElementById("refreshReview"),
+      draftMetrics: document.getElementById("draftMetrics"),
+      supportDraftList: document.getElementById("supportDraftList"),
+      openReviewSettings: document.getElementById("openReviewSettings"),
+      settingsBackdrop: document.getElementById("settingsBackdrop"),
+      closeReviewSettings: document.getElementById("closeReviewSettings"),
+      cancelReviewSettings: document.getElementById("cancelReviewSettings"),
+      reviewSettingsForm: document.getElementById("reviewSettingsForm"),
+      saveReviewSettings: document.getElementById("saveReviewSettings"),
+      settingsStatus: document.getElementById("settingsStatus"),
+      credentialState: document.getElementById("credentialState"),
+      ragApiUrl: document.getElementById("ragApiUrl"),
+      ragUpsertUrl: document.getElementById("ragUpsertUrl"),
+      ragDeleteUrl: document.getElementById("ragDeleteUrl"),
+      ragTimeoutSeconds: document.getElementById("ragTimeoutSeconds"),
+      verificationMaxAttempts: document.getElementById("verificationMaxAttempts"),
+      verificationRetrySeconds: document.getElementById("verificationRetrySeconds"),
+      publishTarget: document.getElementById("publishTarget"),
+      knowledgeSourceButtons: document.getElementById("knowledgeSourceButtons"),
+      knowledgeSourceStatus: document.getElementById("knowledgeSourceStatus"),
+      reviewTabs: document.getElementById("reviewTabs"),
+      gapTabCount: document.getElementById("gapTabCount"),
+      candidateTabCount: document.getElementById("candidateTabCount"),
+      publishedTabCount: document.getElementById("publishedTabCount"),
+      handoffTabCount: document.getElementById("handoffTabCount"),
+      gapSection: document.getElementById("gapSection"),
+      candidateSection: document.getElementById("candidateSection"),
+      publishedSection: document.getElementById("publishedSection"),
+      handoffSection: document.getElementById("handoffSection"),
+      qualitySection: document.getElementById("qualitySection"),
+      gapList: document.getElementById("gapList"),
+      candidateList: document.getElementById("candidateList"),
+      publishedList: document.getElementById("publishedList"),
+      handoffList: document.getElementById("handoffList"),
+      handoffSummary: document.getElementById("handoffSummary"),
+      handoffReasonFilter: document.getElementById("handoffReasonFilter"),
+      qualityStatus: document.getElementById("qualityStatus"),
+      qualitySummary: document.getElementById("qualitySummary"),
+      qualityList: document.getElementById("qualityList"),
+      exportQuality: document.getElementById("exportQuality"),
+      reviewFilter: document.getElementById("reviewFilter"),
+      reviewFilterInput: document.getElementById("reviewFilterInput"),
+      reviewConversationFilter: document.getElementById("reviewConversationFilter"),
+      reviewFilterSummary: document.getElementById("reviewFilterSummary")
+    };
+
+    let conversationId = createConversationId();
+    let history = [];
+    let sending = false;
+    let reviewData = { gaps: [], candidates: [], published: [], handoffs: [] };
+    let reviewSettings = null;
+    let activeReviewStage = "gap";
+    let handoffWindow = "24h";
+    let handoffMetrics = { total: 0, by_reason: [] };
+    let qualityWindow = "24h";
+    let qualityReport = {summary: {}, items: []};
+    const supportDraftEdits = new Map();
+    const legacyReplyEdits = new Map();
+
+    const broadcast = Object.fromEntries([
+      "broadcastBackdrop", "broadcastSettingsForm", "broadcastEnabled", "broadcastMode",
+      "broadcastGroupFields", "broadcastGroupSearch", "broadcastGroup", "broadcastCredentials",
+      "broadcastTime", "broadcastTimezone", "broadcastSendEmpty", "broadcastStatus",
+      "saveBroadcastSettings", "refreshBroadcastGroups", "checkBroadcastGroup"
+    ].map(id => [id, document.getElementById(id)]));
+    let broadcastGroups = [];
+    let broadcastLoaded = false;
+
+    async function broadcastRequest(path, options = {}) {
+      const response = await fetch(reviewUrl("/api/knowledge-broadcast/" + path), { cache: "no-store", ...options });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : "播报设置请求失败");
+      return payload;
+    }
+
+    function broadcastStatus(message, error = false) {
+      broadcast.broadcastStatus.textContent = message;
+      broadcast.broadcastStatus.className = "settings-status" + (error ? " error" : "");
+    }
+
+    function renderBroadcastGroups(selected = broadcast.broadcastGroup.value) {
+      const query = broadcast.broadcastGroupSearch.value.trim().toLowerCase();
+      const options = [new Option("请选择播报群聊", "")];
+      for (const group of broadcastGroups) {
+        if (group.chat_id === selected || (group.name + " " + group.chat_id).toLowerCase().includes(query)) {
+          options.push(new Option(`${group.name} (${group.chat_id})`, group.chat_id));
+        }
+      }
+      broadcast.broadcastGroup.replaceChildren(...options);
+      broadcast.broadcastGroup.value = selected;
+    }
+
+    function toggleBroadcastMode() {
+      const group = broadcast.broadcastMode.value === "group";
+      broadcast.broadcastGroupFields.hidden = !group;
+      broadcast.broadcastGroup.required = group && broadcast.broadcastEnabled.checked;
+    }
+
+    async function refreshBroadcastGroups() {
+      broadcast.refreshBroadcastGroups.disabled = true;
+      const selected = broadcast.broadcastGroup.value;
+      broadcastStatus("正在刷新群列表…");
+      try {
+        const payload = await broadcastRequest("groups");
+        broadcastGroups = payload.items || [];
+        renderBroadcastGroups(selected);
+        broadcastStatus(`已加载 ${broadcastGroups.length} 个群聊。`);
+      } catch (error) {
+        broadcastStatus(error.message, true);
+      } finally {
+        broadcast.refreshBroadcastGroups.disabled = false;
+      }
+    }
+
+    async function openBroadcastSettings() {
+      broadcast.broadcastBackdrop.hidden = false;
+      broadcastLoaded = false;
+      broadcast.saveBroadcastSettings.disabled = true;
+      broadcastStatus("正在读取播报设置…");
+      try {
+        const values = await broadcastRequest("settings");
+        broadcast.broadcastEnabled.checked = values.enabled;
+        broadcast.broadcastMode.value = values.delivery_mode;
+        broadcast.broadcastTime.value = values.time;
+        broadcast.broadcastTimezone.value = values.timezone;
+        broadcast.broadcastSendEmpty.checked = values.send_empty;
+        broadcast.broadcastGroupSearch.value = "";
+        broadcastGroups = values.chat_id ? [{ chat_id: values.chat_id, name: values.chat_name || "当前播报群" }] : [];
+        renderBroadcastGroups(values.chat_id || "");
+        toggleBroadcastMode();
+        broadcast.broadcastCredentials.replaceChildren(
+          credentialPill("播报应用", values.app_configured),
+          credentialPill("原 Webhook", values.webhook_configured)
+        );
+        broadcastLoaded = true;
+        broadcast.saveBroadcastSettings.disabled = false;
+        broadcastStatus("已读取设置。检查配置仅检查机器人群成员身份，不会发送消息。");
+        if (values.app_configured) await refreshBroadcastGroups();
+      } catch (error) {
+        broadcastStatus(error.message, true);
+      }
+    }
+
+    document.getElementById("openBroadcastSettings").addEventListener("click", openBroadcastSettings);
+    for (const id of ["closeBroadcastSettings", "cancelBroadcastSettings"]) {
+      document.getElementById(id).addEventListener("click", () => { broadcast.broadcastBackdrop.hidden = true; });
+    }
+    broadcast.broadcastBackdrop.addEventListener("click", event => {
+      if (event.target === broadcast.broadcastBackdrop) broadcast.broadcastBackdrop.hidden = true;
+    });
+    broadcast.broadcastMode.addEventListener("change", toggleBroadcastMode);
+    broadcast.broadcastEnabled.addEventListener("change", toggleBroadcastMode);
+    broadcast.broadcastGroupSearch.addEventListener("input", () => renderBroadcastGroups());
+    broadcast.refreshBroadcastGroups.addEventListener("click", refreshBroadcastGroups);
+    broadcast.checkBroadcastGroup.addEventListener("click", async () => {
+      const chatId = broadcast.broadcastGroup.value;
+      if (!chatId) return broadcastStatus("请先选择播报群聊", true);
+      broadcast.checkBroadcastGroup.disabled = true;
+      try {
+        const result = await broadcastRequest("check?chat_id=" + encodeURIComponent(chatId));
+        broadcastStatus(`检查通过：机器人已加入「${result.name}」。发送权限仍需在飞书应用中开通。`);
+      } catch (error) {
+        broadcastStatus(error.message, true);
+      } finally {
+        broadcast.checkBroadcastGroup.disabled = false;
+      }
+    });
+    broadcast.broadcastSettingsForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!broadcastLoaded) return;
+      broadcast.saveBroadcastSettings.disabled = true;
+      broadcastStatus("正在保存…");
+      try {
+        await broadcastRequest("settings", {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            confirm: "UPDATE_BROADCAST_SETTINGS",
+            enabled: broadcast.broadcastEnabled.checked,
+            delivery_mode: broadcast.broadcastMode.value,
+            chat_id: broadcast.broadcastGroup.value,
+            time: broadcast.broadcastTime.value,
+            timezone: broadcast.broadcastTimezone.value.trim(),
+            send_empty: broadcast.broadcastSendEmpty.checked
+          })
+        });
+        broadcastStatus("已保存，后续每日播报使用新设置。本次未发送消息。");
+      } catch (error) {
+        broadcastStatus(error.message, true);
+      } finally {
+        broadcast.saveBroadcastSettings.disabled = false;
+      }
+    });
+
+    function createConversationId() {
+      return "console-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function nowText() {
+      return new Date().toLocaleTimeString("zh-CN", { hour12: false });
+    }
+
+    function updateStatus() {
+      elements.conversation.textContent = conversationId;
+      elements.historyCount.textContent = String(history.length);
+    }
+
+    function clearEmpty() {
+      if (elements.empty) {
+        elements.empty.remove();
+        elements.empty = null;
+      }
+    }
+
+    function addMessage(role, content, options = {}) {
+      clearEmpty();
+      const article = document.createElement("article");
+      article.className = "message " + role + (options.error ? " error" : "") + (options.loading ? " loading" : "");
+
+      const meta = document.createElement("div");
+      meta.className = "message-meta";
+      meta.textContent = (role === "user" ? "测试用户" : "AI 客服") + " · " + nowText();
+      article.appendChild(meta);
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = content;
+      article.appendChild(bubble);
+
+      if (options.result) {
+        const badges = document.createElement("div");
+        badges.className = "badges";
+        const values = [options.result.answer_level, options.result.control_state, options.result.final_action];
+        values.filter(Boolean).forEach((value) => {
+          const badge = document.createElement("span");
+          badge.className = "badge " + value;
+          badge.textContent = value;
+          badges.appendChild(badge);
+        });
+        article.appendChild(badges);
+
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "判断详情";
+        details.appendChild(summary);
+        const body = document.createElement("div");
+        body.className = "detail-body";
+        body.textContent = "reason: " + (options.result.reason || "-") + "\nconfidence: " + (options.result.confidence ?? "-") + "\nrisk: " + (options.result.risk_level || "-");
+        if (options.result.trace_id) {
+          body.appendChild(document.createElement("br"));
+          const link = document.createElement("a");
+          link.className = "trace-link";
+          link.href = "/api/traces/" + encodeURIComponent(options.result.trace_id);
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.textContent = "查看完整 Trace";
+          body.appendChild(link);
+          const gapButton = document.createElement("button");
+          gapButton.className = "secondary";
+          gapButton.type = "button";
+          gapButton.textContent = "标记知识缺口";
+          const gapStatus = document.createElement("span");
+          gapStatus.className = "review-action-status";
+          gapStatus.setAttribute("role", "status");
+          gapButton.addEventListener("click", async () => {
+            gapButton.disabled = true;
+            gapButton.textContent = "标记中...";
+            gapStatus.className = "review-action-status";
+            gapStatus.textContent = "正在提交知识缺口…";
+            try {
+              await captureGap(options.result.trace_id);
+              gapStatus.className = "review-action-status success";
+              gapStatus.textContent = "已标记";
+            } catch (error) {
+              gapStatus.className = "review-action-status error";
+              gapStatus.textContent = "标记失败：" + (error.message || "未知错误");
+            } finally {
+              gapButton.disabled = false;
+              gapButton.textContent = "标记知识缺口";
+            }
+          });
+          body.appendChild(document.createElement("br"));
+          body.appendChild(gapButton);
+          body.appendChild(gapStatus);
+        }
+        details.appendChild(body);
+        article.appendChild(details);
+      }
+
+      elements.messages.appendChild(article);
+      elements.messages.scrollTop = elements.messages.scrollHeight;
+      return article;
+    }
+
+    function responseText(result) {
+      if (result.reply) return result.reply;
+      if (result.final_action === "transfer" || result.control_state === "human_operator_required") {
+        return "【状态：转人工】\n当前请求需要真人执行或核实，模型按协议不生成回复正文。";
+      }
+      if (result.final_action === "no_reply") {
+        return "【状态：无需回复】\n当前消息仅作为入口或状态信号，模型按协议不生成回复正文。";
+      }
+      const labels = {
+        entry_received: "已识别为客服账号入口，模型不生成正文。",
+        no_action: "当前消息无需回复。"
+      };
+      return labels[result.control_state] || "模型未返回回复正文。";
+    }
+
+    function historyMessage(role, content, id) {
+      return {
+        message_id: id,
+        sender_name: role === "user" ? "测试用户" : "AI 客服",
+        content,
+        direction: role === "user" ? "inbound" : "outbound",
+        received_at_text: new Date().toISOString()
+      };
+    }
+
+    async function loadHealth() {
+      try {
+        const response = await fetch("/health", { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const result = await response.json();
+        elements.health.className = "health online";
+        elements.health.lastElementChild.textContent = "服务正常";
+        elements.model.textContent = result.model || "-";
+        elements.graph.textContent = result.graph_version || "-";
+      } catch (error) {
+        elements.health.className = "health offline";
+        elements.health.lastElementChild.textContent = "服务不可用";
+      }
+    }
+
+    function field(labelText, value, type = "textarea") {
+      const label = document.createElement("label");
+      label.append(labelText);
+      const input = document.createElement(type === "input" ? "input" : "textarea");
+      input.value = value || "";
+      label.appendChild(input);
+      return { label, input };
+    }
+
+    function reviewButton(text, handler, primary = false) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = primary ? "primary" : "secondary";
+      button.textContent = text;
+      button.addEventListener("click", handler);
+      return button;
+    }
+
+    async function captureGap(traceId) {
+      const response = await fetch(reviewUrl("/api/knowledge-gaps/capture"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trace_id: traceId, reason: "测试台人工标记" })
+      });
+      if (!response.ok) throw new Error((await response.json()).detail || "标记失败");
+      await openReview();
+    }
+
+    async function openReview(stage = activeReviewStage) {
+      elements.reviewBackdrop.hidden = false;
+      setReviewStage(stage);
+      try {
+        await loadKnowledgeReview();
+      } catch (error) {
+        elements.reviewFilterSummary.textContent = error.message || "知识审核数据加载失败";
+      }
+    }
+
+    function setReviewStage(stage) {
+      activeReviewStage = ["gap", "candidate", "published", "handoff", "quality"].includes(stage) ? stage : "gap";
+      [elements.gapSection, elements.candidateSection, elements.publishedSection, elements.handoffSection, elements.qualitySection].forEach((section) => {
+        section.hidden = section.dataset.stage !== activeReviewStage;
+      });
+      elements.reviewTabs.querySelectorAll("button[data-stage]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.stage === activeReviewStage);
+      });
+      elements.reviewFilter.hidden = activeReviewStage === "quality";
+      if (activeReviewStage === "quality") loadQualityObservations().catch(error => { elements.qualityStatus.textContent = error.message || "效果数据加载失败"; });
+      applyReviewFilter();
+    }
+
+    function reviewUrl(path) {
+      const params = new URLSearchParams(window.location.search);
+      const scopeToken = String(params.get("scope_token") || "").trim();
+      const localDev = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+      const accountId = String(params.get("account_id") || (localDev ? "1" : "")).trim();
+      const bindingId = String(params.get("binding_id") || (localDev ? "cb0d8e8c3226443b83bb549a2050f943" : "")).trim();
+      if (!scopeToken && (!accountId || !bindingId)) return path;
+      const joiner = path.includes("?") ? "&" : "?";
+      return scopeToken
+        ? `${path}${joiner}review_token=${encodeURIComponent(scopeToken)}`
+        : `${path}${joiner}account_id=${encodeURIComponent(accountId)}&binding_id=${encodeURIComponent(bindingId)}`;
+    }
+
+    function reviewQuery() {
+      return reviewUrl("/api/chat").slice("/api/chat".length);
+    }
+
+    async function loadKnowledgeReview() {
+      const scopeParams = new URLSearchParams(window.location.search);
+      const localDev = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+      if (!scopeParams.get("scope_token") && !localDev && (!scopeParams.get("account_id") || !scopeParams.get("binding_id"))) {
+        reviewData = { gaps: [], candidates: [], published: [], handoffs: [] };
+        elements.gapCount.hidden = true;
+        elements.gapCount.textContent = "0";
+        elements.reviewFilterSummary.textContent = "请从多账户管理器进入 SCRM 工作台后打开知识审核";
+        applyReviewFilter();
+        return;
+      }
+      const [gapResponse, candidateResponse, publishedResponse, settingsResponse] = await Promise.all([
+        fetch(reviewUrl("/api/knowledge-gaps?status=awaiting_human")),
+        fetch(reviewUrl("/api/knowledge-candidates?status=pending_review,publish_failed")),
+        fetch(reviewUrl("/api/knowledge-candidates?status=publishing,local_saved,awaiting_verification,published,published_unverified,verification_failed,rolled_back")),
+        fetch(reviewUrl("/api/knowledge-review/settings"))
+      ]);
+      if (![gapResponse, candidateResponse, publishedResponse, settingsResponse].every(response => response.ok)) {
+        throw new Error("知识审核数据加载失败");
+      }
+      const gaps = (await gapResponse.json()).items || [];
+      const candidates = (await candidateResponse.json()).items || [];
+      const published = (await publishedResponse.json()).items || [];
+      reviewSettings = await settingsResponse.json();
+      reviewData = { ...reviewData, gaps, candidates, published };
+      elements.gapCount.hidden = gaps.length + candidates.length === 0;
+      elements.gapCount.textContent = String(gaps.length + candidates.length);
+      elements.gapTabCount.textContent = String(gaps.filter(gap => gap.support_draft_status !== "ready").length);
+      elements.candidateTabCount.textContent = String(candidates.length + gaps.filter(gap => gap.support_draft_status === "ready").length);
+      elements.publishedTabCount.textContent = String(published.length);
+      renderPublishTarget();
+      await loadKnowledgeSource();
+      await loadHandoffEvents(false);
+      applyReviewFilter();
+      await loadDraftMetrics();
+    }
+
+    async function loadHandoffEvents(render = true) {
+      const reason = elements.handoffReasonFilter.value;
+      const params = new URLSearchParams({ window: handoffWindow, limit: "200" });
+      if (reason) params.set("reason", reason);
+      const response = await fetch(reviewUrl("/api/handoff-events?" + params.toString()), { cache: "no-store" });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : "转人工记录加载失败");
+      reviewData.handoffs = Array.isArray(payload.items) ? payload.items : [];
+      handoffMetrics = payload.summary || { total: 0, by_reason: [] };
+      const total = Number(handoffMetrics.total || 0);
+      const selectedTotal = Number(handoffMetrics.selected_total ?? total);
+      elements.handoffTabCount.textContent = String(total);
+      elements.handoffCount.textContent = String(total);
+      elements.handoffCount.hidden = total === 0;
+      const breakdown = (handoffMetrics.by_reason || []).map(item => `${item.label} ${item.count}`).join(" · ");
+      const windowLabel = {"24h": "最近 24 小时", "7d": "最近 7 天", "30d": "最近 30 天", all: "全部时间"}[handoffWindow];
+      elements.handoffSummary.textContent = reason
+        ? `${windowLabel}共 ${total} 条，当前原因命中 ${selectedTotal} 条。`
+        : `${windowLabel}共 ${total} 条转人工记录` + (breakdown ? `：${breakdown}` : "。");
+      if (render) applyReviewFilter();
+    }
+
+    function qualityMetric(label, value) {
+      const metric = document.createElement("div");
+      metric.className = "quality-metric";
+      const number = document.createElement("strong");
+      number.textContent = value;
+      const caption = document.createElement("span");
+      caption.textContent = label;
+      metric.append(number, caption);
+      return metric;
+    }
+
+    async function loadQualityObservations() {
+      const params = new URLSearchParams({window: qualityWindow, limit: "200"});
+      const response = await fetch(reviewUrl("/api/quality-observations?" + params.toString()), {cache: "no-store"});
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : "效果数据加载失败");
+      qualityReport = payload;
+      const summary = payload.summary || {};
+      const rate = typeof summary.tool_success_rate === "number" ? `${(summary.tool_success_rate * 100).toFixed(1)}%` : "暂无";
+      const providerMetrics = Object.entries(summary.similarity_by_provider || {}).map(([backend, metric]) =>
+        qualityMetric(`${backend} 平均 Top1 相似度`, Number(metric.average_top1_similarity || 0).toFixed(4)));
+      elements.qualitySummary.replaceChildren(
+        qualityMetric("请求数", String(summary.request_count || 0)),
+        qualityMetric("平均每轮召回知识", Number(summary.average_documents_per_request || 0).toFixed(2)),
+        qualityMetric("知识检索工具成功率", rate),
+        ...providerMetrics
+      );
+      const windowLabel = {"24h": "最近 24 小时", "7d": "最近 7 天", "30d": "最近 30 天", all: "全部时间"}[qualityWindow];
+      elements.qualityStatus.textContent = `${windowLabel}共 ${summary.request_count || 0} 轮。意图、召回和回答准确率待客服和业务人工判断。`;
+      renderQualityItems(payload.items || []);
+    }
+
+    function renderQualityItems(items) {
+      elements.qualityList.replaceChildren();
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "review-empty";
+        empty.textContent = "当前时间范围暂无可观测请求";
+        elements.qualityList.appendChild(empty);
+        return;
+      }
+      items.forEach(item => {
+        const details = document.createElement("details");
+        details.className = "published-detail";
+        const summary = document.createElement("summary");
+        const time = item.created_at ? new Date(item.created_at).toLocaleString("zh-CN", {hour12: false}) : "时间未知";
+        summary.textContent = `${time} · ${item.intent?.text || "未识别意图"} · 召回 ${(item.knowledge || []).length} 条`;
+        const body = document.createElement("div");
+        body.className = "published-detail-body";
+        const question = document.createElement("div");
+        question.textContent = `问题：${item.question || "未记录"}`;
+        const intent = document.createElement("div");
+        const confidence = typeof item.intent?.confidence === "number" ? item.intent.confidence.toFixed(3) : "未提供";
+        intent.textContent = `AI 意图：${item.intent?.text || "未识别"}；置信度：${confidence}`;
+        const answer = document.createElement("div");
+        answer.className = "quality-answer";
+        answer.textContent = `AI 最终回复：${item.answer || "未生成回复"}`;
+        const trace = document.createElement("div");
+        trace.className = "review-meta";
+        trace.textContent = `Trace ${item.trace_id} · 最终动作 ${item.final_action || "未知"} · 总耗时 ${item.elapsed_ms || 0}ms`;
+        body.append(question, intent, answer, trace);
+        const knowledgeTitle = document.createElement("strong");
+        knowledgeTitle.textContent = "召回知识（请人工判断是否正确）";
+        body.appendChild(knowledgeTitle);
+        if (!(item.knowledge || []).length) {
+          const empty = document.createElement("div");
+          empty.className = "review-meta";
+          empty.textContent = "未召回知识";
+          body.appendChild(empty);
+        }
+        (item.knowledge || []).forEach((knowledge, index) => {
+          const block = document.createElement("div");
+          block.className = "quality-knowledge";
+          const score = typeof knowledge.similarity === "number" ? knowledge.similarity.toFixed(4) : "未提供";
+          const heading = document.createElement("strong");
+          heading.textContent = `${index + 1}. [${knowledge.backend}] ${knowledge.title} · 原始相似度 ${score}`;
+          const excerpt = document.createElement("p");
+          excerpt.textContent = knowledge.content_excerpt || "无正文摘录";
+          block.append(heading, excerpt);
+          body.appendChild(block);
+        });
+        const toolTitle = document.createElement("strong");
+        toolTitle.textContent = "工具调用";
+        const toolText = document.createElement("div");
+        toolText.className = "review-meta";
+        toolText.textContent = (item.tools || []).length
+          ? item.tools.map(tool => `${tool.name}：${tool.success ? "成功" : "失败"}，${tool.duration_ms}ms，返回 ${tool.result_count} 条`).join("\n")
+          : "未记录工具调用";
+        body.append(toolTitle, toolText);
+        details.append(summary, body);
+        elements.qualityList.appendChild(details);
+      });
+    }
+
+    async function loadDraftMetrics() {
+      try {
+        const response = await fetch(reviewUrl("/api/knowledge-review/draft-metrics"), { cache: "no-store" });
+        const metrics = await response.json();
+        if (!response.ok || typeof metrics.total !== "number") throw new Error("unavailable");
+        const minutes = typeof metrics.decision_minutes_median === "number"
+          ? `${metrics.decision_minutes_median.toFixed(1)} 分钟` : "暂无";
+        const rate = typeof metrics.acceptance_rate === "number" ? `${(metrics.acceptance_rate * 100).toFixed(1)}%` : "暂无";
+        elements.draftMetrics.textContent = `近 ${metrics.window_days || 14} 天：进入草稿流程 ${metrics.total} · 已生成 ${metrics.generated || 0} · 已判断 ${metrics.decided || 0} · 采纳 ${metrics.accepted || 0} · 仅本次 ${metrics.case_only || 0} · 不采纳 ${metrics.rejected || 0} · 待补事实 ${metrics.needs_facts || 0} · 生成待处理 ${metrics.pending || 0} · 失败 ${metrics.failed || 0} · 已由人工回复处理 ${metrics.superseded || 0}。采纳率 ${rate}（采纳 / 已判断）；生成至判断中位历时 ${minutes}（不是客服实际操作耗时）。` +
+          (metrics.mock_excluded && metrics.simulation_excluded ? "已排除模拟与 Mock 数据。" : "统计排除口径尚未确认。") +
+          "草稿处理数不代表自动解决数，采纳数不代表已生效数。";
+      } catch (_error) {
+        elements.draftMetrics.textContent = "草稿统计暂不可用，不影响审核。这里统计处理进度，不将草稿采纳计作 AI 自动解决。";
+      }
+    }
+
+    async function loadKnowledgeSource() {
+      elements.knowledgeSourceButtons.replaceChildren();
+      try {
+        const response = await fetch(reviewUrl("/api/knowledge-review/source"), { cache: "no-store" });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : "读取知识源失败");
+        for (const option of payload.options || []) {
+          const button = document.createElement("button");
+          const selected = option.mode === payload.mode;
+          button.type = "button";
+          button.textContent = option.label + (selected ? " · 当前" : "");
+          button.className = selected ? "primary" : "secondary";
+          button.setAttribute("aria-pressed", String(selected));
+          button.disabled = selected || !payload.can_switch || !option.ready;
+          button.title = option.reason || "";
+          button.addEventListener("click", async () => {
+            if (!window.confirm(`将本业务所有账号的后续回答切换到「${option.label}」？已有回答和发布记录不会改变。`)) return;
+            for (const item of elements.knowledgeSourceButtons.children) item.disabled = true;
+            elements.knowledgeSourceStatus.textContent = "正在切换…";
+            try {
+              const result = await fetch(reviewUrl("/api/knowledge-review/source"), {
+                method: "PUT", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ confirm: "SWITCH_KNOWLEDGE_SOURCE", mode: option.mode })
+              });
+              const body = await result.json().catch(() => ({}));
+              if (!result.ok) throw new Error(typeof body.detail === "string" ? body.detail : "切换失败");
+              await loadKnowledgeSource();
+            } catch (error) {
+              await loadKnowledgeSource();
+              elements.knowledgeSourceStatus.textContent = error.message || "切换失败，请刷新确认当前知识源";
+            }
+          });
+          elements.knowledgeSourceButtons.append(button);
+        }
+        const selected = (payload.options || []).find(item => item.mode === payload.mode);
+        elements.knowledgeSourceStatus.textContent = `业务 ${payload.business_id} · 当前：${selected?.label || "未知"}。` +
+          (payload.can_switch ? "切换对同业务账号生效；仅 WeKnora 模式不会回退旧库。" : "仅业务发布管理员可切换。") +
+          (selected && !selected.ready ? ` ${selected.reason}。` : "") + " 就绪状态表示配置条件，不代表实时连接健康。";
+      } catch (error) {
+        elements.knowledgeSourceStatus.textContent = error.message || "知识源尚未配置";
+      }
+    }
+
+    function renderPublishTarget() {
+      if (!reviewSettings) return;
+      const readiness = reviewSettings.readiness || {};
+      const remote = reviewSettings.publish_mode === "remote_publish";
+      elements.publishTarget.classList.toggle("blocked", !readiness.ready);
+      elements.publishTarget.replaceChildren();
+      const summary = document.createElement("span");
+      summary.textContent = `${remote ? "真实发布" : "本地测试"} · ${readiness.label || "发布目标未知"}`;
+      const state = document.createElement("strong");
+      state.textContent = readiness.ready ? "已就绪" : "配置未就绪";
+      elements.publishTarget.append(summary, state);
+    }
+
+    function credentialPill(label, configured) {
+      const pill = document.createElement("span");
+      pill.className = "status-pill " + (configured ? "good" : "bad");
+      pill.textContent = `${label} ${configured ? "已配置" : "未配置"}`;
+      return pill;
+    }
+
+    async function openSettings() {
+      elements.settingsBackdrop.hidden = false;
+      elements.settingsStatus.textContent = "正在读取设置…";
+      elements.settingsStatus.className = "settings-status";
+      try {
+        const response = await fetch(reviewUrl("/api/knowledge-review/settings"), { cache: "no-store" });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.detail || "读取设置失败");
+        reviewSettings = payload;
+        const mode = elements.reviewSettingsForm.querySelector(`input[name="publishMode"][value="${payload.publish_mode}"]`);
+        if (mode) mode.checked = true;
+        elements.ragApiUrl.value = payload.rag_api_url || "";
+        elements.ragUpsertUrl.value = payload.rag_upsert_url || "";
+        elements.ragDeleteUrl.value = payload.rag_delete_url || "";
+        elements.ragTimeoutSeconds.value = payload.rag_timeout_seconds;
+        elements.verificationMaxAttempts.value = payload.verification_max_attempts;
+        elements.verificationRetrySeconds.value = payload.verification_retry_seconds;
+        const credentials = payload.credentials || {};
+        elements.credentialState.replaceChildren(
+          credentialPill("检索凭据", credentials.rag_search_token_configured),
+          credentialPill("发布凭据", credentials.rag_upload_token_configured)
+        );
+        elements.settingsStatus.textContent = "凭据由 Runtime 环境配置，此处不会显示或保存明文。";
+      } catch (error) {
+        elements.settingsStatus.className = "settings-status error";
+        elements.settingsStatus.textContent = error.message || "读取设置失败";
+      }
+    }
+
+    function closeSettings() {
+      elements.settingsBackdrop.hidden = true;
+    }
+
+    function reviewRisk(item) {
+      const event = item.event_json && typeof item.event_json === "object" ? item.event_json : {};
+      const risk = String(item.support_draft_json?.risk_level || item.risk_level || event.risk_level || "").toLowerCase();
+      return ["low", "medium", "high"].includes(risk) ? risk : "unknown";
+    }
+
+    function reviewHasExtraData(item) {
+      return item.used_extra_data === true || item.used_extra_data === 1 || item.used_extra_data === "true";
+    }
+
+    function reviewPriority(item, kind) {
+      const risk = reviewRisk(item);
+      if (risk === "high" || reviewHasExtraData(item)) return "high";
+      if (risk === "medium" || item.suggested_action === "update" || kind === "gap") return "normal";
+      return "low";
+    }
+
+    function reviewSearchText(item, kind) {
+      const event = item.event_json && typeof item.event_json === "object" ? item.event_json : {};
+      return [item.question, item.resolved_query, item.title, item.scenario, item.standard_answer,
+        item.steps, item.notes, item.human_reply, item.reason, item.source_note, item.knowledge_id,
+        item.event_id, item.business_line, event.intents, item.support_draft_json?.reply_draft,
+        item.support_draft_json?.knowledge_draft?.standard_answer, item.message_text, item.reason_label,
+        item.reason_detail, item.primary_intent, item.trace_id, kind].flat().filter(Boolean).join(" ").toLocaleLowerCase();
+    }
+
+    function reviewTimestamp(item) {
+      return Date.parse(item.updated_at || item.created_at || 0) || 0;
+    }
+
+    function applyReviewFilter() {
+      if (activeReviewStage === "quality") {
+        renderQualityItems(qualityReport.items || []);
+        return;
+      }
+      const query = (elements.reviewFilterInput.value || "").trim().toLocaleLowerCase();
+      const conversationFilter = elements.reviewConversationFilter.value;
+      const filter = (items, kind) => items.filter((item) => {
+        if (activeReviewStage !== kind) return false;
+        const conversationType = item.conversation_type === "simulation" ? "simulation" : "real";
+        if (conversationFilter !== "all" && conversationFilter !== conversationType) return false;
+        if (query && !reviewSearchText(item, kind).includes(query)) return false;
+        return true;
+      }).sort((a, b) => reviewTimestamp(b) - reviewTimestamp(a));
+      const waitingGaps = reviewData.gaps.filter(gap => gap.support_draft_status !== "ready");
+      const readyGaps = reviewData.gaps.filter(gap => gap.support_draft_status === "ready");
+      const gaps = filter(waitingGaps, "gap");
+      const drafts = filter(readyGaps, "candidate");
+      const candidates = filter(reviewData.candidates, "candidate");
+      const published = filter(reviewData.published, "published");
+      const handoffs = filter(reviewData.handoffs, "handoff");
+      const current = activeReviewStage === "gap" ? gaps : activeReviewStage === "candidate" ? [...drafts, ...candidates] : activeReviewStage === "published" ? published : handoffs;
+      const total = activeReviewStage === "gap" ? waitingGaps.length : activeReviewStage === "candidate" ? readyGaps.length + reviewData.candidates.length : activeReviewStage === "published" ? reviewData.published.length : reviewData.handoffs.length;
+      elements.reviewFilterSummary.textContent = `当前阶段命中 ${current.length} 条 / 共 ${total} 条`;
+      renderGaps(gaps);
+      renderGaps(drafts, elements.supportDraftList, false);
+      renderCandidates(candidates);
+      renderPublished(published);
+      renderHandoffs(handoffs);
+    }
+
+    function renderHandoffs(items) {
+      elements.handoffList.replaceChildren();
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "review-empty";
+        empty.textContent = "当前筛选范围内暂无转人工记录";
+        elements.handoffList.appendChild(empty);
+        return;
+      }
+      items.forEach(item => {
+        const row = document.createElement("article");
+        row.className = "review-item";
+        const title = document.createElement("div");
+        title.className = "review-title";
+        title.textContent = item.message_text || item.resolved_query || "未记录消息内容";
+        const badges = document.createElement("div");
+        badges.className = "badges";
+        const labels = [item.reason_label || "其他原因", `风险 ${item.risk_level || "未知"}`];
+        if (item.knowledge_gap) labels.push("同步生成知识审核");
+        if (item.conversation_type === "simulation") labels.push("模拟会话");
+        labels.forEach(label => {
+          const badge = document.createElement("span");
+          badge.className = "badge human";
+          badge.textContent = label;
+          badges.appendChild(badge);
+        });
+        const meta = document.createElement("div");
+        meta.className = "review-meta";
+        const time = item.created_at ? new Date(item.created_at).toLocaleString("zh-CN", { hour12: false }) : "时间未知";
+        meta.textContent = [time, item.primary_intent ? `意图 ${item.primary_intent}` : "意图未识别", item.reason_detail || "AI 判断需要人工处理"].join(" · ");
+        row.append(title, badges, meta);
+        elements.handoffList.appendChild(row);
+      });
+    }
+
+    function reviewPriorityBadge(item, kind) {
+      const priority = reviewPriority(item, kind);
+      const label = { high: "优先处理", normal: "普通", low: "低优先" }[priority];
+      const badge = document.createElement("span");
+      badge.className = "review-priority " + priority;
+      badge.textContent = label;
+      return badge;
+    }
+
+    function renderSupportDraft(gap) {
+      const draft = gap.support_draft_json || {};
+      const knowledge = draft.knowledge_draft || {};
+      const state = gap.support_draft_status;
+      const revision = String(gap.support_draft_revision || "");
+      const key = `${gap.gap_id}:${revision}`;
+      const saved = supportDraftEdits.get(key) || {};
+      const card = document.createElement("div");
+      card.className = "support-draft review-form";
+      card.dataset.gapId = gap.gap_id;
+      const title = document.createElement("div");
+      title.className = "review-title";
+      title.textContent = gap.resolved_query || gap.question || "客服回复草稿";
+      const labels = {pending: "后台排队生成", generating: "后台生成中", ready: "草稿待判断", needs_facts: "需要补充业务事实", failed: "草稿生成失败", accepted: "已采纳，待发布", rejected: "已不采纳", case_only: "仅本次使用"};
+      const status = document.createElement("div");
+      status.className = "review-meta";
+      status.textContent = (labels[state] || "尚无草稿") + (draft.mock ? " · Mock 演示草稿，不作为真实效果验收" : "");
+      card.append(title, status);
+      if (["pending", "generating", "failed"].includes(state)) {
+        const notice = document.createElement("div");
+        notice.className = "review-meta";
+        notice.textContent = state === "failed" ? "生成失败不影响人工接待。可手动重试，或在下方填写人工实际回复。" : "无需等待草稿即可人工接待；点击「刷新进度」查看最新结果。";
+        card.appendChild(notice);
+        if (state === "failed") {
+          const retry = reviewButton("重试生成草稿", async () => {
+            retry.disabled = true;
+            try {
+              const response = await fetch(reviewUrl("/api/knowledge-gaps/" + encodeURIComponent(gap.gap_id) + "/draft-retry"), {
+                method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({revision})
+              });
+              const payload = await response.json().catch(() => ({}));
+              if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : "重试失败，请刷新后确认");
+              await loadKnowledgeReview();
+            } catch (error) { notice.textContent = error.message || "重试失败"; retry.disabled = false; }
+          });
+          card.appendChild(retry);
+        }
+      }
+      const reply = field("建议怎么回复（不会自动发送）", saved.reply ?? draft.reply_draft ?? "");
+      const answer = field("建议存什么知识（去除个案信息）", saved.answer ?? knowledge.standard_answer ?? "");
+      reply.input.maxLength = 12000;
+      answer.input.maxLength = 12000;
+      const reusable = draft.reusable !== false && reviewRisk(gap) !== "high" && gap.used_extra_data !== true && gap.context_json?.support_case_only !== true;
+      const facts = Array.isArray(draft.missing_facts) ? draft.missing_facts : [];
+      const warning = document.createElement("div");
+      warning.className = "review-meta";
+      warning.textContent = (!reusable ? "该草稿不可进入共享知识，仅供本次人工处理。" : "请核实业务事实与适用范围，再确认入库。") +
+        (facts.length ? "待确认：" + facts.join("；") : "") +
+        (state === "needs_facts" ? "请先在知识答案中补全事实；仅勾选确认不能代替补充。" : "");
+      const evidence = document.createElement("details");
+      evidence.className = "advanced-fields";
+      const evidenceTitle = document.createElement("summary");
+      evidenceTitle.textContent = "查看依据、适用范围与草稿版本";
+      const evidenceBody = document.createElement("div");
+      evidenceBody.className = "review-meta";
+      const sources = Array.isArray(draft.evidence) ? draft.evidence : [];
+      evidenceBody.textContent = [
+        "适用范围：" + (knowledge.scenario || "待确认"),
+        "注意事项：" + (knowledge.notes || "暂无"),
+        ...sources.map(source => `${source.title || source.document_id || "资料"}：${source.quote || "未提供摘录"}`),
+        sources.length ? "依据仅供审核，不代表草稿已验证正确。" : "暂无可核实资料依据，请勿凭空补造业务规则。",
+        "草稿修订：" + revision + "；生成模板：" + (draft.prompt_version || "未知")
+      ].join("\n");
+      evidence.append(evidenceTitle, evidenceBody);
+      const checkLabel = document.createElement("label");
+      checkLabel.className = "inline-check";
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = saved.confirmed === true;
+      checkLabel.append(check, "已核实业务事实、适用范围和例外；答案可作为通用知识");
+      checkLabel.hidden = !reusable;
+      const reason = field("判断说明（不采纳或仅本次使用时可填写）", saved.reason || "", "input");
+      reason.input.maxLength = 1000;
+      const actions = document.createElement("div");
+      actions.className = "review-actions";
+      const actionStatus = document.createElement("span");
+      actionStatus.className = "review-action-status";
+      actionStatus.setAttribute("role", "status");
+      let busy = false;
+      const decide = async decision => {
+        if (busy || (decision === "accept" && accept.disabled)) return;
+        busy = true;
+        updateButtons();
+        actionStatus.className = "review-action-status";
+        actionStatus.textContent = "正在保存判断，不会发送客户消息…";
+        try {
+          const response = await fetch(reviewUrl("/api/knowledge-gaps/" + encodeURIComponent(gap.gap_id) + "/draft-decision"), {
+            method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({decision, revision, reply: reply.input.value.trim(), knowledge_answer: answer.input.value.trim(), facts_confirmed: check.checked, reason: reason.input.value.trim()})
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(response.status === 409 ? "草稿已更新或已被处理，请刷新进度后重新确认。当前编辑仍保留。" : typeof payload.detail === "string" ? payload.detail : "判断保存失败");
+          supportDraftEdits.delete(key);
+          await loadKnowledgeReview();
+          if (decision === "accept") setReviewStage("candidate");
+        } catch (error) {
+          actionStatus.className = "review-action-status error";
+          actionStatus.textContent = error.message || "判断保存失败";
+        } finally { busy = false; updateButtons(); }
+      };
+      const accept = reviewButton("采纳为待发布知识", () => decide("accept"), true);
+      const caseOnly = reviewButton("仅本次使用，不入库", () => decide("case_only"));
+      const reject = reviewButton("不采纳", () => decide("reject"));
+      const updateButtons = () => {
+        const completedFacts = state !== "needs_facts" || answer.input.value.trim() !== String(knowledge.standard_answer || "").trim();
+        [reply.input, answer.input, reason.input, check].forEach(input => { input.disabled = busy; });
+        accept.disabled = busy || !revision || !reusable || !check.checked || !answer.input.value.trim() || !reply.input.value.trim() || !completedFacts;
+        caseOnly.disabled = busy || !revision || !reply.input.value.trim();
+        reject.disabled = busy || !revision;
+      };
+      const preserve = () => {
+        supportDraftEdits.set(key, {reply: reply.input.value, answer: answer.input.value, reason: reason.input.value, confirmed: check.checked});
+        updateButtons();
+      };
+      [reply.input, answer.input, reason.input].forEach(input => input.addEventListener("input", preserve));
+      check.addEventListener("change", preserve);
+      actions.append(accept, caseOnly, reject, actionStatus);
+      card.append(reply.label, answer.label, warning, evidence, checkLabel, reason.label, actions);
+      updateButtons();
+      return card;
+    }
+
+    function renderGaps(gaps, target = elements.gapList, showEmpty = true) {
+      target.replaceChildren();
+      if (!gaps.length) {
+        if (!showEmpty) return;
+        const empty = document.createElement("div");
+        empty.className = "review-empty";
+        empty.textContent = "暂无待补充的知识缺口；已生成草稿可在「草稿待确认」查看";
+        target.appendChild(empty);
+        return;
+      }
+      gaps.forEach((gap) => {
+        const item = document.createElement("div");
+        item.className = "review-item";
+        const event = gap.event_json && typeof gap.event_json === "object" ? gap.event_json : {};
+        const resolvedQuery = gap.resolved_query || event.resolved_query || gap.question;
+        const title = document.createElement("div");
+        title.className = "review-title";
+        title.textContent = resolvedQuery;
+        const meta = document.createElement("div");
+        meta.className = "review-meta";
+        const intents = Array.isArray(event.intents) ? event.intents.filter(Boolean) : [];
+        const messageIds = Array.isArray(gap.message_ids) ? gap.message_ids.filter(Boolean) : [];
+        meta.textContent = [
+          reviewSettings && reviewSettings.business_id ? "共享业务 " + reviewSettings.business_id : "",
+          gap.reason || "知识不足",
+          reviewRisk(gap) === "unknown" ? "未标风险" : "风险 " + reviewRisk(gap),
+          intents.length ? "意图 " + intents.join(" / ") : "",
+          messageIds.length ? messageIds.length + " 条事件消息" : "",
+          gap.event_id ? "事件 " + gap.event_id : ""
+        ].filter(Boolean).join(" · ");
+        const raw = document.createElement("div");
+        raw.className = "review-meta";
+        raw.textContent = gap.question && gap.question !== resolvedQuery ? "原始消息：" + gap.question : "";
+        raw.hidden = !raw.textContent;
+        const form = document.createElement("div");
+        form.className = "review-form";
+        const savedReply = legacyReplyEdits.get(gap.gap_id) || {};
+        const reply = field("人工实际回复", savedReply.reply || "");
+        const note = field("来源备注", savedReply.note || "", "input");
+        const extraLabel = document.createElement("label");
+        extraLabel.className = "inline-check";
+        const extra = document.createElement("input");
+        extra.type = "checkbox";
+        extra.checked = savedReply.extra === true;
+        extraLabel.append(extra, "使用了订单、账号或特殊权限数据");
+        const preserveReply = () => legacyReplyEdits.set(gap.gap_id, {reply: reply.input.value, note: note.input.value, extra: extra.checked});
+        reply.input.addEventListener("input", preserveReply);
+        note.input.addEventListener("input", preserveReply);
+        extra.addEventListener("change", preserveReply);
+        const actions = document.createElement("div");
+        actions.className = "review-actions";
+        const actionStatus = document.createElement("span");
+        actionStatus.className = "review-action-status";
+        actionStatus.setAttribute("role", "status");
+        const generateButton = reviewButton("生成候选", async () => {
+          const replyText = reply.input.value.trim();
+          if (!replyText) {
+            actionStatus.className = "review-action-status error";
+            actionStatus.textContent = "请先填写人工实际回复";
+            reply.input.focus();
+            return;
+          }
+          generateButton.disabled = true;
+          generateButton.textContent = "生成中...";
+          actionStatus.className = "review-action-status";
+          actionStatus.textContent = "正在生成候选，请稍候...";
+          try {
+            const response = await fetch(reviewUrl("/api/knowledge-gaps/" + encodeURIComponent(gap.gap_id) + "/human-reply"), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                reply: replyText,
+                used_extra_data: extra.checked,
+                source_note: note.input.value.trim()
+              })
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(payload.detail || "生成失败");
+            actionStatus.className = "review-action-status success";
+            actionStatus.textContent = "候选已生成，正在刷新...";
+            legacyReplyEdits.delete(gap.gap_id);
+            await loadKnowledgeReview();
+          } catch (error) {
+            actionStatus.className = "review-action-status error";
+            actionStatus.textContent = "生成候选失败：" + (error.message || "未知错误");
+          } finally {
+            generateButton.disabled = false;
+            generateButton.textContent = "生成候选";
+          }
+        }, true);
+        actions.append(generateButton, actionStatus);
+        form.append(reply.label, note.label, extraLabel, actions);
+        if (!gap.support_draft_status) item.appendChild(title);
+        item.append(meta, raw);
+        if (gap.support_draft_status) {
+          const fallback = document.createElement("details");
+          const fallbackTitle = document.createElement("summary");
+          fallbackTitle.textContent = "已有人工实际回复？保留原方式生成候选";
+          fallback.className = "advanced-fields";
+          fallback.append(fallbackTitle, form);
+          item.append(renderSupportDraft(gap), fallback);
+        } else { item.appendChild(form); }
+        target.appendChild(item);
+      });
+    }
+
+    function renderCandidates(candidates) {
+      elements.candidateList.replaceChildren();
+      if (!candidates.length) {
+        const empty = document.createElement("div");
+        empty.className = "review-empty";
+        empty.textContent = "暂无待确认候选知识";
+        elements.candidateList.appendChild(empty);
+        return;
+      }
+      candidates.forEach((candidate) => {
+        const item = document.createElement("div");
+        item.className = "review-item";
+        const source = document.createElement("div");
+        source.className = "review-title";
+        source.textContent = candidate.resolved_query || candidate.question || candidate.title;
+        const meta = document.createElement("div");
+        meta.className = "review-meta";
+        meta.textContent = [
+          candidate.suggested_action === "update" ? "建议更新" : "建议新增",
+          reviewSettings && reviewSettings.business_id ? "共享业务 " + reviewSettings.business_id : "",
+          reviewRisk(candidate) === "unknown" ? "未标风险" : "风险 " + reviewRisk(candidate),
+          candidate.knowledge_id,
+          candidate.event_id ? "事件 " + candidate.event_id : ""
+        ].filter(Boolean).join(" · ");
+        const form = document.createElement("div");
+        form.className = "review-form";
+        const title = field("标题", candidate.title, "input");
+        const scenario = field("适用场景", candidate.scenario);
+        const answer = field("标准答案", candidate.standard_answer);
+        const steps = field("操作步骤", candidate.steps || "");
+        const notes = field("注意事项", candidate.notes || "");
+        const business = field("业务线", candidate.business_line, "input");
+        const roles = field("适用角色（逗号分隔）", (candidate.applicable_roles || []).join(","), "input");
+        const examples = field("示例问法（每行一个）", (candidate.example_questions || []).join("\n"));
+        const replacements = field("明确替代的旧知识文档 ID（每行一个，仅填写审核确认的条目）", (candidate.replaces_legacy_document_ids || []).join("\n"));
+        const managedTarget = field("修订已有共享知识 ID（留空为新增）", candidate.managed_knowledge_id || "", "input");
+        const draftFields = { title, scenario, answer, steps, notes, business, roles, examples, replacements, managedTarget };
+        const draftKey = "knowledge-review-draft:" + candidate.candidate_id;
+        try {
+          const savedDraft = JSON.parse(sessionStorage.getItem(draftKey) || "null");
+          if (savedDraft) Object.entries(draftFields).forEach(([key, control]) => {
+            if (typeof savedDraft[key] === "string") control.input.value = savedDraft[key];
+          });
+        } catch (_error) {}
+        Object.entries(draftFields).forEach(([key, control]) => {
+          control.input.addEventListener("input", () => {
+            const saved = {};
+            Object.entries(draftFields).forEach(([name, fieldControl]) => { saved[name] = fieldControl.input.value; });
+            sessionStorage.setItem(draftKey, JSON.stringify(saved));
+          });
+        });
+        const advanced = document.createElement("details");
+        advanced.className = "advanced-fields";
+        const advancedSummary = document.createElement("summary");
+        advancedSummary.textContent = "高级字段";
+        const advancedBody = document.createElement("div");
+        advancedBody.className = "advanced-fields-body";
+        advancedBody.append(steps.label, notes.label, business.label, roles.label, examples.label);
+        if (reviewSettings && reviewSettings.weknora && reviewSettings.weknora.enabled) advancedBody.append(managedTarget.label, replacements.label);
+        advanced.append(advancedSummary, advancedBody);
+        const actions = document.createElement("div");
+        actions.className = "review-actions";
+        const actionStatus = document.createElement("span");
+        actionStatus.className = "review-action-status";
+        if (candidate.publish_error) {
+          const cleanupPending = candidate.publish_error.startsWith("new document published; old document cleanup pending:");
+          actionStatus.className += cleanupPending ? "" : " error";
+          actionStatus.textContent = cleanupPending
+            ? "新版本已发布，旧版本正在等待清理"
+            : "上次发布失败：" + candidate.publish_error;
+        }
+        const publishLabel = reviewSettings && reviewSettings.readiness && reviewSettings.readiness.target === "weknora"
+          ? "发布到 WeKnora 共享知识" : reviewSettings && reviewSettings.publish_mode === "remote_publish"
+          ? "发布到远端知识库" : "保存到本地测试目录";
+        const publishButton = reviewButton(publishLabel, async () => {
+          if (!window.confirm(`确认${publishLabel}？每条候选都需要人工确认。`)) return;
+          publishButton.disabled = true;
+          actionStatus.className = "review-action-status";
+          actionStatus.textContent = "正在处理…";
+          try {
+            const response = await fetch(reviewUrl("/api/knowledge-candidates/" + encodeURIComponent(candidate.candidate_id) + "/publish"), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                confirm: "PUBLISH_KNOWLEDGE",
+                title: title.input.value.trim(),
+                scenario: scenario.input.value.trim(),
+                standard_answer: answer.input.value.trim(),
+                steps: steps.input.value.trim(),
+                notes: notes.input.value.trim(),
+                business_line: business.input.value.trim(),
+                replaces_legacy_document_ids: replacements.input.value.split("\n").map(v => v.trim()).filter(Boolean),
+                target_managed_knowledge_id: managedTarget.input.value.trim() || null,
+                applicable_roles: roles.input.value.split(",").map(v => v.trim()).filter(Boolean),
+                example_questions: examples.input.value.split("\n").map(v => v.trim()).filter(Boolean)
+              })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(result.detail || "发布失败");
+            sessionStorage.removeItem(draftKey);
+            await loadKnowledgeReview();
+            setReviewStage("published");
+          } catch (error) {
+            actionStatus.className = "review-action-status error";
+            actionStatus.textContent = error.message || "发布失败";
+          } finally {
+            publishButton.disabled = false;
+          }
+        }, true);
+        if (reviewSettings && reviewSettings.readiness && !reviewSettings.readiness.ready) {
+          publishButton.disabled = true;
+          actionStatus.className = "review-action-status error";
+          actionStatus.textContent = "发布配置未就绪，请先打开设置检查。";
+        }
+        actions.append(
+          publishButton,
+          reviewButton("拒绝", async () => {
+          const response = await fetch(reviewUrl("/api/knowledge-candidates/" + encodeURIComponent(candidate.candidate_id) + "/reject"), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ reason: "审核拒绝" })
+            });
+            if (!response.ok) throw new Error((await response.json()).detail || "拒绝失败");
+            sessionStorage.removeItem(draftKey);
+            await loadKnowledgeReview();
+          }),
+          actionStatus
+        );
+        form.append(title.label, scenario.label, answer.label, advanced, actions);
+        item.append(source, meta);
+        if (candidate.answer_evaluation_json) {
+          const evaluation = document.createElement("details");
+          evaluation.className = "advanced-fields";
+          const evaluationTitle = document.createElement("summary");
+          evaluationTitle.textContent = candidate.answer_evaluation_json.mock
+            ? "Mock 模拟回答评测（不代表真实质量验收）" : "查看上次回答评测（与检索验证分开）";
+          const evaluationBody = document.createElement("div");
+          evaluationBody.className = "review-meta";
+          evaluationBody.textContent = JSON.stringify(candidate.answer_evaluation_json);
+          evaluation.append(evaluationTitle, evaluationBody);
+          item.appendChild(evaluation);
+        }
+        item.appendChild(form);
+        elements.candidateList.appendChild(item);
+      });
+    }
+
+    function renderPublished(candidates) {
+      elements.publishedList.replaceChildren();
+      if (!candidates.length) {
+        const empty = document.createElement("div");
+        empty.className = "review-empty";
+        empty.textContent = "暂无已发布知识";
+        elements.publishedList.appendChild(empty);
+        return;
+      }
+      candidates.forEach((candidate) => {
+        const item = document.createElement("div");
+        item.className = "review-item";
+        const detail = document.createElement("details");
+        detail.className = "published-detail";
+        const summary = document.createElement("summary");
+        const title = document.createElement("span");
+        title.textContent = candidate.title;
+        summary.appendChild(title);
+        const detailBody = document.createElement("div");
+        detailBody.className = "published-detail-body";
+        [
+          ["客户问题", candidate.resolved_query || candidate.question],
+          ["客服实际回复", candidate.human_reply],
+          ["知识来源", candidate.provider === "weknora" ? "WeKnora" : "原知识库"],
+          ["共享业务", candidate.business_id],
+          ["共享知识 ID", candidate.managed_knowledge_id],
+          ["版本", candidate.revision_id],
+          ["索引与版本状态", candidate.version_phase],
+          ["当前生效", candidate.provider === "weknora" ? (candidate.is_active ? "是" : "否") : "由原知识库管理"],
+          ["替代的旧条目", (candidate.replaces_legacy_document_ids || []).join("\n")],
+          ["检索验证", candidate.regression_json ? JSON.stringify(candidate.regression_json) : "尚未验证"],
+          ["回答评测", candidate.answer_evaluation_json ? JSON.stringify(candidate.answer_evaluation_json) : "尚无完整回答评测记录；检索通过不等于回答正确"],
+          ["评测口径", candidate.answer_evaluation_json?.mock ? "Mock 模拟评测，仅证明流程可运行，不作为真实答案质量验收" : "以评测记录为准；发布、检索与完整回答质量分别判断"],
+          ["发布到知识库的回复", candidate.standard_answer],
+          ["适用场景", candidate.scenario],
+          ["操作步骤", candidate.steps],
+          ["注意事项", candidate.notes],
+          ["示例问法", Array.isArray(candidate.example_questions) ? candidate.example_questions.join("\n") : candidate.example_questions]
+        ].forEach(([label, value]) => {
+          const row = document.createElement("div");
+          row.className = "published-detail-row";
+          const rowLabel = document.createElement("strong");
+          rowLabel.textContent = label;
+          const rowValue = document.createElement("div");
+          rowValue.textContent = String(value || "暂无");
+          row.append(rowLabel, rowValue);
+          detailBody.appendChild(row);
+        });
+        detail.append(summary, detailBody);
+        const meta = document.createElement("div");
+        meta.className = "review-meta";
+        const statusLabels = {
+          publishing: "正在发布", local_saved: "已保存到本地测试目录",
+          awaiting_verification: "已上传，等待远端可检索", published: "远端已发布",
+          published_unverified: "旧版记录，尚未验证", verification_failed: "远端验证失败", rolled_back: "已回滚"
+        };
+        const versionLabel = candidate.provider === "weknora" && candidate.status === "published"
+          ? (candidate.is_active ? "当前生效（评测详情见下方）" : candidate.version_phase === "superseded" ? "历史版本（已被替代）" : "未生效")
+          : statusLabels[candidate.status] || candidate.status;
+        meta.textContent = candidate.knowledge_id + " · " + versionLabel;
+        const warning = document.createElement("div");
+        const cleanupPending = (candidate.publish_error || "").startsWith("new document published; old document cleanup pending:");
+        warning.className = "review-action-status" + (cleanupPending ? "" : " error");
+        warning.textContent = cleanupPending
+          ? "新版本已发布，旧版本正在等待清理"
+          : candidate.publish_error || "";
+        warning.hidden = !candidate.publish_error;
+        const actions = document.createElement("div");
+        actions.className = "review-actions";
+        if (["awaiting_verification", "published_unverified", "verification_failed"].includes(candidate.status)) {
+          actions.appendChild(reviewButton("立即验证", async () => {
+            const response = await fetch(reviewUrl("/api/knowledge-candidates/" + encodeURIComponent(candidate.candidate_id) + "/verify"), { method: "POST" });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(payload.detail || "验证失败");
+            await loadKnowledgeReview();
+          }, true));
+        }
+        if (["local_saved", "awaiting_verification", "published", "published_unverified", "verification_failed"].includes(candidate.status)) actions.appendChild(reviewButton("回滚", async () => {
+          if (!window.confirm("确认撤回这条知识并放回待发布？撤回成功后可继续修改。")) return;
+          const response = await fetch(reviewUrl("/api/knowledge-candidates/" + encodeURIComponent(candidate.candidate_id) + "/rollback"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ confirm: "ROLLBACK_KNOWLEDGE", reason: "审核台人工回滚" })
+          });
+          if (!response.ok) throw new Error((await response.json()).detail || "回滚失败");
+          setReviewStage("candidate");
+          await loadKnowledgeReview();
+        }));
+        item.append(detail, meta, warning, actions);
+        elements.publishedList.appendChild(item);
+      });
+    }
+
+    async function sendMessage(content) {
+      if (sending) return;
+      sending = true;
+      elements.send.disabled = true;
+      elements.input.disabled = true;
+
+      const messageId = "console-message-" + Date.now();
+      addMessage("user", content);
+      const loading = addMessage("assistant", "正在运行完整回答链路，请稍候…", { loading: true });
+      const priorHistory = history.slice(-16);
+      const reviewParams = new URLSearchParams(window.location.search);
+
+      try {
+        const response = await fetch("/api/chat" + reviewQuery(), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            conversation: {
+              conversation_id: conversationId,
+              conversation_type: "simulation",
+              simulation_mode: true,
+              display_name: "本地测试",
+              account_id: reviewParams.get("account_id") || ((window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") ? "1" : ""),
+              binding_id: reviewParams.get("binding_id") || ((window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") ? "cb0d8e8c3226443b83bb549a2050f943" : "")
+            },
+            sender: { sender_id: "console-tester", sender_name: "测试用户" },
+            current_message: {
+              content,
+              message_ids: [messageId],
+              is_followup: priorHistory.length > 0
+            },
+            active_issue: null,
+            recent_messages: priorHistory,
+            recent_reply_records: [],
+            safety: {
+              manual_review_required: true,
+              missing_context: false,
+              console_test: true
+            },
+            prompt_context: "本地测试台连续对话"
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || result.error || "HTTP " + response.status);
+        loading.remove();
+        const text = responseText(result);
+        addMessage("assistant", text, { result });
+        history.push(historyMessage("user", content, messageId));
+        history.push(historyMessage("assistant", result.reply || "[" + result.control_state + "]", "reply-" + result.trace_id));
+        updateStatus();
+      } catch (error) {
+        loading.remove();
+        addMessage("assistant", "请求失败：" + error.message, { error: true });
+      } finally {
+        sending = false;
+        elements.send.disabled = false;
+        elements.input.disabled = false;
+        elements.input.focus();
+      }
+    }
+
+    elements.composer.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const content = elements.input.value.trim();
+      if (!content) return;
+      elements.input.value = "";
+      sendMessage(content);
+    });
+
+    elements.input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        elements.composer.requestSubmit();
+      }
+    });
+
+    elements.newConversation.addEventListener("click", () => {
+      conversationId = createConversationId();
+      history = [];
+      elements.messages.replaceChildren();
+      const empty = document.createElement("div");
+      empty.id = "empty";
+      empty.className = "empty";
+      empty.innerHTML = "输入商户问题开始测试。<br>多句话可以直接分行粘贴。";
+      elements.messages.appendChild(empty);
+      elements.empty = empty;
+      updateStatus();
+      elements.input.focus();
+    });
+    elements.knowledgeReview.addEventListener("click", () => openReview("gap"));
+    elements.handoffReview.addEventListener("click", () => openReview("handoff"));
+    elements.qualityReview.addEventListener("click", () => openReview("quality"));
+    elements.closeReview.addEventListener("click", () => { elements.reviewBackdrop.hidden = true; });
+    elements.refreshReview.addEventListener("click", async () => {
+      elements.refreshReview.disabled = true;
+      try { await loadKnowledgeReview(); }
+      catch (error) { elements.reviewFilterSummary.textContent = error.message || "刷新失败，当前编辑仍保留"; }
+      finally { elements.refreshReview.disabled = false; }
+    });
+    elements.reviewTabs.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-stage]");
+      if (button) setReviewStage(button.dataset.stage);
+    });
+    elements.handoffSection.addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-handoff-window]");
+      if (!button || button.dataset.handoffWindow === handoffWindow) return;
+      handoffWindow = button.dataset.handoffWindow;
+      elements.handoffSection.querySelectorAll("button[data-handoff-window]").forEach(item => {
+        const selected = item.dataset.handoffWindow === handoffWindow;
+        item.className = selected ? "primary" : "secondary";
+        item.setAttribute("aria-pressed", String(selected));
+      });
+      elements.handoffSummary.textContent = "正在加载转人工记录…";
+      try { await loadHandoffEvents(); }
+      catch (error) { elements.handoffSummary.textContent = error.message || "转人工记录加载失败"; }
+    });
+    elements.handoffReasonFilter.addEventListener("change", async () => {
+      elements.handoffSummary.textContent = "正在筛选转人工原因…";
+      try { await loadHandoffEvents(); }
+      catch (error) { elements.handoffSummary.textContent = error.message || "转人工记录加载失败"; }
+    });
+    elements.qualitySection.addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-quality-window]");
+      if (!button || button.dataset.qualityWindow === qualityWindow) return;
+      qualityWindow = button.dataset.qualityWindow;
+      elements.qualitySection.querySelectorAll("button[data-quality-window]").forEach(item => {
+        const selected = item.dataset.qualityWindow === qualityWindow;
+        item.className = selected ? "primary" : "secondary";
+        item.setAttribute("aria-pressed", String(selected));
+      });
+      elements.qualityStatus.textContent = "正在加载效果数据…";
+      try { await loadQualityObservations(); }
+      catch (error) { elements.qualityStatus.textContent = error.message || "效果数据加载失败"; }
+    });
+    elements.exportQuality.addEventListener("click", () => {
+      window.location.href = reviewUrl(`/api/quality-observations/export?window=${encodeURIComponent(qualityWindow)}&limit=500`);
+    });
+    elements.openReviewSettings.addEventListener("click", openSettings);
+    elements.closeReviewSettings.addEventListener("click", closeSettings);
+    elements.cancelReviewSettings.addEventListener("click", closeSettings);
+    elements.settingsBackdrop.addEventListener("click", (event) => {
+      if (event.target === elements.settingsBackdrop) closeSettings();
+    });
+    elements.reviewSettingsForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const selectedMode = elements.reviewSettingsForm.querySelector('input[name="publishMode"]:checked');
+      if (!selectedMode) return;
+      elements.saveReviewSettings.disabled = true;
+      elements.settingsStatus.className = "settings-status";
+      elements.settingsStatus.textContent = "正在保存…";
+      try {
+        const response = await fetch(reviewUrl("/api/knowledge-review/settings"), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            confirm: "UPDATE_KNOWLEDGE_SETTINGS",
+            publish_mode: selectedMode.value,
+            rag_api_url: elements.ragApiUrl.value.trim(),
+            rag_upsert_url: elements.ragUpsertUrl.value.trim(),
+            rag_delete_url: elements.ragDeleteUrl.value.trim(),
+            rag_timeout_seconds: Number(elements.ragTimeoutSeconds.value),
+            verification_max_attempts: Number(elements.verificationMaxAttempts.value),
+            verification_retry_seconds: Number(elements.verificationRetrySeconds.value)
+          })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.detail || "保存设置失败");
+        reviewSettings = payload;
+        renderPublishTarget();
+        closeSettings();
+        await loadKnowledgeReview();
+      } catch (error) {
+        elements.settingsStatus.className = "settings-status error";
+        elements.settingsStatus.textContent = error.message || "保存设置失败";
+      } finally {
+        elements.saveReviewSettings.disabled = false;
+      }
+    });
+    [elements.reviewFilterInput, elements.reviewConversationFilter].forEach((control) => {
+      control.addEventListener("input", applyReviewFilter);
+      control.addEventListener("change", applyReviewFilter);
+    });
+    elements.reviewBackdrop.addEventListener("click", (event) => {
+      if (event.target === elements.reviewBackdrop) elements.reviewBackdrop.hidden = true;
+    });
+
+    updateStatus();
+    loadHealth();
+    loadKnowledgeReview().catch((error) => {
+      elements.reviewFilterSummary.textContent = error.message || "知识审核数据加载失败";
+    });
+    elements.input.focus();
+  </script>
+</body>
+</html>

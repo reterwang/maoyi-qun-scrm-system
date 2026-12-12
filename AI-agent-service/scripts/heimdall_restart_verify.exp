@@ -1,0 +1,99 @@
+#!/usr/bin/expect -f
+
+# ============================== USER_CONFIG ==============================
+array set USER_CONFIG {
+    bastion rig.zhuanos.com
+    target root@192.168.24.70
+    remote_path /root/verify_scrm_admin_restart.sh
+    expected_sha256 0042c92e09f5d5131fd8959d9a76ef083fd07d96320f539cb64884785297cf46
+    connect_timeout_seconds 45
+    command_timeout_seconds 180
+}
+# ========================================================================
+
+set bastion $USER_CONFIG(bastion)
+set target $USER_CONFIG(target)
+set remote_path $USER_CONFIG(remote_path)
+set expected_sha256 $USER_CONFIG(expected_sha256)
+set connect_timeout $USER_CONFIG(connect_timeout_seconds)
+set command_timeout $USER_CONFIG(command_timeout_seconds)
+
+set i 0
+while {$i < [llength $argv]} {
+    set arg [lindex $argv $i]
+    switch -- $arg {
+        --bastion { incr i; set bastion [lindex $argv $i] }
+        --target { incr i; set target [lindex $argv $i] }
+        --remote-path { incr i; set remote_path [lindex $argv $i] }
+        --sha256 { incr i; set expected_sha256 [lindex $argv $i] }
+        --connect-timeout { incr i; set connect_timeout [lindex $argv $i] }
+        --command-timeout { incr i; set command_timeout [lindex $argv $i] }
+        default { puts stderr "Unknown argument: $arg"; exit 2 }
+    }
+    incr i
+}
+
+if {![regexp {^[0-9a-fA-F]{64}$} $expected_sha256]} { puts stderr "INVALID_SHA256"; exit 2 }
+if {![regexp {^/[A-Za-z0-9._/-]+$} $remote_path]} { puts stderr "INVALID_REMOTE_PATH"; exit 2 }
+if {![string is integer -strict $connect_timeout] || $connect_timeout < 1} { puts stderr "INVALID_CONNECT_TIMEOUT"; exit 2 }
+if {![string is integer -strict $command_timeout] || $command_timeout < 1} { puts stderr "INVALID_COMMAND_TIMEOUT"; exit 2 }
+
+set master_check_code [catch {exec ssh -O check $bastion 2>@1} master_check_output]
+if {$master_check_code != 0 || ![regexp {Master running} $master_check_output]} {
+    puts stderr "MASTER_NOT_RUNNING: ask the user to run 'ssh -MNf $bastion' privately"
+    exit 29
+}
+puts "MASTER_READY: $bastion"
+
+set remote_command [format {
+actual_host=$(hostname -f 2>/dev/null || hostname)
+[ "$actual_host" = "tjtx168-24-70.zhuanos.com" ] || { echo "TARGET_HOST_MISMATCH: $actual_host" >&2; printf '__RESTART_RC=3__\n'; exit 3; }
+actual_sha=$(sha256sum -- %s | awk '{print $1}')
+echo "TARGET_SHA256: $actual_sha"
+[ "$actual_sha" = "%s" ] || { echo "TARGET_SHA256_MISMATCH" >&2; printf '__RESTART_RC=4__\n'; exit 4; }
+chmod 0755 -- %s
+bash -- %s --apply
+rc=$?
+printf '__RESTART_RC=%%s__\n' "$rc"
+exit "$rc"
+} $remote_path $expected_sha256 $remote_path $remote_path]
+
+log_user 0
+spawn ssh -tt -o BatchMode=yes $bastion
+expect {
+    -re {INPUT:[[:space:]]*$} { puts "BASTION_READY: $bastion"; send -- "$target\r" }
+    -re {(?i)(password|verification code|one[- ]time|passphrase)} { puts stderr "AUTH_INPUT_REQUIRED_AT_BASTION"; exit 30 }
+    -re {Permission denied} { puts stderr "BASTION_AUTH_FAILED_OR_MASTER_MISSING"; exit 31 }
+    timeout { puts stderr "BASTION_INPUT_TIMEOUT"; exit 32 }
+    eof { puts stderr "BASTION_CLOSED_BEFORE_INPUT"; exit 33 }
+}
+
+expect {
+    -re {Last login:[^\r\n]*[\r\n]+} {
+        puts "TARGET_SHELL_READY: $target"
+        after 800
+        send -- "stty -echo\r"
+        after 250
+        log_user 1
+        send -- "$remote_command\r"
+    }
+    -re {(?m)\][#$][[:space:]]*$} {
+        puts "TARGET_SHELL_READY: $target"
+        send -- "stty -echo\r"
+        after 250
+        log_user 1
+        send -- "$remote_command\r"
+    }
+    -re {(?i)(password|verification code|one[- ]time|passphrase)} { puts stderr "AUTH_INPUT_REQUIRED_FOR_TARGET"; exit 41 }
+    timeout { puts stderr "TARGET_SHELL_TIMEOUT"; exit 42 }
+    eof { puts stderr "BASTION_CLOSED_BEFORE_TARGET_SHELL"; exit 43 }
+}
+
+set timeout [expr {$command_timeout + 10}]
+set command_rc 1
+expect {
+    -re {__RESTART_RC=([0-9]+)__} { set command_rc $expect_out(1,string); send -- "stty echo; exit\r"; exp_continue }
+    -re {INPUT:[[:space:]]*$} { send -- "exit\r"; exp_continue }
+    eof { exit $command_rc }
+    timeout { puts stderr "RESTART_COMMAND_TIMEOUT"; exit 50 }
+}

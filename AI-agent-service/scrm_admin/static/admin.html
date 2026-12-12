@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SCRM 管理后台</title>
+  <style>
+    :root { color-scheme: light; font-family: "Microsoft YaHei", system-ui, sans-serif; }
+    body { margin: 0; background: #f5f7fa; color: #172033; }
+    main { width: min(1100px, calc(100% - 32px)); margin: 32px auto; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    .hidden { display: none; }
+    h1, h2 { margin-top: 0; }
+    input, textarea, select, button { font: inherit; }
+    input, textarea, select { box-sizing: border-box; width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin: 5px 0 12px; }
+    button { border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; background: #2563eb; color: white; margin: 2px; }
+    button.secondary { background: #64748b; }
+    button.danger { background: #dc2626; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+    .muted { color: #64748b; font-size: 13px; }
+    .error { color: #b91c1c; white-space: pre-wrap; }
+    .success { color: #047857; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    dialog { border: 0; border-radius: 12px; padding: 22px; width: min(420px, calc(100% - 48px)); box-shadow: 0 20px 60px rgba(15, 23, 42, .25); }
+    dialog::backdrop { background: rgba(15, 23, 42, .35); }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } table { font-size: 13px; } }
+  </style>
+</head>
+<body>
+<main>
+  <section id="loginCard" class="card">
+    <h1>SCRM 管理后台</h1>
+    <label>管理员用户名</label>
+    <input id="username" autocomplete="username" value="admin">
+    <label>密码</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button id="loginButton">登录</button>
+    <p id="loginMessage" class="error"></p>
+  </section>
+
+  <section id="passwordCard" class="card hidden">
+    <h2>首次登录必须修改密码</h2>
+    <input id="currentPassword" type="password" placeholder="当前临时密码">
+    <input id="newPassword" type="password" placeholder="新密码（至少 8 位）">
+    <button id="changePasswordButton">修改密码</button>
+    <p id="passwordMessage"></p>
+  </section>
+
+  <dialog id="resetPasswordDialog">
+    <h2>重置账号密码</h2>
+    <p id="resetPasswordUser" class="muted"></p>
+    <label>新密码（至少 8 位）</label>
+    <input id="resetPasswordValue" type="password" autocomplete="new-password">
+    <label>再次输入新密码</label>
+    <input id="resetPasswordConfirm" type="password" autocomplete="new-password">
+    <p id="resetPasswordMessage" class="error"></p>
+    <div class="dialog-actions">
+      <button id="cancelResetPassword" type="button" class="secondary">取消</button>
+      <button id="confirmResetPassword" type="button">确认重置</button>
+    </div>
+  </dialog>
+
+  <div id="app" class="hidden">
+    <section class="card">
+      <h1>SCRM 管理后台</h1>
+      <span id="adminIdentity" class="muted"></span>
+      <a href="/admin/badcases"><button type="button">典型案例</button></a>
+      <button id="refreshButton" class="secondary">刷新</button>
+      <button id="logoutButton" class="secondary">退出</button>
+    </section>
+
+    <section class="card">
+      <h2>待审核账号</h2>
+      <table><thead><tr><th>用户名</th><th>申请设备</th><th>申请时间</th><th>操作</th></tr></thead><tbody id="pendingRows"></tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>全部账号</h2>
+      <table><thead><tr><th>用户名</th><th>角色/状态</th><th>设备</th><th>飞书姓名</th><th>飞书 Open ID</th><th>最后登录</th><th>操作</th></tr></thead><tbody id="userRows"></tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>客户数据同步状态</h2>
+      <p class="muted">显示各账号设备已同步到服务器的结构化数据；附件原文件暂不上传。</p>
+      <table><thead><tr><th>用户名</th><th>设备</th><th>数据表</th><th>有效/已删除</th><th>最后同步</th></tr></thead><tbody id="syncRows"></tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>发布 SCRM 版本</h2>
+      <div class="grid">
+        <div><label>版本号</label><input id="releaseVersion" placeholder="1.0.1"></div>
+        <div><label>通道</label><select id="releaseChannel"><option value="stable">stable</option><option value="beta">beta</option></select></div>
+      </div>
+      <label>media 下载地址</label><input id="releaseUrl" placeholder="https://static.zhuanspirit.com/file/..."></input>
+      <label>SHA-256</label><input id="releaseSha" maxlength="64"></input>
+      <label>更新说明</label><textarea id="releaseNotes" rows="4"></textarea>
+      <label><input id="releaseRequired" type="checkbox" style="width:auto"> 强制更新</label>
+      <button id="publishButton">发布版本</button>
+      <p id="releaseMessage"></p>
+      <table><thead><tr><th>版本</th><th>通道</th><th>发布时间</th><th>下载地址</th></tr></thead><tbody id="releaseRows"></tbody></table>
+    </section>
+  </div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let token = sessionStorage.getItem("scrmAdminToken") || "";
+  let currentUser = null;
+  const deviceIdKey = "scrmAdminDeviceId";
+  const bindingIdKey = "scrmAdminBindingId";
+  let deviceId = localStorage.getItem(deviceIdKey);
+  if (!deviceId) {
+    deviceId = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random()).replace(/[^A-Za-z0-9-]/g, "") + "-admin-device";
+    localStorage.setItem(deviceIdKey, deviceId);
+  }
+  let bindingId = localStorage.getItem(bindingIdKey);
+  if (!bindingId) {
+    bindingId = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random()).replace(/[^A-Za-z0-9-]/g, "") + "-admin-binding";
+    localStorage.setItem(bindingIdKey, bindingId);
+  }
+  const fmt = (value) => value ? new Date(Number(value) * 1000).toLocaleString() : "-";
+  const escapeHtml = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[char]);
+
+  async function api(path, options = {}) {
+    const headers = Object.assign({"Content-Type":"application/json"}, options.headers || {});
+    if (token) headers.Authorization = "Bearer " + token;
+    const response = await fetch(path, Object.assign({}, options, {headers}));
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = data.detail || data;
+      throw new Error(detail.message || JSON.stringify(detail) || ("HTTP " + response.status));
+    }
+    return data;
+  }
+
+  async function login() {
+    $("loginMessage").textContent = "";
+    try {
+      const data = await api("/api/auth/login", {method:"POST", body:JSON.stringify({
+        username: $("username").value.trim(),
+        password: $("password").value,
+        device_id: deviceId,
+        device_name: navigator.platform || "admin-browser",
+        binding_id: bindingId
+      })});
+      token = data.access_token;
+      currentUser = data.user;
+      sessionStorage.setItem("scrmAdminToken", token);
+      $("currentPassword").value = $("password").value;
+      showApp();
+    } catch (error) {
+      $("loginMessage").textContent = error.message;
+    }
+  }
+
+  function showApp() {
+    $("loginCard").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("passwordCard").classList.toggle("hidden", !(currentUser && currentUser.must_change_password));
+    $("adminIdentity").textContent = currentUser ? currentUser.username + " / " + currentUser.role : "";
+    refreshAll();
+  }
+
+  async function restore() {
+    if (!token) return;
+    try {
+      const data = await api("/api/auth/me");
+      currentUser = data.user;
+      showApp();
+    } catch (_) {
+      token = "";
+      sessionStorage.removeItem("scrmAdminToken");
+    }
+  }
+
+  async function refreshAll() {
+    try {
+      const [pending, users, releases, sync] = await Promise.all([
+        api("/api/admin/applications?status=pending"), api("/api/admin/users"), api("/api/admin/releases"),
+        api("/api/admin/sync/summary")
+      ]);
+      $("pendingRows").innerHTML = pending.items.length ? pending.items.map((item) => `<tr><td>${escapeHtml(item.username)}</td><td>${escapeHtml(item.device_name || item.device_id)}</td><td>${fmt(item.created_at)}</td><td><button onclick="approve(${item.id})">批准</button><button class="danger" onclick="rejectUser(${item.id})">拒绝</button></td></tr>`).join("") : `<tr><td colspan="4" class="muted">没有待审核账号</td></tr>`;
+      $("userRows").innerHTML = users.items.map((item) => `<tr><td>${escapeHtml(item.username)}</td><td>${escapeHtml(item.role)} / ${escapeHtml(item.status)}</td><td>${escapeHtml(item.device_name || item.device_id || "未绑定")}</td><td>${escapeHtml(item.feishu_name || "未填写")}</td><td>${escapeHtml(item.feishu_open_id || "未配置")}</td><td>${fmt(item.last_login_at)}</td><td><button class="secondary" onclick="editFeishuOpenId(${item.id})">飞书 ID</button>${item.role === "admin" ? "" : `<button class="secondary" onclick="openResetPassword(${item.id})">重置密码</button><button class="secondary" onclick="unbind(${item.id})">解绑</button>${item.status === "disabled" ? `<button onclick="enableUser(${item.id})">启用</button>` : `<button class="danger" onclick="disableUser(${item.id})">停用</button>`}`}</td></tr>`).join("");
+      $("releaseRows").innerHTML = releases.items.length ? releases.items.map((item) => `<tr><td>${escapeHtml(item.version)}</td><td>${escapeHtml(item.channel)}</td><td>${fmt(item.published_at)}</td><td><a href="${escapeHtml(item.download_url)}" target="_blank" rel="noreferrer">下载</a></td></tr>`).join("") : `<tr><td colspan="4" class="muted">还没有发布版本</td></tr>`;
+      $("syncRows").innerHTML = sync.items.length ? sync.items.map((item) => `<tr><td>${escapeHtml(item.username)}</td><td>${escapeHtml(item.device_id)}</td><td>${escapeHtml(item.table_name)}</td><td>${Number(item.active_rows || 0)} / ${Number(item.deleted_rows || 0)}</td><td>${fmt(item.last_received_at)}</td></tr>`).join("") : `<tr><td colspan="5" class="muted">还没有客户端同步数据</td></tr>`;
+    } catch (error) { alert(error.message); }
+  }
+
+  window.approve = async (id) => { await api(`/api/admin/applications/${id}/approve`, {method:"POST", body:"{}"}); refreshAll(); };
+  window.rejectUser = async (id) => { const reason = prompt("拒绝原因（可留空）") || ""; await api(`/api/admin/applications/${id}/reject`, {method:"POST", body:JSON.stringify({reason})}); refreshAll(); };
+  window.unbind = async (id) => { if (confirm("确认解绑这台电脑？该账号需要重新登录绑定。")) { await api(`/api/admin/users/${id}/unbind-device`, {method:"POST", body:"{}"}); refreshAll(); } };
+  window.disableUser = async (id) => { if (confirm("确认停用该账号？")) { await api(`/api/admin/users/${id}/disable`, {method:"POST", body:"{}"}); refreshAll(); } };
+  window.enableUser = async (id) => { await api(`/api/admin/users/${id}/enable`, {method:"POST", body:"{}"}); refreshAll(); };
+  window.editFeishuOpenId = async (id) => { const row = Array.from(document.querySelectorAll("#userRows tr")).find((candidate) => candidate.innerHTML.includes(`editFeishuOpenId(${id})`)); const current = row ? row.cells[3].textContent.replace(/^未配置$/, "") : ""; const value = prompt("飞书 Open ID（ou_ 开头，留空可清除）", current); if (value === null) return; await api(`/api/admin/users/${id}/feishu-open-id`, {method:"PUT", body:JSON.stringify({feishu_open_id:value.trim()})}); refreshAll(); };
+  let resetPasswordUserId = 0;
+  window.openResetPassword = (id) => {
+    const row = Array.from(document.querySelectorAll("#userRows tr")).find((candidate) => candidate.innerHTML.includes(`openResetPassword(${id})`));
+    resetPasswordUserId = Number(id);
+    $("resetPasswordUser").textContent = row ? `账号：${row.cells[0].textContent}` : "";
+    $("resetPasswordValue").value = "";
+    $("resetPasswordConfirm").value = "";
+    $("resetPasswordMessage").textContent = "";
+    $("resetPasswordDialog").showModal();
+    $("resetPasswordValue").focus();
+  };
+
+  $("loginButton").addEventListener("click", login);
+  $("password").addEventListener("keydown", (event) => { if (event.key === "Enter") login(); });
+  $("refreshButton").addEventListener("click", refreshAll);
+  $("cancelResetPassword").addEventListener("click", () => $("resetPasswordDialog").close());
+  $("confirmResetPassword").addEventListener("click", async () => {
+    const password = $("resetPasswordValue").value;
+    const confirmPassword = $("resetPasswordConfirm").value;
+    $("resetPasswordMessage").textContent = "";
+    if (password.length < 8) { $("resetPasswordMessage").textContent = "密码至少需要 8 位"; return; }
+    if (password !== confirmPassword) { $("resetPasswordMessage").textContent = "两次输入的密码不一致"; return; }
+    try {
+      await api(`/api/admin/users/${resetPasswordUserId}/reset-password`, {method:"POST", body:JSON.stringify({new_password:password})});
+      $("resetPasswordDialog").close();
+      alert("密码已重置，下次登录需要使用新密码");
+      refreshAll();
+    } catch (error) { $("resetPasswordMessage").textContent = error.message; }
+  });
+  $("logoutButton").addEventListener("click", async () => { try { await api("/api/auth/logout", {method:"POST", body:"{}"}); } catch (_) {} sessionStorage.clear(); location.reload(); });
+  $("changePasswordButton").addEventListener("click", async () => {
+    $("passwordMessage").textContent = "";
+    try {
+      await api("/api/auth/change-password", {method:"POST", body:JSON.stringify({current_password:$("currentPassword").value, new_password:$("newPassword").value})});
+      currentUser.must_change_password = false;
+      $("passwordCard").classList.add("hidden");
+      $("passwordMessage").textContent = "密码已修改";
+    } catch (error) { $("passwordMessage").textContent = error.message; }
+  });
+  $("publishButton").addEventListener("click", async () => {
+    $("releaseMessage").textContent = "";
+    try {
+      await api("/api/admin/releases", {method:"POST", body:JSON.stringify({
+        version:$("releaseVersion").value.trim(), channel:$("releaseChannel").value,
+        download_url:$("releaseUrl").value.trim(), sha256:$("releaseSha").value.trim(),
+        release_notes:$("releaseNotes").value, required:$("releaseRequired").checked
+      })});
+      $("releaseMessage").className = "success";
+      $("releaseMessage").textContent = "版本发布成功";
+      refreshAll();
+    } catch (error) { $("releaseMessage").className = "error"; $("releaseMessage").textContent = error.message; }
+  });
+  restore();
+</script>
+</body>
+</html>

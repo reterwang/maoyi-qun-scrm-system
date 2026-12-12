@@ -1,0 +1,17 @@
+id: general_no_rag
+version: 1.0.0
+status: draft
+description: 寒暄、确认、感谢等无需检索的轻量消息
+intent:
+  include:
+    - 寒暄
+    - 确认
+    - 感谢
+  exclude:
+    - 包含明确业务问题
+retrieval:
+  enabled: false
+answer:
+  required_fields: []
+  forbidden:
+    - 主动延伸未被询问的业务事项

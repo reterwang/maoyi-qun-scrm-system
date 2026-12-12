@@ -1,0 +1,9 @@
+builtin_models:
+  - id: builtin-scrm-bge-m3
+    type: Embedding
+    source: local
+    is_default: true
+    name: bge-m3
+    parameters:
+      embedding_parameters:
+        dimension: 1024

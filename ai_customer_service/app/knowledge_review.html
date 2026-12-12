@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>知识审核</title>
+  <style>
+    :root { color-scheme: light; --bg: #f3f5f7; --surface: #fff; --line: #dce2e7; --text: #1c2934; --muted: #647482; --accent: #176b52; --soft: #edf6f1; --danger: #a4352c; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    body { color: var(--text); background: var(--bg); font: 14px/1.5 "Microsoft YaHei", "Segoe UI", sans-serif; }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    button, .link-button { min-height: 36px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); text-decoration: none; }
+    button:hover, .link-button:hover { background: #f1f5f4; }
+    button:disabled, input:disabled, textarea:disabled { cursor: not-allowed; opacity: .6; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .primary:hover { background: #12533f; }
+    .danger { color: var(--danger); }
+    .app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .brand { display: flex; gap: 14px; align-items: baseline; min-width: 0; }
+    h1 { font-size: 18px; margin: 0; white-space: nowrap; }
+    .scope { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+    .top-actions, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .top-actions { flex-shrink: 0; }
+    .stages { display: flex; gap: 5px; padding: 10px 20px 0; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .stages button { border: 0; border-bottom: 3px solid transparent; border-radius: 4px 4px 0 0; padding: 9px 16px; color: var(--muted); }
+    .stages button[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); background: var(--soft); font-weight: 600; }
+    .count { margin-left: 6px; font-size: 12px; }
+    .toolbar { display: flex; align-items: center; gap: 10px; padding: 10px 20px; border-bottom: 1px solid var(--line); }
+    input, textarea, select { min-width: 0; border: 1px solid #bdc9d0; border-radius: 6px; background: var(--surface); color: var(--text); padding: 8px 10px; }
+    input, select { min-height: 36px; }
+    .search { width: min(400px, 35vw); }
+    .toolbar select { max-width: 220px; }
+    .queue-summary { margin-left: auto; font-size: 12px; color: var(--muted); }
+    .workspace { grid-row: 4; min-height: 0; display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); }
+    .queue { min-height: 0; border-right: 1px solid var(--line); background: #f8fafb; overflow-y: auto; overscroll-behavior: contain; }
+    .queue-list { list-style: none; padding: 8px; margin: 0; display: grid; gap: 6px; }
+    .queue-item { width: 100%; text-align: left; display: grid; gap: 7px; padding: 12px; border: 1px solid transparent; background: transparent; }
+    .queue-item[aria-current="true"] { border-color: #a7ccba; background: var(--soft); }
+    .queue-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; overflow-wrap: anywhere; }
+    .queue-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--muted); }
+    .pill { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #e9eef2; color: #4c6170; }
+    .pill.green { color: var(--accent); background: #e5f3eb; }
+    .pill.red { color: var(--danger); background: #fceeea; }
+    .queue-note, .empty { padding: 24px 18px; color: var(--muted); }
+    .detail { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; background: var(--surface); }
+    .detail-head { grid-row: 1; padding: 14px 24px 10px; border-bottom: 1px solid var(--line); }
+    .detail-heading { display: flex; gap: 10px; align-items: flex-start; }
+    .detail-title { font-size: 16px; margin: 0; flex: 1; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .detail-meta { margin-top: 7px; color: var(--muted); font-size: 12px; }
+    .detail-tabs { display: flex; gap: 4px; margin-top: 10px; }
+    .detail-tabs button { border: 0; min-height: 32px; padding: 5px 12px; color: var(--muted); }
+    .detail-tabs button[aria-selected="true"] { color: var(--accent); background: var(--soft); font-weight: 600; }
+    .conflict { grid-row: 2; margin: 10px 24px 0; padding: 10px 12px; color: #7b4910; background: #fff7e8; border: 1px solid #e4c998; border-radius: 6px; font-size: 12px; }
+    .conflict p { margin: 0 0 8px; }
+    .detail-scroll { grid-row: 3; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 24px; }
+    .editor { max-width: 960px; display: grid; gap: 14px; }
+    .field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+    .field textarea { width: 100%; resize: vertical; min-height: 70px; max-height: 48dvh; font-weight: 400; line-height: 1.7; }
+    .field .answer { min-height: 220px; }
+    .field .notes { min-height: 70px; }
+    .hint { margin: 0; font-size: 12px; color: var(--muted); }
+    .warning { margin: 0; padding: 9px 12px; border-left: 3px solid #c78b2b; background: #fffaef; color: #85571a; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .check { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; font-weight: 400; }
+    .check input { min-height: 16px; margin-top: 3px; }
+    .detail-footer { grid-row: 4; border-top: 1px solid var(--line); background: #fbfcfc; padding: 12px 24px; display: grid; gap: 8px; }
+    .status { font-size: 12px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; min-height: 18px; }
+    .status.error { color: var(--danger); }
+    .status.success { color: var(--accent); }
+    .records { max-width: 960px; display: grid; gap: 16px; }
+    .record { display: grid; gap: 5px; padding-bottom: 14px; border-bottom: 1px solid #edf0f3; }
+    .record dt { color: var(--muted); font-size: 12px; }
+    .record dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .trace-link { color: #2367a2; }
+    dialog { width: min(660px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); border: 1px solid var(--line); border-radius: 10px; padding: 0; color: var(--text); background: var(--surface); }
+    dialog::backdrop { background: #182b3a66; }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+    .dialog-head h2 { font-size: 16px; margin: 0; }
+    .dialog-body { padding: 18px; display: grid; gap: 14px; }
+    .dialog-body textarea { width: 100%; resize: vertical; min-height: 110px; font-weight: 400; }
+    .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+    .dialog-tabs { display: flex; gap: 6px; }
+    .dialog-tabs button[aria-selected="true"] { color: var(--accent); background: var(--soft); }
+    .settings-grid { display: grid; gap: 12px; }
+    .settings-grid label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+    .settings-grid .check { display: flex; }
+    .settings-grid input:not([type="checkbox"]), .settings-grid select { width: 100%; }
+    .compare { display: grid; gap: 12px; }
+    .compare pre { margin: 0; padding: 12px; background: #f5f7f8; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; max-height: 48dvh; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><h1>知识审核</h1><span id="scopeLabel" class="scope"></span></div>
+      <div class="top-actions"><a id="chatLink" class="link-button" href="/test">聊天测试</a><button id="openSettings" type="button">设置</button><button id="refresh" type="button">刷新</button></div>
+    </header>
+    <nav id="stages" class="stages" aria-label="审核阶段" role="tablist">
+      <button id="stageNeeds" type="button" role="tab" data-stage="needs" aria-selected="true">待补充 / 生成中<span class="count" id="needsCount">0</span></button>
+      <button id="stageReview" type="button" role="tab" data-stage="review" aria-selected="false">待审核<span class="count" id="reviewCount">0</span></button>
+      <button id="stageProcessed" type="button" role="tab" data-stage="processed" aria-selected="false">已处理<span class="count" id="processedCount">0</span></button>
+    </nav>
+    <section class="toolbar" aria-label="队列筛选">
+      <input id="search" class="search" type="search" aria-label="搜索知识" placeholder="搜索问题、答案、来源…" autocomplete="off">
+      <select id="statusFilter" aria-label="处理状态"><option value="all">全部状态</option></select>
+      <select id="conversationFilter" aria-label="会话类型"><option value="all">全部会话</option><option value="real">真实会话</option><option value="simulation">模拟会话</option></select>
+      <div id="queueSummary" class="queue-summary" role="status" aria-live="polite">正在读取队列…</div>
+    </section>
+    <div class="workspace">
+      <section id="queue" class="queue" aria-label="知识审核队列"><ul id="queueList" class="queue-list"></ul></section>
+      <section id="detail" class="detail" aria-label="所选知识详情">
+        <header class="detail-head">
+          <div class="detail-heading"><h2 id="detailTitle" class="detail-title">选择一条知识开始审核</h2></div>
+          <div id="detailMeta" class="detail-meta">只保存审核内容；发布与回滚仅作模拟提示。</div>
+          <nav id="detailTabs" class="detail-tabs" aria-label="知识详情" role="tablist">
+            <button type="button" data-tab="editor" role="tab" aria-selected="true">知识内容</button><button type="button" data-tab="source" role="tab" aria-selected="false">来源 / 上下文</button><button type="button" data-tab="evidence" role="tab" aria-selected="false">依据</button><button type="button" data-tab="history" role="tab" aria-selected="false">处理记录</button>
+          </nav>
+        </header>
+        <div id="conflict" class="conflict" hidden></div>
+        <div id="detailBody" class="detail-scroll"><p class="empty">队列与详情分别滚动，编辑内容会保留在当前浏览器会话中。</p></div>
+        <footer class="detail-footer"><div id="actions" class="actions"></div><div id="actionStatus" class="status" role="status" aria-live="polite"></div></footer>
+      </section>
+    </div>
+  </main>
+  <dialog id="replyDialog" aria-labelledby="replyTitle">
+    <div class="dialog-head"><h2 id="replyTitle">本次回复与判断说明</h2><button type="button" data-close="replyDialog" aria-label="关闭">关闭</button></div>
+    <form id="replyForm" class="dialog-body">
+      <p class="hint">只记录审核判断，不会发送给客户。仅本次使用时不会形成共享知识。</p>
+      <label class="field">本次建议回复<textarea id="decisionReply" maxlength="12000"></textarea></label>
+      <label class="field">判断说明（选填）<textarea id="decisionReason" maxlength="1000"></textarea></label>
+      <div class="dialog-actions"><button type="button" data-close="replyDialog">完成</button></div>
+    </form>
+  </dialog>
+  <dialog id="manualDialog" aria-labelledby="manualTitle">
+    <div class="dialog-head"><h2 id="manualTitle">记录人工实际回复</h2><button type="button" data-close="manualDialog" aria-label="关闭">关闭</button></div>
+    <form id="manualForm" class="dialog-body">
+      <p class="hint">沿用人工回复生成候选流程。只记录已人工确认的内容，不会发送客户消息。</p>
+      <label class="field">人工实际回复<textarea id="manualReply" maxlength="12000" required></textarea></label>
+      <label class="field">来源备注（选填）<textarea id="manualNote" maxlength="1000"></textarea></label>
+      <label class="check"><input id="manualExtra" type="checkbox">使用了订单、账号或特殊权限数据，仅保留本次处理</label>
+      <p id="manualStatus" class="status" role="status"></p>
+      <div class="dialog-actions"><button type="button" data-close="manualDialog">取消</button><button id="manualSubmit" class="primary" type="submit">生成候选</button></div>
+    </form>
+  </dialog>
+  <dialog id="compareDialog" aria-labelledby="compareTitle">
+    <div class="dialog-head"><h2 id="compareTitle">对照当前服务端版本</h2><button type="button" data-close="compareDialog" aria-label="关闭">关闭</button></div>
+    <div id="compareBody" class="dialog-body compare"></div>
+  </dialog>
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="dialog-head"><h2 id="settingsTitle">审核设置</h2><button type="button" data-close="settingsDialog" aria-label="关闭">关闭</button></div>
+    <div class="dialog-body">
+      <nav id="settingsTabs" class="dialog-tabs" aria-label="设置类型"><button id="openReviewSettings" type="button" data-settings="publish" aria-selected="true">发布设置</button><button id="openBroadcastSettings" type="button" data-settings="broadcast" aria-selected="false">播报设置</button></nav>
+      <p class="hint">页面发布、验证与回滚只弹出模拟提示。保存以下设置不能开启线上知识写入，也不会立即发送消息；服务端管理的设置可能禁止修改。</p>
+      <form id="publishSettings" class="settings-grid">
+        <label>发布配置模式<select id="publishMode"><option value="local_test">本地测试</option><option value="remote_publish">远端配置</option></select></label>
+        <p id="credentialState" class="hint"></p>
+        <label>RAG 检索地址<input id="ragApiUrl" type="url" maxlength="500" required></label>
+        <label>RAG 发布地址<input id="ragUpsertUrl" type="url" maxlength="500" required></label>
+        <label>RAG 删除地址<input id="ragDeleteUrl" type="url" maxlength="500" required></label>
+        <label>请求超时（秒）<input id="ragTimeoutSeconds" type="number" min="1" max="120" required></label>
+        <label>最大验证次数<input id="verificationMaxAttempts" type="number" min="1" max="10" required></label>
+        <label>首次重试间隔（秒）<input id="verificationRetrySeconds" type="number" min="10" max="3600" required></label>
+        <div class="dialog-actions"><button id="savePublishSettings" type="submit" disabled>保存发布设置</button></div>
+      </form>
+      <form id="broadcastSettings" class="settings-grid" hidden>
+        <label class="check"><input id="broadcastEnabled" type="checkbox">开启每日播报</label>
+        <label>播报方式<select id="broadcastMode"><option value="group">群聊</option><option value="webhook">服务端 Webhook</option></select></label>
+        <div id="broadcastGroupFields" class="settings-grid">
+          <label>筛选群聊<input id="broadcastGroupSearch" type="search" placeholder="群名称或群 ID"></label>
+          <label>播报群聊<select id="broadcastGroup"><option value="">请选择播报群聊</option></select></label>
+          <div class="dialog-actions"><button id="refreshBroadcastGroups" type="button">刷新群列表</button><button id="checkBroadcastGroup" type="button">检查配置</button></div>
+        </div>
+        <p id="broadcastCredentialState" class="hint"></p>
+        <label>每日播报时间<input id="broadcastTime" type="time" required></label>
+        <label>时区<input id="broadcastTimezone" type="text" maxlength="100" required></label>
+        <label class="check"><input id="broadcastSendEmpty" type="checkbox">无审核记录时也播报</label>
+        <p class="hint">播报由服务端按已保存配置调度。这里不提供立即发送、补发或测试消息按钮。</p>
+        <div class="dialog-actions"><button id="saveBroadcastSettings" type="submit" disabled>保存播报设置</button></div>
+      </form>
+      <p id="settingsStatus" class="status" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
+  <script>
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const context = reviewContext();
+    const storageScope = "knowledge-review:v2:" + encodeURIComponent(context.account_id) + ":" + encodeURIComponent(context.binding_id);
+    const edits = new Map();
+    const notices = new Map();
+    const state = { rows: [], stage: "needs", status: "all", query: "", conversation: "all", selected: "", tab: "editor", loading: false, loaded: false, busy: false, settingsTab: "publish", settingsRequest: 0 };
+    let dialogRow = null;
+    let settingsLoaded = false;
+    let broadcastGroups = [];
+    let storageFailed = false;
+
+    function reviewContext() {
+      const params = new URLSearchParams(window.location.search);
+      let labels = {};
+      try {
+        const encoded = String(params.get("scope_token") || params.get("review_token") || "").split(".")[0];
+        if (encoded && encoded.length <= 16384) {
+          const padded = encoded.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(encoded.length / 4) * 4, "=");
+          const value = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(padded), char => char.charCodeAt(0))));
+          if (value && typeof value === "object" && !Array.isArray(value)) labels = value;
+        }
+      } catch { labels = {}; }
+      const local = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+      return {
+        account_id: String(params.get("account_id") || labels.account_id || (local ? "1" : "anonymous")).trim() || "anonymous",
+        binding_id: String(params.get("binding_id") || labels.binding_id || (local ? "cb0d8e8c3226443b83bb549a2050f943" : "public")).trim() || "public"
+      };
+    }
+    function reviewUrl(path) {
+      const url = new URL(path, window.location.origin);
+      url.searchParams.set("account_id", context.account_id);
+      url.searchParams.set("binding_id", context.binding_id);
+      return url.pathname + url.search;
+    }
+    async function request(path, options = {}) {
+      const response = await fetch(reviewUrl(path), { cache: "no-store", ...options });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(typeof payload.detail === "string" ? payload.detail : "请求失败（HTTP " + response.status + "）");
+        error.status = response.status;
+        throw error;
+      }
+      return payload;
+    }
+    function simulatePublish() { window.alert("模拟：写入成功"); }
+    function simulateRollback() { window.alert("模拟：回滚成功"); }
+    function simulateVerify() { window.alert("模拟：验证成功，未执行线上发布验证"); }
+    function jsonBody(value, method = "POST") { return { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) }; }
+    function node(tag, text, className) {
+      const element = document.createElement(tag);
+      if (text !== undefined) element.textContent = String(text);
+      if (className) element.className = className;
+      return element;
+    }
+    function button(text, action, className = "") {
+      const element = node("button", text, className);
+      element.type = "button";
+      element.addEventListener("click", action);
+      return element;
+    }
+    function object(value) { return value && typeof value === "object" && !Array.isArray(value) ? value : {}; }
+    function text(value) { return value == null ? "" : typeof value === "object" ? JSON.stringify(value, null, 2) : String(value); }
+    function stamp(value) { const time = new Date(value); return value && !Number.isNaN(time.getTime()) ? time.toLocaleString("zh-CN", { hour12: false }) : "未记录"; }
+    function draftOf(row) { return object(row.data.support_draft_json); }
+    function gapOf(row) { return row.kind === "gap" ? row.data : state.rows.find(item => item.kind === "gap" && item.id === row.data.gap_id)?.data || {}; }
+    function revisionOf(row) { return text(row.kind === "gap" ? row.data.support_draft_revision : row.data.revision); }
+    function stageOf(row) {
+      if (row.kind === "candidate") return ["pending_review", "publish_failed"].includes(row.data.status || "pending_review") ? "review" : "processed";
+      const item = row.data;
+      if (["accepted", "case_only", "rejected", "superseded"].includes(item.support_draft_status) || (item.status && item.status !== "awaiting_human")) return "processed";
+      return item.support_draft_status === "ready" ? "review" : "needs";
+    }
+    function statusOf(row) {
+      if (row.kind !== "gap") return row.data.status || "pending_review";
+      const item = row.data;
+      if (item.status === "case_only") return "case_only";
+      if ((!item.support_draft_status || item.support_draft_status === "disabled") && item.status && item.status !== "awaiting_human") return item.status;
+      return item.support_draft_status || item.status || "awaiting_human";
+    }
+    function statusLabel(row) {
+      const labels = { disabled: "手动补充", pending: "排队生成", generating: "生成中", ready: "草稿待判断", needs_facts: "待补充事实", failed: "生成失败", accepted: "已采纳为候选", case_only: "仅本次使用", rejected: "已拒绝", superseded: "已由人工处理", awaiting_human: "待人工补充", candidate_ready: "已形成候选", dismissed: "已不采纳", pending_review: "候选待审核", publish_failed: "发布失败待处理", publishing: "正在发布", local_saved: "已保存到本地", awaiting_verification: "等待检索验证", published: "已发布", published_unverified: "历史发布未验证", verification_failed: "检索验证失败", rolled_back: "已回滚", revoked: "已撤回" };
+      if (row.kind === "candidate" && row.data.status === "published" && row.data.version_phase === "superseded") return "历史版本（已替代）";
+      return labels[statusOf(row)] || "历史状态：" + statusOf(row);
+    }
+    function baseline(row) {
+      const item = row.data;
+      const draft = draftOf(row);
+      const kd = object(draft.knowledge_draft);
+      const decision = object(item.support_draft_decision_json);
+      const legacy = object(item.legacy_fields);
+      const firstExample = Array.isArray(item.example_questions) ? item.example_questions[0] : "";
+      const question = row.kind === "candidate"
+        ? item.knowledge_question ?? firstExample ?? item.resolved_query ?? item.question ?? item.title
+        : decision.knowledge_question ?? draft.knowledge_question ?? kd.knowledge_question ?? item.resolved_query ?? item.question ?? kd.title;
+      return {
+        question: text(question || item.resolved_query || item.question || legacy.title || item.title),
+        answer: text(row.kind === "candidate" ? item.standard_answer : decision.knowledge_answer ?? draft.knowledge_answer ?? kd.standard_answer),
+        notes: text(row.kind === "candidate" ? item.notes : decision.knowledge_notes ?? draft.knowledge_notes ?? kd.notes),
+        reply: text(row.kind === "gap" ? decision.reply ?? draft.reply_draft ?? item.human_reply : item.human_reply),
+        reason: text(decision.reason), confirmed: false,
+        manual_reply: "", manual_note: "", manual_extra: false
+      };
+    }
+    function signature(row) { return JSON.stringify({ revision: revisionOf(row), status: statusOf(row), stage: stageOf(row), fields: baseline(row) }); }
+    function storageKey(row, revision) { return storageScope + ":edit:" + encodeURIComponent(row.key) + ":" + encodeURIComponent(revision || "legacy"); }
+    function pointerKey(row) { return storageScope + ":latest:" + encodeURIComponent(row.key); }
+    function persist(row, record) {
+      try {
+        const key = storageKey(row, record.revision);
+        sessionStorage.setItem(key, JSON.stringify(record));
+        sessionStorage.setItem(pointerKey(row), key);
+      } catch { storageFailed = true; }
+    }
+    function freshEdit(row) { return { revision: revisionOf(row), base: signature(row), values: baseline(row), dirty: false, forceConflict: false }; }
+    function editFor(row) {
+      let record = edits.get(row.key);
+      if (!record) {
+        try {
+          const key = sessionStorage.getItem(pointerKey(row));
+          const saved = JSON.parse(key && key.startsWith(storageScope + ":edit:") ? sessionStorage.getItem(key) || "null" : "null");
+          if (saved && typeof saved.base === "string" && typeof saved.revision === "string" && saved.values && typeof saved.values === "object") {
+            record = { ...saved, values: { ...baseline(row), ...saved.values } };
+          }
+        } catch { /* A corrupt or unavailable session store must not block review. */ }
+      }
+      if (!record || (!record.dirty && !record.forceConflict && record.base !== signature(row))) record = freshEdit(row);
+      edits.set(row.key, record);
+      return record;
+    }
+    function hasConflict(row, record) { return record.dirty && (record.forceConflict || record.base !== signature(row) || record.revision !== revisionOf(row)); }
+    function updateEdit(row, key, value) {
+      const record = editFor(row);
+      record.values[key] = value;
+      record.dirty = true;
+      persist(row, record);
+      notices.delete(row.key);
+      updateActions(row);
+    }
+    function setNotice(row, message, error = false) { notices.set(row.key, { message, error }); if (state.selected === row.key) updateActions(row); }
+    function editable(row) { return stageOf(row) !== "processed"; }
+    function riskOf(row) {
+      const item = gapOf(row);
+      const draft = draftOf(row.kind === "gap" ? row : { data: item });
+      const ctx = object(item.context_json);
+      return text(draft.risk_level || row.data.risk_level || ctx.risk_level || object(ctx.boundary_result).risk_level || object(item.event_json).risk_level).toLowerCase();
+    }
+    function reusable(row) {
+      const item = row.data;
+      return draftOf(row).reusable !== false && riskOf(row) !== "high" && ![true, 1, "true"].includes(item.used_extra_data) && object(item.context_json).support_case_only !== true;
+    }
+    function titleOf(row) { return baseline(row).question || "未命名知识"; }
+    function readHash() {
+      const hash = new URLSearchParams(window.location.hash.slice(1));
+      state.stage = ["needs", "review", "processed"].includes(hash.get("stage")) ? hash.get("stage") : "review";
+      state.status = hash.get("status") || "all";
+      state.query = hash.get("q") || "";
+      state.conversation = ["real", "simulation"].includes(hash.get("type")) ? hash.get("type") : "all";
+      state.selected = hash.get("item") || "";
+      state.tab = ["editor", "source", "evidence", "history"].includes(hash.get("tab")) ? hash.get("tab") : "editor";
+    }
+    function writeHash(replace = false) {
+      const hash = new URLSearchParams({ stage: state.stage });
+      if (state.status !== "all") hash.set("status", state.status);
+      if (state.query) hash.set("q", state.query);
+      if (state.conversation !== "all") hash.set("type", state.conversation);
+      if (state.selected) hash.set("item", state.selected);
+      if (state.tab !== "editor") hash.set("tab", state.tab);
+      const next = "#" + hash.toString();
+      if (next !== window.location.hash) window.history[replace ? "replaceState" : "pushState"](null, "", next);
+    }
+    function visibleRows() {
+      const query = state.query.trim().toLocaleLowerCase();
+      return state.rows.filter(row => {
+        if (stageOf(row) !== state.stage) return false;
+        if (state.status !== "all" && row.kind + ":" + statusOf(row) !== state.status) return false;
+        const item = row.data;
+        if (state.conversation !== "all" && (item.conversation_type === "simulation" ? "simulation" : "real") !== state.conversation) return false;
+        const fields = baseline(row);
+        const haystack = [fields.question, fields.answer, fields.notes, fields.reply, item.question, item.resolved_query, item.title, item.source_note, item.reason, item.knowledge_id, item.trace_id, item.event_id].map(text).join(" ").toLocaleLowerCase();
+        return !query || haystack.includes(query);
+      });
+    }
+    function renderQueue() {
+      for (const stage of ["needs", "review", "processed"]) $(stage + "Count").textContent = String(state.rows.filter(row => stageOf(row) === stage).length);
+      $("stages").querySelectorAll("[data-stage]").forEach(item => { item.setAttribute("aria-selected", String(item.dataset.stage === state.stage)); item.disabled = state.busy; });
+      $("search").value = state.query;
+      $("conversationFilter").value = state.conversation;
+      const statuses = new Map(state.rows.filter(row => stageOf(row) === state.stage).map(row => [row.kind + ":" + statusOf(row), statusLabel(row)]));
+      $("statusFilter").replaceChildren(new Option("全部状态", "all"), ...Array.from(statuses, ([value, label]) => new Option(label, value)));
+      if (state.status !== "all" && !statuses.has(state.status)) $("statusFilter").append(new Option("当前状态（暂无记录）", state.status));
+      $("statusFilter").value = state.status;
+      const rows = visibleRows();
+      $("queueList").replaceChildren();
+      if (!rows.length) $("queueList").append(node("li", state.loading ? "正在读取队列…" : state.loaded ? "当前筛选没有记录" : "读取失败，可点击刷新重试", "queue-note"));
+      for (const row of rows) {
+        const li = node("li");
+        const item = button("", () => {
+          if (state.busy) return;
+          state.selected = row.key;
+          state.tab = "editor";
+          writeHash();
+          render();
+        }, "queue-item");
+        item.setAttribute("aria-current", String(row.key === state.selected));
+        item.disabled = state.busy;
+        item.append(node("span", titleOf(row), "queue-title"));
+        const meta = node("span", undefined, "queue-meta");
+        meta.append(node("span", statusLabel(row), "pill"), node("span", row.kind === "gap" ? "会话草稿" : "知识候选"));
+        if (row.data.conversation_type === "simulation" || draftOf(row).mock || row.data.support_draft_mock) meta.append(node("span", "模拟", "pill"));
+        const local = editFor(row);
+        if (local.dirty) meta.append(node("span", hasConflict(row, local) ? "编辑有冲突" : "有未保存编辑", "pill " + (hasConflict(row, local) ? "red" : "green")));
+        item.append(meta, node("span", stamp(row.data.updated_at || row.data.created_at), "queue-meta"));
+        li.append(item);
+        $("queueList").append(li);
+      }
+      if (!state.loading && state.loaded) {
+        const limited = state.rows.some(row => row.kind === "gap") && state.rows.filter(row => row.kind === "gap").length >= 200 || state.rows.filter(row => row.kind === "candidate").length >= 200;
+        $("queueSummary").textContent = `当前 ${rows.length} 条 · 已加载 ${state.rows.length} 条` + (limited ? "（达到加载上限，可能还有历史记录）" : "");
+      }
+    }
+    function selectDefault() {
+      if (!state.selected && visibleRows().length) { state.selected = visibleRows()[0].key; writeHash(true); }
+    }
+    function render() { selectDefault(); renderQueue(); renderDetail(); }
+    function field(label, value, name, row, className, maxLength) {
+      const wrapper = node("label", label, "field");
+      const input = node("textarea");
+      input.value = text(value);
+      input.name = name;
+      input.className = className || "";
+      input.maxLength = maxLength;
+      input.readOnly = !editable(row);
+      input.disabled = state.busy;
+      input.rows = name === "answer" ? 8 : 2;
+      input.addEventListener("input", () => updateEdit(row, name, input.value));
+      wrapper.append(input);
+      return wrapper;
+    }
+    function addRecord(target, label, value) {
+      const record = node("div", undefined, "record");
+      record.append(node("dt", label), node("dd", text(value) || "未记录"));
+      target.append(record);
+      return record.lastElementChild;
+    }
+    function renderDetail() {
+      const row = state.rows.find(item => item.key === state.selected);
+      $("detailBody").replaceChildren();
+      $("conflict").hidden = true;
+      $("detailTabs").hidden = !row;
+      $("detailTabs").querySelectorAll("[data-tab]").forEach(tab => { tab.setAttribute("aria-selected", String(tab.dataset.tab === state.tab)); tab.disabled = state.busy; });
+      if (!row) {
+        $("detailTitle").textContent = state.selected ? "所选记录未在本次加载中" : "选择一条知识开始审核";
+        $("detailMeta").textContent = state.selected ? "可刷新重试，或从左侧队列选择其他记录；本地编辑仍保留。" : "发布与回滚仅作模拟提示，不发送客户消息。";
+        $("detailBody").append(node("p", state.loading ? "正在读取…" : "请从队列选择一条记录。", "empty"));
+        $("actions").replaceChildren();
+        $("actionStatus").textContent = "";
+        return;
+      }
+      const record = editFor(row);
+      $("detailTitle").textContent = titleOf(row);
+      $("detailMeta").textContent = [statusLabel(row), row.kind === "candidate" ? "知识候选" : "会话草稿", row.data.conversation_type === "simulation" ? "模拟会话" : "真实会话", row.data.knowledge_id || "", revisionOf(row) ? "修订 " + revisionOf(row).slice(0, 10) : "旧记录：无修订号"].filter(Boolean).join(" · ");
+      renderConflict(row, record);
+      if (state.tab === "editor") renderEditor(row, record);
+      else renderRecords(row, state.tab);
+      updateActions(row);
+    }
+    function renderEditor(row, record) {
+      const editor = node("div", undefined, "editor");
+      if (row.kind === "gap" && editable(row)) {
+        const draft = draftOf(row);
+        const pending = ["pending", "generating"].includes(statusOf(row));
+        const facts = Array.isArray(draft.missing_facts) ? draft.missing_facts.map(text).filter(Boolean) : [];
+        const messages = [];
+        if (pending) messages.push("后台正在准备草稿，可先人工补充；点击刷新查看进度。");
+        if (statusOf(row) === "failed") messages.push("生成失败，可重试或记录人工实际回复。");
+        if (!reusable(row)) messages.push("该问题涉及个案或高风险信息，仅本次处理，不能采纳为共享知识。");
+        if (facts.length) messages.push("待核实：" + facts.join("；"));
+        if (draft.mock || row.data.support_draft_mock) messages.push("模拟模型草稿仅供演示，不代表真实业务事实。");
+        if (messages.length) editor.append(node("p", messages.join("\n"), "warning"));
+      }
+      editor.append(field("知识问题 Q（改写后）", record.values.question, "question", row, "question", 4000), field("标准答案 A", record.values.answer, "answer", row, "answer", 12000), field("说明（选填）", record.values.notes, "notes", row, "notes", 12000));
+      if (row.kind === "gap" && editable(row) && reusable(row)) {
+        const label = node("label", undefined, "check");
+        const check = node("input");
+        check.type = "checkbox";
+        check.checked = record.values.confirmed === true;
+        check.disabled = state.busy;
+        check.addEventListener("change", () => updateEdit(row, "confirmed", check.checked));
+        label.append(check, node("span", "已核实业务事实、适用范围和例外，可作为通用知识"));
+        editor.append(label);
+      }
+      editor.append(node("p", editable(row) ? "未提交编辑按账号、绑定、记录与修订号保存在当前浏览器会话；刷新或切换列表可继续编辑。" : "这是处理后的历史内容，当前页面只读。", "hint"));
+      $("detailBody").append(editor);
+    }
+    function renderRecords(row, tab) {
+      const item = row.data;
+      const gap = gapOf(row);
+      const ctx = object(gap.context_json);
+      const draft = object(gap.support_draft_json);
+      const kd = object(draft.knowledge_draft);
+      const records = node("dl", undefined, "records");
+      if (tab === "source") {
+        addRecord(records, "原始问题", gap.question || item.question);
+        addRecord(records, "上下文还原问题", gap.resolved_query || item.resolved_query);
+        addRecord(records, "来源账号 / 绑定", (item.account_id || context.account_id) + " / " + (item.binding_id || context.binding_id));
+        addRecord(records, "来源说明", item.source_note || gap.source_note || gap.reason);
+        addRecord(records, "人工实际回复", item.human_reply || gap.human_reply);
+        addRecord(records, "会话 / 事件", [gap.conversation_id, item.event_id || gap.event_id].filter(Boolean).join(" / "));
+        addRecord(records, "事件消息", item.message_ids || gap.message_ids);
+        const traceId = item.trace_id || gap.trace_id;
+        if (traceId) {
+          const value = addRecord(records, "Trace", "");
+          const link = node("a", "查看完整 Trace", "trace-link");
+          link.href = reviewUrl("/traces/" + encodeURIComponent(traceId));
+          link.target = "_blank";
+          link.rel = "noopener";
+          value.replaceChildren(link);
+        }
+        addRecord(records, "会话上下文", ctx);
+        addRecord(records, "原始事件", gap.event_json || item.event_json);
+      } else if (tab === "evidence") {
+        const evidence = Array.isArray(draft.evidence) ? draft.evidence : [];
+        addRecord(records, "待确认事实", draft.missing_facts);
+        addRecord(records, "适用范围（历史辅助字段）", kd.scenario || item.scenario || object(item.legacy_fields).scenario);
+        if (!evidence.length) addRecord(records, "引用依据", "暂无可核实的资料依据，请先核实事实再采纳。");
+        for (const source of evidence) {
+          const data = object(source);
+          addRecord(records, text(data.title || data.document_id || "资料依据"), data.quote || data.content || "未提供摘录");
+        }
+        addRecord(records, "风险 / 可复用", (riskOf(row) || "未标注") + " / " + (row.kind === "gap" ? reusable(row) ? "可由人工确认" : "仅限个案" : "以审核记录为准"));
+        addRecord(records, "生成模板 / 模型", [draft.prompt_version, draft.model].filter(Boolean).join(" / "));
+        addRecord(records, "来源说明", "引用只供审核，不代表答案已经验证正确。");
+      } else {
+        addRecord(records, "处理状态", statusLabel(row));
+        addRecord(records, "创建时间", stamp(item.created_at));
+        addRecord(records, "更新时间", stamp(item.updated_at));
+        addRecord(records, "草稿完成 / 判断时间", stamp(gap.support_draft_ready_at) + " / " + stamp(gap.support_draft_decided_at));
+        addRecord(records, "已保存判断", gap.support_draft_decision_json);
+        addRecord(records, "审核说明", item.reviewer_note);
+        addRecord(records, "生成异常", gap.support_draft_error);
+        addRecord(records, "发布异常", item.publish_error || item.version_error);
+        if (row.kind === "candidate") {
+          addRecord(records, "历史发布 / 索引状态", [item.status, item.version_phase].filter(Boolean).join(" / "));
+          addRecord(records, "共享知识 / 历史版本", [item.managed_knowledge_id || item.knowledge_id, item.revision_id].filter(Boolean).join(" / "));
+          addRecord(records, "当前生效", item.provider === "weknora" ? item.is_active ? "是" : "否" : "以历史发布记录为准");
+          addRecord(records, "历史辅助字段", item.legacy_fields || { title: item.title, scenario: item.scenario, steps: item.steps, example_questions: item.example_questions, business_line: item.business_line, applicable_roles: item.applicable_roles });
+        }
+        const related = state.rows.filter(other => other.key !== row.key && (row.kind === "gap" ? other.data.gap_id === row.id : other.id === item.gap_id && other.kind === "gap"));
+        for (const other of related) {
+          const value = addRecord(records, "关联记录", "");
+          value.replaceChildren(button(statusLabel(other) + " · " + titleOf(other), () => { state.selected = other.key; state.stage = stageOf(other); state.status = "all"; state.tab = "editor"; writeHash(); render(); }));
+        }
+      }
+      $("detailBody").append(records);
+    }
+    function renderConflict(row, record) {
+      if (!hasConflict(row, record)) return;
+      const panel = $("conflict");
+      panel.hidden = false;
+      panel.replaceChildren(node("p", "服务端内容或处理状态已经变化，已保留当前本地编辑。请先对照，再明确选择如何继续。"));
+      const actions = node("div", undefined, "actions");
+      actions.append(button("对照最新内容", () => {
+        $("compareBody").replaceChildren(node("strong", "当前本地编辑"), node("pre", JSON.stringify(record.values, null, 2)), node("strong", "服务端最新内容"), node("pre", JSON.stringify(baseline(row), null, 2)));
+        $("compareDialog").showModal();
+      }), button("保留编辑，合并到最新版本", () => {
+        if (state.busy || !window.confirm("保留当前编辑并以服务端最新修订继续审核？请先对照内容，业务事实需要重新确认。")) return;
+        record.revision = revisionOf(row);
+        record.base = signature(row);
+        record.forceConflict = false;
+        record.values.confirmed = false;
+        persist(row, record);
+        notices.delete(row.key);
+        renderDetail();
+      }), button("使用服务端内容", () => {
+        if (state.busy || !window.confirm("使用服务端最新内容替换当前编辑？")) return;
+        const fresh = freshEdit(row);
+        edits.set(row.key, fresh);
+        persist(row, fresh);
+        notices.delete(row.key);
+        render();
+      }));
+      actions.querySelectorAll("button").forEach(item => { item.disabled = state.busy; });
+      panel.append(actions);
+    }
+    function actionGuard(row, record) {
+      if (!editable(row)) return "该记录已经处理，当前只读。";
+      if (!revisionOf(row)) return "旧记录没有修订号；编辑已保留，请刷新并等待服务端提供版本后保存。";
+      if (hasConflict(row, record)) return "当前编辑与服务端冲突，请先对照并合并。";
+      return "";
+    }
+    function updateActions(row) {
+      if (state.selected !== row.key) return;
+      const record = editFor(row);
+      const values = record.values;
+      const actions = $("actions");
+      actions.replaceChildren();
+      const guard = actionGuard(row, record);
+      let hint = guard;
+      const addAction = (label, handler, disabled = false, className = "") => {
+        const control = button(label, handler, className);
+        control.disabled = state.busy || disabled;
+        actions.append(control);
+        return control;
+      };
+      if (row.kind === "candidate" && editable(row)) {
+        const missing = !text(values.question).trim() || !text(values.answer).trim();
+        addAction("保存修改", () => saveCandidate(row), Boolean(guard) || missing || !record.dirty, "primary");
+        addAction("模拟写入知识库", simulatePublish);
+        addAction("拒绝候选", () => rejectCandidate(row), hasConflict(row, record), "danger");
+        if (!hint) hint = missing ? "请填写知识问题 Q 和标准答案 A。" : record.dirty ? "有未保存编辑；请点击「保存修改」。" : "修改已保存。发布按钮仅模拟，不改变候选状态。";
+      } else if (row.kind === "gap" && editable(row)) {
+        const facts = Array.isArray(draftOf(row).missing_facts) ? draftOf(row).missing_facts : [];
+        const changedAnswer = text(values.answer).trim() !== text(draftOf(row).knowledge_answer ?? object(draftOf(row).knowledge_draft).standard_answer).trim();
+        const invalidMock = (draftOf(row).mock || row.data.support_draft_mock) && row.data.conversation_type !== "simulation";
+        const blocked = [guard, !reusable(row) ? "仅限个案处理" : "", invalidMock ? "模拟草稿不能采纳为真实知识" : "", !text(values.question).trim() ? "填写知识问题" : "", !text(values.answer).trim() ? "填写标准答案" : "", !text(values.reply).trim() ? "在「本次回复」中填写建议回复" : "", !values.confirmed ? "勾选事实确认" : "", facts.length && !changedAnswer ? "补全或修正待确认的答案" : ""].filter(Boolean);
+        addAction("采纳为候选", () => decide(row, "accept"), blocked.length > 0, "primary");
+        addAction("仅本次使用", () => decide(row, "case_only"), Boolean(guard) || !text(values.reply).trim());
+        addAction("不采纳", () => decide(row, "reject"), Boolean(guard), "danger");
+        addAction("本次回复…", () => openReply(row));
+        addAction("人工实际回复…", () => openManual(row), hasConflict(row, record));
+        if (statusOf(row) === "failed") addAction("重试生成", () => retryDraft(row), Boolean(guard) || Number(row.data.support_draft_attempts || 0) >= 3);
+        if (!hint) hint = blocked.length ? "采纳前请：" + blocked.join("；") : "可以采纳；仅形成本地候选，不会发消息或发布知识。";
+      } else {
+        if (row.kind === "candidate" && ["local_saved", "awaiting_verification", "published", "published_unverified", "verification_failed"].includes(row.data.status)) addAction("模拟回滚", simulateRollback);
+        if (row.kind === "candidate" && ["awaiting_verification", "published_unverified", "verification_failed"].includes(row.data.status)) addAction("模拟验证", simulateVerify);
+      }
+      const notice = notices.get(row.key);
+      $("actionStatus").className = "status" + (notice?.error ? " error" : "");
+      $("actionStatus").textContent = state.busy ? "正在保存，请稍候…" : notice ? notice.message : hint;
+      if (storageFailed) $("actionStatus").textContent += " 浏览器会话存储不可用，当前编辑只保留在本页内存中。";
+      $("refresh").disabled = state.busy || state.loading;
+    }
+    async function refreshData() {
+      if (state.loading) return false;
+      state.loading = true;
+      $("refresh").disabled = true;
+      $("queueSummary").textContent = "正在刷新；当前编辑仍保留…";
+      try {
+        const [gaps, candidates] = await Promise.all([request("/api/knowledge-gaps?limit=200"), request("/api/knowledge-candidates?limit=200")]);
+        const rows = [...(Array.isArray(gaps.items) ? gaps.items : []).map(data => ({ kind: "gap", id: text(data.gap_id), data })), ...(Array.isArray(candidates.items) ? candidates.items : []).map(data => ({ kind: "candidate", id: text(data.candidate_id), data }))].filter(row => row.id);
+        for (const row of rows) row.key = row.kind + ":" + row.id;
+        rows.sort((a, b) => (Date.parse(b.data.updated_at || b.data.created_at) || 0) - (Date.parse(a.data.updated_at || a.data.created_at) || 0));
+        state.rows = rows;
+        state.loaded = true;
+        state.loading = false;
+        render();
+        return true;
+      } catch (error) {
+        state.loading = false;
+        render();
+        $("queueSummary").textContent = "刷新失败：" + error.message + "；当前编辑仍保留。";
+        return false;
+      } finally { state.loading = false; $("refresh").disabled = state.busy; }
+    }
+    async function mutate(row, action, onSuccess) {
+      if (state.busy) return;
+      state.busy = true;
+      render();
+      for (const id of ["decisionReply", "decisionReason", "manualReply", "manualNote", "manualExtra", "manualSubmit"]) $(id).disabled = true;
+      try {
+        const payload = await action();
+        await onSuccess(payload);
+        return true;
+      } catch (error) {
+        if (error.status === 409) {
+          const record = editFor(row);
+          record.forceConflict = true;
+          record.dirty = true;
+          persist(row, record);
+          await refreshData();
+        }
+        const message = error.status === 409 ? "记录已变化或已被处理；本地编辑仍保留，请对照最新内容。服务端：" + error.message : error.message;
+        setNotice(row, message, true);
+        if ($("manualDialog").open) $("manualStatus").textContent = message;
+        return false;
+      } finally {
+        state.busy = false;
+        for (const id of ["decisionReply", "decisionReason", "manualReply", "manualNote", "manualExtra", "manualSubmit"]) $(id).disabled = false;
+        render();
+      }
+    }
+    function replaceData(row, data) {
+      if (!data || typeof data !== "object") return row;
+      const updated = { ...row, data: { ...row.data, ...data } };
+      state.rows = state.rows.map(item => item.key === row.key ? updated : item);
+      return updated;
+    }
+    function savedEdit(row) {
+      const fresh = freshEdit(row);
+      edits.set(row.key, fresh);
+      persist(row, fresh);
+    }
+    async function saveCandidate(row) {
+      const record = editFor(row);
+      if (actionGuard(row, record)) return;
+      const value = record.values;
+      await mutate(row, () => request("/api/knowledge-candidates/" + encodeURIComponent(row.id), jsonBody({ revision: record.revision, knowledge_question: text(value.question).trim(), standard_answer: text(value.answer).trim(), notes: text(value.notes).trim() }, "PUT")), async payload => {
+        const updated = replaceData(row, payload);
+        savedEdit(updated);
+        const refreshed = await refreshData();
+        setNotice(updated, refreshed ? "修改已保存；未发布知识。" : "修改已保存；列表刷新失败，可稍后再刷新。未发布知识。");
+      });
+    }
+    async function decide(row, decision) {
+      const record = editFor(row);
+      if (actionGuard(row, record)) return;
+      const value = record.values;
+      await mutate(row, () => request("/api/knowledge-gaps/" + encodeURIComponent(row.id) + "/draft-decision", jsonBody({ decision, revision: record.revision, knowledge_question: text(value.question).trim(), knowledge_answer: text(value.answer).trim(), knowledge_notes: text(value.notes).trim(), facts_confirmed: value.confirmed === true, reason: text(value.reason).trim(), reply: text(value.reply).trim() })), async payload => {
+        const updated = replaceData(row, payload.gap);
+        savedEdit(updated);
+        if (payload.candidate?.candidate_id) {
+          const candidate = { kind: "candidate", id: text(payload.candidate.candidate_id), key: "candidate:" + payload.candidate.candidate_id, data: { ...payload.candidate, conversation_type: row.data.conversation_type } };
+          state.rows = state.rows.filter(item => item.key !== candidate.key).concat(candidate);
+          state.selected = candidate.key;
+          state.stage = "review";
+        } else { state.stage = "processed"; state.selected = row.key; }
+        state.status = "all";
+        state.query = "";
+        state.tab = "editor";
+        $("replyDialog").close();
+        writeHash();
+        const refreshed = await refreshData();
+        const selected = state.rows.find(item => item.key === state.selected) || updated;
+        setNotice(selected, (decision === "accept" ? "已采纳为待审核候选。" : decision === "case_only" ? "已记录为仅本次使用。" : "已记录为不采纳。") + "未发送消息、未发布知识。" + (refreshed ? "" : " 列表刷新失败，请稍后刷新。"));
+      });
+    }
+    async function rejectCandidate(row) {
+      if (!window.confirm("拒绝这个候选？未保存的本地编辑会继续保留，候选将移至已处理。")) return;
+      const reason = window.prompt("拒绝原因（选填）", "审核拒绝");
+      if (reason === null) return;
+      await mutate(row, () => request("/api/knowledge-candidates/" + encodeURIComponent(row.id) + "/reject", jsonBody({ reason })), async payload => {
+        replaceData(row, { ...payload, status: "rejected" });
+        state.stage = "processed";
+        state.status = "all";
+        state.query = "";
+        writeHash();
+        const refreshed = await refreshData();
+        setNotice(row, "候选已拒绝，未执行知识发布。" + (refreshed ? "" : " 列表刷新失败，请稍后刷新。"));
+      });
+    }
+    async function retryDraft(row) {
+      const record = editFor(row);
+      if (actionGuard(row, record)) return;
+      if (record.dirty && !window.confirm("重试生成可能产生新版本，当前编辑会保留，并在版本变化后提示对照。继续？")) return;
+      await mutate(row, () => request("/api/knowledge-gaps/" + encodeURIComponent(row.id) + "/draft-retry", jsonBody({ revision: record.revision })), async payload => {
+        replaceData(row, payload.gap);
+        const refreshed = await refreshData();
+        setNotice(row, "已提交草稿重试；可稍后刷新查看。" + (refreshed ? "" : " 列表刷新失败。"));
+      });
+    }
+    function openReply(row) {
+      dialogRow = row;
+      const record = editFor(row);
+      $("decisionReply").value = text(record.values.reply);
+      $("decisionReason").value = text(record.values.reason);
+      $("replyDialog").showModal();
+    }
+    function openManual(row) {
+      dialogRow = row;
+      const record = editFor(row);
+      $("manualReply").value = text(record.values.manual_reply);
+      $("manualNote").value = text(record.values.manual_note);
+      $("manualExtra").checked = record.values.manual_extra === true;
+      $("manualStatus").textContent = "";
+      $("manualDialog").showModal();
+    }
+    $("manualForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const row = state.rows.find(item => item.key === dialogRow?.key);
+      if (!row || hasConflict(row, editFor(row))) return;
+      const values = editFor(row).values;
+      if (!text(values.manual_reply).trim()) return;
+      await mutate(row, () => request("/api/knowledge-gaps/" + encodeURIComponent(row.id) + "/human-reply", jsonBody({ reply: text(values.manual_reply).trim(), used_extra_data: values.manual_extra === true, source_note: text(values.manual_note).trim() })), async payload => {
+        if (payload.gap) savedEdit(replaceData(row, payload.gap));
+        else savedEdit(replaceData(row, { status: values.manual_extra ? "case_only" : "candidate_ready", support_draft_status: values.manual_extra ? "case_only" : "superseded", human_reply: text(values.manual_reply).trim() }));
+        $("manualDialog").close();
+        state.stage = values.manual_extra ? "processed" : "review";
+        state.status = "all";
+        state.query = "";
+        const candidateId = payload.candidate_id || payload.candidate?.candidate_id;
+        state.selected = candidateId ? "candidate:" + candidateId : "";
+        writeHash();
+        const refreshed = await refreshData();
+        if (!state.selected) state.selected = row.key;
+        const selected = state.rows.find(item => item.key === state.selected) || row;
+        setNotice(selected, "人工回复已记录；未发送客户消息、未发布知识。" + (refreshed ? "" : " 列表刷新失败，请稍后刷新。"));
+        writeHash(true);
+      });
+    });
+    for (const [id, key] of [["decisionReply", "reply"], ["decisionReason", "reason"], ["manualReply", "manual_reply"], ["manualNote", "manual_note"]]) $(id).addEventListener("input", () => { if (dialogRow) updateEdit(dialogRow, key, $(id).value); });
+    $("manualExtra").addEventListener("change", () => { if (dialogRow) updateEdit(dialogRow, "manual_extra", $("manualExtra").checked); });
+    $("replyForm").addEventListener("submit", event => event.preventDefault());
+    document.querySelectorAll("[data-close]").forEach(control => control.addEventListener("click", () => { if (!state.busy) $(control.dataset.close).close(); }));
+    for (const id of ["replyDialog", "manualDialog", "compareDialog"]) $(id).addEventListener("cancel", event => { if (state.busy) event.preventDefault(); });
+
+    function settingsStatus(message, error = false) { $("settingsStatus").textContent = message; $("settingsStatus").className = "status" + (error ? " error" : ""); }
+    async function loadSettings(tab) {
+      const requestId = ++state.settingsRequest;
+      state.settingsTab = tab;
+      settingsLoaded = false;
+      $("publishSettings").hidden = tab !== "publish";
+      $("broadcastSettings").hidden = tab !== "broadcast";
+      $("settingsTabs").querySelectorAll("[data-settings]").forEach(item => item.setAttribute("aria-selected", String(item.dataset.settings === tab)));
+      $("savePublishSettings").disabled = true;
+      $("saveBroadcastSettings").disabled = true;
+      settingsStatus("正在读取设置…");
+      try {
+        const values = await request(tab === "publish" ? "/api/knowledge-review/settings" : "/api/knowledge-broadcast/settings");
+        if (requestId !== state.settingsRequest) return;
+        if (tab === "publish") {
+          $("publishMode").value = values.publish_mode || "local_test";
+          for (const [id, key] of [["ragApiUrl", "rag_api_url"], ["ragUpsertUrl", "rag_upsert_url"], ["ragDeleteUrl", "rag_delete_url"], ["ragTimeoutSeconds", "rag_timeout_seconds"], ["verificationMaxAttempts", "verification_max_attempts"], ["verificationRetrySeconds", "verification_retry_seconds"]]) $(id).value = values[key] ?? "";
+          const credentials = object(values.credentials);
+          $("credentialState").textContent = "检索凭据" + (credentials.rag_search_token_configured ? "已配置" : "未配置") + " · 发布凭据" + (credentials.rag_upload_token_configured ? "已配置" : "未配置") + "；凭据仅由服务端管理，不显示明文。";
+          $("savePublishSettings").disabled = false;
+        } else {
+          $("broadcastEnabled").checked = values.enabled === true;
+          $("broadcastMode").value = values.delivery_mode || "group";
+          $("broadcastGroupSearch").value = "";
+          broadcastGroups = values.chat_id ? [{ chat_id: values.chat_id, name: values.chat_name || "当前播报群" }] : [];
+          renderBroadcastGroups(values.chat_id || "");
+          $("broadcastTime").value = values.time || "";
+          $("broadcastTimezone").value = values.timezone || "";
+          $("broadcastSendEmpty").checked = values.send_empty === true;
+          $("broadcastCredentialState").textContent = "播报应用" + (values.app_configured ? "已配置" : "未配置") + " · Webhook " + (values.webhook_configured ? "已配置" : "未配置");
+          toggleBroadcastMode();
+          $("saveBroadcastSettings").disabled = false;
+        }
+        settingsLoaded = true;
+        settingsStatus("已读取。保存失败会显示服务端原因；本页不提供立即发布或立即播报操作。");
+        if (tab === "broadcast" && values.app_configured) await refreshBroadcastGroups();
+      } catch (error) { if (requestId === state.settingsRequest) settingsStatus(error.message, true); }
+    }
+    function renderBroadcastGroups(selected = $("broadcastGroup").value) {
+      const query = $("broadcastGroupSearch").value.trim().toLocaleLowerCase();
+      const options = [new Option("请选择播报群聊", "")];
+      for (const group of broadcastGroups) {
+        if (group.chat_id === selected || (text(group.name) + " " + text(group.chat_id)).toLocaleLowerCase().includes(query)) options.push(new Option(text(group.name || "未命名群") + " (" + text(group.chat_id) + ")", text(group.chat_id)));
+      }
+      $("broadcastGroup").replaceChildren(...options);
+      $("broadcastGroup").value = selected;
+    }
+    async function refreshBroadcastGroups() {
+      $("refreshBroadcastGroups").disabled = true;
+      const selected = $("broadcastGroup").value;
+      settingsStatus("正在读取群列表…");
+      try {
+        const result = await request("/api/knowledge-broadcast/groups");
+        broadcastGroups = Array.isArray(result.items) ? result.items : [];
+        renderBroadcastGroups(selected);
+        settingsStatus("已加载 " + broadcastGroups.length + " 个群聊，未发送消息。");
+      } catch (error) { settingsStatus("读取群列表失败：" + error.message, true); }
+      finally { $("refreshBroadcastGroups").disabled = false; }
+    }
+    function toggleBroadcastMode() {
+      const group = $("broadcastMode").value === "group";
+      $("broadcastGroupFields").hidden = !group;
+      $("broadcastGroup").required = group && $("broadcastEnabled").checked;
+    }
+    $("refreshBroadcastGroups").addEventListener("click", refreshBroadcastGroups);
+    $("broadcastGroupSearch").addEventListener("input", () => renderBroadcastGroups());
+    $("checkBroadcastGroup").addEventListener("click", async () => {
+      const selected = $("broadcastGroup").value;
+      if (!selected) return settingsStatus("请先选择播报群聊。", true);
+      $("checkBroadcastGroup").disabled = true;
+      try {
+        const result = await request("/api/knowledge-broadcast/check?chat_id=" + encodeURIComponent(selected));
+        settingsStatus("检查通过：机器人已加入「" + text(result.name) + "」。未发送消息。");
+      } catch (error) { settingsStatus("检查失败：" + error.message, true); }
+      finally { $("checkBroadcastGroup").disabled = false; }
+    });
+    $("openSettings").addEventListener("click", () => { $("settingsDialog").showModal(); loadSettings("publish"); });
+    $("settingsTabs").addEventListener("click", event => { const item = event.target.closest("[data-settings]"); if (item) loadSettings(item.dataset.settings); });
+    $("broadcastMode").addEventListener("change", toggleBroadcastMode);
+    $("broadcastEnabled").addEventListener("change", toggleBroadcastMode);
+    async function saveSettings(tab, body) {
+      if (!settingsLoaded || state.settingsTab !== tab) return;
+      const save = $(tab === "publish" ? "savePublishSettings" : "saveBroadcastSettings");
+      save.disabled = true;
+      $("settingsTabs").querySelectorAll("button").forEach(item => { item.disabled = true; });
+      settingsStatus("正在保存设置…");
+      try {
+        await request(tab === "publish" ? "/api/knowledge-review/settings" : "/api/knowledge-broadcast/settings", jsonBody(body, "PUT"));
+        settingsStatus("设置已保存；未立即发布知识或发送消息。");
+      } catch (error) { settingsStatus("保存失败：" + error.message, true); }
+      finally { save.disabled = false; $("settingsTabs").querySelectorAll("button").forEach(item => { item.disabled = false; }); }
+    }
+    $("publishSettings").addEventListener("submit", event => {
+      event.preventDefault();
+      saveSettings("publish", { confirm: "UPDATE_KNOWLEDGE_SETTINGS", publish_mode: $("publishMode").value, rag_api_url: $("ragApiUrl").value.trim(), rag_upsert_url: $("ragUpsertUrl").value.trim(), rag_delete_url: $("ragDeleteUrl").value.trim(), rag_timeout_seconds: Number($("ragTimeoutSeconds").value), verification_max_attempts: Number($("verificationMaxAttempts").value), verification_retry_seconds: Number($("verificationRetrySeconds").value) });
+    });
+    $("broadcastSettings").addEventListener("submit", event => {
+      event.preventDefault();
+      saveSettings("broadcast", { confirm: "UPDATE_BROADCAST_SETTINGS", enabled: $("broadcastEnabled").checked, delivery_mode: $("broadcastMode").value, chat_id: $("broadcastGroup").value.trim(), time: $("broadcastTime").value, timezone: $("broadcastTimezone").value.trim(), send_empty: $("broadcastSendEmpty").checked });
+    });
+    $("stages").addEventListener("click", event => {
+      const control = event.target.closest("[data-stage]");
+      if (!control || state.busy) return;
+      state.stage = control.dataset.stage;
+      state.status = "all";
+      state.selected = "";
+      state.tab = "editor";
+      writeHash();
+      render();
+    });
+    $("detailTabs").addEventListener("click", event => {
+      const control = event.target.closest("[data-tab]");
+      if (!control || state.busy) return;
+      state.tab = control.dataset.tab;
+      writeHash();
+      renderDetail();
+    });
+    $("search").addEventListener("input", () => { state.query = $("search").value; writeHash(true); renderQueue(); });
+    $("statusFilter").addEventListener("change", () => { state.status = $("statusFilter").value; state.selected = ""; writeHash(); render(); });
+    $("conversationFilter").addEventListener("change", () => { state.conversation = $("conversationFilter").value; state.selected = ""; writeHash(); render(); });
+    $("refresh").addEventListener("click", () => { if (!state.busy) refreshData(); });
+    window.addEventListener("hashchange", () => {
+      if (state.busy) { writeHash(true); return; }
+      readHash();
+      render();
+    });
+    window.addEventListener("beforeunload", event => { if (state.busy || storageFailed && Array.from(edits.values()).some(record => record.dirty)) { event.preventDefault(); event.returnValue = ""; } });
+    $("scopeLabel").textContent = "账号 " + context.account_id + " · 绑定 " + context.binding_id;
+    $("chatLink").href = reviewUrl("/test");
+    readHash();
+    render();
+    refreshData();
+  </script>
+</body>
+</html>

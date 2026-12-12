@@ -1,0 +1,27 @@
+id: transaction_risk
+version: 1.0.0
+status: draft
+description: 交易流程、订单规则和风险边界内的知识咨询
+intent:
+  include:
+    - 交易流程
+    - 订单规则
+    - 取消和退款规则
+  exclude:
+    - 查询具体订单状态
+    - 金额承诺
+    - 风控申诉结果
+boundary:
+  transfer_when:
+    - merchant_specific_exception
+    - realtime_order_status
+    - compensation_or_special_approval
+retrieval:
+  enabled: true
+answer:
+  required_fields:
+    - 标准规则
+    - 需要人工核实的边界
+  forbidden:
+    - 承诺退款金额或到账时间
+    - 推测订单或审核状态

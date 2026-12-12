@@ -1,0 +1,85 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ai_customer_service}
+      POSTGRES_USER: ${POSTGRES_USER:-ai_runtime}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ai_runtime} -d ${POSTGRES_DB:-ai_customer_service}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - ai_runtime_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  ai-runtime:
+    image: ${RUNTIME_IMAGE:-ai-customer-service-runtime:1.3.1}
+    build:
+      context: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://ai_runtime:change-me@postgres:5432/ai_customer_service}
+      SCRM_ADMIN_PUBLIC_KEY: ${SCRM_ADMIN_PUBLIC_KEY:-}
+      KNOWLEDGE_REVIEW_AUTH_REQUIRED: ${KNOWLEDGE_REVIEW_AUTH_REQUIRED:-false}
+      MODEL_API_URL: ${MODEL_API_URL:-http://127.0.0.1:18101/v1/chat/completions}
+      MODEL_TOKEN: ${MODEL_TOKEN:-}
+      MODEL_AUTH_HEADER: ${MODEL_AUTH_HEADER:-token}
+      MODEL_NAME: ${MODEL_NAME:-Doubao-pro-32k}
+      MODEL_TIMEOUT_SECONDS: ${MODEL_TIMEOUT_SECONDS:-30}
+      MODEL_MOCK_MODE: ${MODEL_MOCK_MODE:-true}
+      MODEL_BYPASS_PROXY: ${MODEL_BYPASS_PROXY:-true}
+      SUPPORT_DRAFTS_ENABLED: ${SUPPORT_DRAFTS_ENABLED:-false}
+      LANGFUSE_ENABLED: ${LANGFUSE_ENABLED:-false}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-http://192.168.24.90:3000}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_ENVIRONMENT: ${LANGFUSE_ENVIRONMENT:-production}
+      LANGFUSE_CAPTURE_CONTENT: ${LANGFUSE_CAPTURE_CONTENT:-false}
+      LANGFUSE_QUALITY_CONTENT: ${LANGFUSE_QUALITY_CONTENT:-false}
+      LANGFUSE_TIMEOUT_SECONDS: ${LANGFUSE_TIMEOUT_SECONDS:-3}
+      LANGFUSE_FLUSH_INTERVAL_SECONDS: ${LANGFUSE_FLUSH_INTERVAL_SECONDS:-1}
+      LANGFUSE_BATCH_SIZE: ${LANGFUSE_BATCH_SIZE:-20}
+      LANGFUSE_QUEUE_SIZE: ${LANGFUSE_QUEUE_SIZE:-1000}
+      RAG_API_URL: ${RAG_API_URL:-http://127.0.0.1:18102/rag/search}
+      RAG_TOKEN: ${RAG_TOKEN:-}
+      RAG_TIMEOUT_SECONDS: ${RAG_TIMEOUT_SECONDS:-30}
+      RAG_MAX_RETRIES: ${RAG_MAX_RETRIES:-2}
+      RAG_MOCK_MODE: ${RAG_MOCK_MODE:-true}
+      RAG_BYPASS_PROXY: ${RAG_BYPASS_PROXY:-true}
+      RAG_UPLOAD_TOKEN: ${RAG_UPLOAD_TOKEN:-}
+      RAG_UPSERT_URL: ${RAG_UPSERT_URL:-http://127.0.0.1:18102/rag/upsert}
+      RAG_DELETE_URL: ${RAG_DELETE_URL:-http://127.0.0.1:18102/rag/delete}
+      LOCAL_KNOWLEDGE_ONLY: ${LOCAL_KNOWLEDGE_ONLY:-true}
+      WEKNORA_ENABLED: ${WEKNORA_ENABLED:-false}
+      WEKNORA_API_URL: ${WEKNORA_API_URL:-http://host.docker.internal:18110/api/v1}
+      WEKNORA_API_KEY: ${WEKNORA_API_KEY:-}
+      WEKNORA_TIMEOUT_SECONDS: ${WEKNORA_TIMEOUT_SECONDS:-15}
+      KNOWLEDGE_BUSINESS_GROUPS_JSON: ${KNOWLEDGE_BUSINESS_GROUPS_JSON:-[]}
+      KNOWLEDGE_OUTPUT_DIR: /service/approved_knowledge
+      GRAPH_VERSION: ${GRAPH_VERSION:-1.3.1}
+      RETRIEVAL_VERSION: ${RETRIEVAL_VERSION:-1.0.0}
+      FORCE_MANUAL_REVIEW: ${FORCE_MANUAL_REVIEW:-true}
+      KNOWLEDGE_BROADCAST_ENABLED: ${KNOWLEDGE_BROADCAST_ENABLED:-false}
+      KNOWLEDGE_BROADCAST_WEBHOOK: ${KNOWLEDGE_BROADCAST_WEBHOOK:-}
+      KNOWLEDGE_BROADCAST_TIME: ${KNOWLEDGE_BROADCAST_TIME:-11:00}
+      KNOWLEDGE_BROADCAST_TIMEZONE: ${KNOWLEDGE_BROADCAST_TIMEZONE:-Asia/Shanghai}
+      KNOWLEDGE_BROADCAST_POLL_SECONDS: ${KNOWLEDGE_BROADCAST_POLL_SECONDS:-30}
+      KNOWLEDGE_BROADCAST_NAMES_JSON: ${KNOWLEDGE_BROADCAST_NAMES_JSON:-{}}
+      KNOWLEDGE_BROADCAST_APP_ID: ${KNOWLEDGE_BROADCAST_APP_ID:-}
+      KNOWLEDGE_BROADCAST_APP_SECRET: ${KNOWLEDGE_BROADCAST_APP_SECRET:-}
+      KNOWLEDGE_REVIEW_SECRET: ${KNOWLEDGE_REVIEW_SECRET:-local-knowledge-review-secret}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${RUNTIME_BIND_HOST:-127.0.0.1}:${RUNTIME_PORT:-18100}:8000"
+    volumes:
+      - ${KNOWLEDGE_OUTPUT_DIR_HOST:-./outputs/approved_knowledge}:/service/approved_knowledge
+    restart: unless-stopped
+
+volumes:
+  ai_runtime_pgdata:

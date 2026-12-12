@@ -1,0 +1,145 @@
+name: scrm-weknora-local
+
+services:
+  postgres:
+    image: paradedb/paradedb:v0.25.11-pg17@sha256:78d65750f0f88a56548526201bcab9910f83b90fe929cdbf979890f3f80b0f95
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: weknora
+      POSTGRES_DB: weknora
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run setup.py --apply first}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U weknora -d weknora]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    stop_grace_period: 1m
+
+  redis:
+    image: redis:7.0-alpine@sha256:c9d92d840fd011c908f040592857c724ae6d877f2aba5c40ad963276507386b2
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run setup.py --apply first}
+    command: [sh, -c, 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:0.6.8@sha256:50ab2378567a62b811a2967759dd91f254864c3495cbe50576bd8a85bc6edd56
+    restart: unless-stopped
+    ports: [127.0.0.1:18112:11434]
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_MAX_LOADED_MODELS: '1'
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: [CMD, ollama, list]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  docreader:
+    image: wechatopenai/weknora-docreader:v0.8.3@sha256:9af668ac0ac857b9dfe8430d0fe77c0e5ad2636dc2b5285cd5500a13d5a35266
+    restart: unless-stopped
+    environment:
+      LOG_LEVEL: warning
+      DOCREADER_IMAGE_OUTPUT_DIR: /tmp/docreader
+      DOCREADER_GRPC_PORT: '50051'
+      DOCREADER_GRPC_MAX_WORKERS: '2'
+      SSRF_WHITELIST: ollama
+      SSRF_DNS_WHITELIST_ONLY: 'true'
+    volumes:
+      - docreader-tmp:/tmp/docreader
+
+  app:
+    image: wechatopenai/weknora-app:v0.8.3@sha256:b5f96b13c2f69779af8c7291264cafbda64c208398b019e3a6223c6f3ea82031
+    restart: unless-stopped
+    ports: [127.0.0.1:18110:8080]
+    environment:
+      LOG_LEVEL: warn
+      GIN_MODE: release
+      TZ: Asia/Shanghai
+      AUTO_MIGRATE: 'true'
+      DB_DRIVER: postgres
+      DB_HOST: postgres
+      DB_PORT: '5432'
+      DB_USER: weknora
+      DB_NAME: weknora
+      DB_PASSWORD: ${DB_PASSWORD:?Run setup.py --apply first}
+      REDIS_ADDR: redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run setup.py --apply first}
+      REDIS_DB: '0'
+      REDIS_PREFIX: scrm-weknora-local
+      STREAM_MANAGER_TYPE: redis
+      RETRIEVE_DRIVER: postgres
+      STORAGE_TYPE: local
+      STORAGE_ALLOW_LIST: local
+      LOCAL_STORAGE_BASE_DIR: /data/files
+      DOCREADER_ADDR: docreader:50051
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_OPTIONAL: 'true'
+      BUILTIN_MODELS_CONFIG: /app/config/builtin_models.yaml
+      SYSTEM_AES_KEY: ${SYSTEM_AES_KEY:?Run setup.py --apply first}
+      SYSTEM_SIGNING_KEY: ${SYSTEM_SIGNING_KEY:?Run setup.py --apply first}
+      JWT_SECRET: ${JWT_SECRET:?Run setup.py --apply first}
+      DISABLE_REGISTRATION: ${DISABLE_REGISTRATION:-true}
+      WEKNORA_TENANT_ENABLE_CROSS_TENANT_ACCESS: 'false'
+      WEKNORA_TENANT_ENABLE_RBAC: 'true'
+      WEKNORA_SANDBOX_DOCKER_ENABLED: 'false'
+      NEO4J_ENABLE: 'false'
+      LANGFUSE_ENABLED: 'false'
+      LLM_DEBUG_LOG: 'false'
+      SSRF_WHITELIST: ollama
+      SSRF_WHITELIST_EXTRA: ollama
+      SSRF_DNS_WHITELIST_ONLY: 'true'
+      CONCURRENCY_POOL_SIZE: '2'
+      BATCH_EMBED_SIZE: '4'
+    volumes:
+      - data-files:/data/files
+      - docreader-tmp:/tmp/docreader:ro
+      - ./builtin_models.yaml:/app/config/builtin_models.yaml:ro
+    healthcheck:
+      test: [CMD, curl, -f, http://localhost:8080/health]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+      docreader:
+        condition: service_started
+
+  frontend:
+    image: wechatopenai/weknora-ui:v0.8.3@sha256:94f7992e963b1e2e3b8dc429091f1204fde9c3cd985175b16f40b4142f915fe5
+    restart: unless-stopped
+    ports: [127.0.0.1:18111:80]
+    environment:
+      APP_HOST: app
+      APP_PORT: '8080'
+      APP_SCHEME: http
+      DEFAULT_LOCALE: zh-CN
+      MAX_FILE_SIZE_MB: '50'
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  redis-data:
+  ollama-data:
+  data-files:
+  docreader-tmp:

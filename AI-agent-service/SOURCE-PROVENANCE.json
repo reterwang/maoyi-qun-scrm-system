@@ -1,0 +1,1313 @@
+{
+  "source": "C:\\project\\AI-agent-service",
+  "target": "C:\\project1\\AI-agent-service",
+  "base_commit": "86e042c7d5a9bf7f0cf850b83b776a2f2a778488",
+  "feature": "Windows toast, same application sources used for 1.0.87",
+  "files": [
+    {
+      "path": ".env.example",
+      "source_sha256": "32eb70f502f142988853c1c8ae01156577c33b934c2aef7be9a671aca175cdb1",
+      "sha256": "32eb70f502f142988853c1c8ae01156577c33b934c2aef7be9a671aca175cdb1",
+      "bytes": 418
+    },
+    {
+      "path": ".gitattributes",
+      "source_sha256": "03f117ba9c066342d801e6cb20d5df8673ad78c0b5a85ae3d6620c2ce1404d04",
+      "sha256": "03f117ba9c066342d801e6cb20d5df8673ad78c0b5a85ae3d6620c2ce1404d04",
+      "bytes": 444
+    },
+    {
+      "path": ".gitignore",
+      "source_sha256": "87a4e1193c4495c24709af78428f1c12ab032b91d35e770237a0b541963e1a94",
+      "sha256": "87a4e1193c4495c24709af78428f1c12ab032b91d35e770237a0b541963e1a94",
+      "bytes": 1378
+    },
+    {
+      "path": "SECURITY.md",
+      "source_sha256": "76f3e690d6ecf547eff612f8e05ea8fa68486d27256e4f4219c2b1a544c3c60a",
+      "sha256": "76f3e690d6ecf547eff612f8e05ea8fa68486d27256e4f4219c2b1a544c3c60a",
+      "bytes": 594
+    },
+    {
+      "path": "StartWeiling.bat",
+      "source_sha256": "726b694bfdbbd260f62d4961f57ab8fc864fba6e36343193b43105122649170f",
+      "sha256": "726b694bfdbbd260f62d4961f57ab8fc864fba6e36343193b43105122649170f",
+      "bytes": 263
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.txt",
+      "source_sha256": "b0c399e4c0adf30671afd0a185175381ab7b999b1c456cc8ef493d0466e3c31c",
+      "sha256": "b0c399e4c0adf30671afd0a185175381ab7b999b1c456cc8ef493d0466e3c31c",
+      "bytes": 1225
+    },
+    {
+      "path": "ai.py",
+      "source_sha256": "b0f50ec629992d2ac55e84efc45d3d3888d9fa33fa046f5799560a10a00c1917",
+      "sha256": "b0f50ec629992d2ac55e84efc45d3d3888d9fa33fa046f5799560a10a00c1917",
+      "bytes": 15939
+    },
+    {
+      "path": "ai_customer_service/.env.example",
+      "source_sha256": "a77ca1fcecb8d889852ba5d0646cd5d89de5fa132f2252a0969bdc8b5df84075",
+      "sha256": "a77ca1fcecb8d889852ba5d0646cd5d89de5fa132f2252a0969bdc8b5df84075",
+      "bytes": 4067
+    },
+    {
+      "path": "ai_customer_service/Dockerfile",
+      "source_sha256": "309710903a4b4a7cd430fe12417e7d054447e8bd6ec0bd6ee8ada82dec39425f",
+      "sha256": "309710903a4b4a7cd430fe12417e7d054447e8bd6ec0bd6ee8ada82dec39425f",
+      "bytes": 336
+    },
+    {
+      "path": "ai_customer_service/Dockerfile.cloud",
+      "source_sha256": "83b76aedf76a8f068559a25d62a5293f40e3f40ca1959ca3c139def870dd9611",
+      "sha256": "83b76aedf76a8f068559a25d62a5293f40e3f40ca1959ca3c139def870dd9611",
+      "bytes": 345
+    },
+    {
+      "path": "ai_customer_service/Dockerfile.server",
+      "source_sha256": "8e8c430a7e43423ea4d842c0a6527bc3bd082ba89dc7cc45f0c16ed53366f5a4",
+      "sha256": "8e8c430a7e43423ea4d842c0a6527bc3bd082ba89dc7cc45f0c16ed53366f5a4",
+      "bytes": 396
+    },
+    {
+      "path": "ai_customer_service/README.md",
+      "source_sha256": "f41ad89c9e81c451329d2cbf2dfb1b7df0a1080a1fbab3a6a2eac8c2fe81d8de",
+      "sha256": "f41ad89c9e81c451329d2cbf2dfb1b7df0a1080a1fbab3a6a2eac8c2fe81d8de",
+      "bytes": 8134
+    },
+    {
+      "path": "ai_customer_service/app/__init__.py",
+      "source_sha256": "c10a6b56bd42f1d2072923b070f50b17a7a4cb415289105c7f510a6c1e46ec0b",
+      "sha256": "c10a6b56bd42f1d2072923b070f50b17a7a4cb415289105c7f510a6c1e46ec0b",
+      "bytes": 41
+    },
+    {
+      "path": "ai_customer_service/app/auth.py",
+      "source_sha256": "9f68144e4769fb6f165f6ce515726bef3f42d6f919dc8643e550862dbdae7336",
+      "sha256": "9f68144e4769fb6f165f6ce515726bef3f42d6f919dc8643e550862dbdae7336",
+      "bytes": 7215
+    },
+    {
+      "path": "ai_customer_service/app/business_policy.py",
+      "source_sha256": "d76c5ab8e6cd79e636e34619beb9d268a08a9fe9668468f7426ea47b3598764a",
+      "sha256": "d76c5ab8e6cd79e636e34619beb9d268a08a9fe9668468f7426ea47b3598764a",
+      "bytes": 3861
+    },
+    {
+      "path": "ai_customer_service/app/config.py",
+      "source_sha256": "27e786913af32c491cbccf6a818dac72e56835c302e20721aad544dcc538fc16",
+      "sha256": "27e786913af32c491cbccf6a818dac72e56835c302e20721aad544dcc538fc16",
+      "bytes": 3820
+    },
+    {
+      "path": "ai_customer_service/app/graph.py",
+      "source_sha256": "88b9155c6cda99f9b10b9292dad3d51865b1cc5606c85c7928ae822b4714506a",
+      "sha256": "88b9155c6cda99f9b10b9292dad3d51865b1cc5606c85c7928ae822b4714506a",
+      "bytes": 54086
+    },
+    {
+      "path": "ai_customer_service/app/knowledge_answer_validation.py",
+      "source_sha256": "9a3b1d392752f9c8a1659122a25e99fdfa2c3af26a0ed7c9e5d39c3cce4ff7df",
+      "sha256": "9a3b1d392752f9c8a1659122a25e99fdfa2c3af26a0ed7c9e5d39c3cce4ff7df",
+      "bytes": 13434
+    },
+    {
+      "path": "ai_customer_service/app/knowledge_broadcast_config.py",
+      "source_sha256": "7beabe8f11758313a9df04e32c50a91352d869fc75540694c396084a45c27df1",
+      "sha256": "7beabe8f11758313a9df04e32c50a91352d869fc75540694c396084a45c27df1",
+      "bytes": 4062
+    },
+    {
+      "path": "ai_customer_service/app/knowledge_broadcast_feishu.py",
+      "source_sha256": "3ee884945ae252e52c5b01c17122aa37accfb242371f85285866542bdb782eee",
+      "sha256": "3ee884945ae252e52c5b01c17122aa37accfb242371f85285866542bdb782eee",
+      "bytes": 3995
+    },
+    {
+      "path": "ai_customer_service/app/knowledge_broadcast_service.py",
+      "source_sha256": "62efd70f99c2a02753419d1de55808a31579d5c17d0bb1bbc69e1719b432e89d",
+      "sha256": "62efd70f99c2a02753419d1de55808a31579d5c17d0bb1bbc69e1719b432e89d",
+      "bytes": 14155
+    },
+    {
+      "path": "ai_customer_service/app/knowledge_gap_service.py",
+      "source_sha256": "4d33c7c9df1da686f251c68dd2311cc1b2b57b823975e06a80c79992d271ca70",
+      "sha256": "4d33c7c9df1da686f251c68dd2311cc1b2b57b823975e06a80c79992d271ca70",
+      "bytes": 77066
+    },
+    {
+      "path": "ai_customer_service/app/knowledge_retrieval.py",
+      "source_sha256": "2bd3abecba6b052ee13aabfca8db49ac8aa2421eac80521f6ffa3e41de5b3b05",
+      "sha256": "2bd3abecba6b052ee13aabfca8db49ac8aa2421eac80521f6ffa3e41de5b3b05",
+      "bytes": 4247
+    },
+    {
+      "path": "ai_customer_service/app/knowledge_review_config.py",
+      "source_sha256": "862441f7e432e7006490d24cc1e2f8b887a215fc3a79de1528f4f06ebeb4b415",
+      "sha256": "862441f7e432e7006490d24cc1e2f8b887a215fc3a79de1528f4f06ebeb4b415",
+      "bytes": 10554
+    },
+    {
+      "path": "ai_customer_service/app/knowledge_source.py",
+      "source_sha256": "a2551b0d479230815d9557a8a807bc20c07a15a2fde3c746fb52942b8f31f7c2",
+      "sha256": "a2551b0d479230815d9557a8a807bc20c07a15a2fde3c746fb52942b8f31f7c2",
+      "bytes": 4839
+    },
+    {
+      "path": "ai_customer_service/app/knowledge_versions.py",
+      "source_sha256": "7d793ca26e0fa585cf9ed1603aa7a3314bef9c8111bfa6e179d595deda297a8b",
+      "sha256": "7d793ca26e0fa585cf9ed1603aa7a3314bef9c8111bfa6e179d595deda297a8b",
+      "bytes": 36213
+    },
+    {
+      "path": "ai_customer_service/app/langfuse_observability.py",
+      "source_sha256": "2c0cac7d7a48ac1ef204c718b038df3eec0badf86c5759345387c4e03c28aa3f",
+      "sha256": "2c0cac7d7a48ac1ef204c718b038df3eec0badf86c5759345387c4e03c28aa3f",
+      "bytes": 21531
+    },
+    {
+      "path": "ai_customer_service/app/main.py",
+      "source_sha256": "fd859be58db71302a2337ff101a5910eedf07da32091b33c2a28a337b114ddf4",
+      "sha256": "fd859be58db71302a2337ff101a5910eedf07da32091b33c2a28a337b114ddf4",
+      "bytes": 20960
+    },
+    {
+      "path": "ai_customer_service/app/model_service.py",
+      "source_sha256": "194a1d5a96e66582f8ae6af930fec82894454faec8836c42e1ae9158038c9170",
+      "sha256": "194a1d5a96e66582f8ae6af930fec82894454faec8836c42e1ae9158038c9170",
+      "bytes": 8934
+    },
+    {
+      "path": "ai_customer_service/app/prompts.py",
+      "source_sha256": "8794d5ac671b5781bd9b0ca27a8927134037674d303514938e5a155d909e67da",
+      "sha256": "8794d5ac671b5781bd9b0ca27a8927134037674d303514938e5a155d909e67da",
+      "bytes": 784
+    },
+    {
+      "path": "ai_customer_service/app/quality_observations.py",
+      "source_sha256": "59f37c4ea2ae5c0b26d9b90371143745076478c9510397fc8a68d2e119e48e48",
+      "sha256": "59f37c4ea2ae5c0b26d9b90371143745076478c9510397fc8a68d2e119e48e48",
+      "bytes": 12765
+    },
+    {
+      "path": "ai_customer_service/app/rag_service.py",
+      "source_sha256": "66e8bab8a4410600e59bac6a9e6790a2ea69cdbcefb7934ba14d25bc1bb32237",
+      "sha256": "66e8bab8a4410600e59bac6a9e6790a2ea69cdbcefb7934ba14d25bc1bb32237",
+      "bytes": 3939
+    },
+    {
+      "path": "ai_customer_service/app/schemas.py",
+      "source_sha256": "9407ab706fe4c7b9218265b6017f376caa022f2086b88e87ec42bf27d9b83838",
+      "sha256": "9407ab706fe4c7b9218265b6017f376caa022f2086b88e87ec42bf27d9b83838",
+      "bytes": 7907
+    },
+    {
+      "path": "ai_customer_service/app/skills.py",
+      "source_sha256": "6c81619fcb8de41240a6877c9ea0c4f8b2b55e330e5ce929e233d03cb697e637",
+      "sha256": "6c81619fcb8de41240a6877c9ea0c4f8b2b55e330e5ce929e233d03cb697e637",
+      "bytes": 1012
+    },
+    {
+      "path": "ai_customer_service/app/state.py",
+      "source_sha256": "2555aeec9f8d230513dbc91634a1060fb280bf1775a4f4d205ed22bf0fa132b1",
+      "sha256": "2555aeec9f8d230513dbc91634a1060fb280bf1775a4f4d205ed22bf0fa132b1",
+      "bytes": 1269
+    },
+    {
+      "path": "ai_customer_service/app/support_drafts.py",
+      "source_sha256": "539c62750484dca2ed0373c1bbb43179b8d9554109e9717dbbdaa676ab5e5832",
+      "sha256": "539c62750484dca2ed0373c1bbb43179b8d9554109e9717dbbdaa676ab5e5832",
+      "bytes": 24630
+    },
+    {
+      "path": "ai_customer_service/app/trace_service.py",
+      "source_sha256": "3aabbb76f4370bb2659e3a4d0741d01eea5400111f48a41f7d1c72fa5eedf107",
+      "sha256": "3aabbb76f4370bb2659e3a4d0741d01eea5400111f48a41f7d1c72fa5eedf107",
+      "bytes": 21262
+    },
+    {
+      "path": "ai_customer_service/app/weknora_client.py",
+      "source_sha256": "9c5f9143c53ead875a09a3849ec0c18c914a2bef9d93929579e25a1dbf0daad2",
+      "sha256": "9c5f9143c53ead875a09a3849ec0c18c914a2bef9d93929579e25a1dbf0daad2",
+      "bytes": 9101
+    },
+    {
+      "path": "ai_customer_service/compose.yaml",
+      "source_sha256": "d945d2ca195d958f8ec95dffb0bb64495e8fb2fb80842d6db5be61bb435fa2cb",
+      "sha256": "d945d2ca195d958f8ec95dffb0bb64495e8fb2fb80842d6db5be61bb435fa2cb",
+      "bytes": 4100
+    },
+    {
+      "path": "ai_customer_service/prompts/answer_generator.jinja2",
+      "source_sha256": "ebc9e6d9f0316f63a2097cde4cf4d1bf5194edaa008cf9fd8f7f254cd7a466e0",
+      "sha256": "ebc9e6d9f0316f63a2097cde4cf4d1bf5194edaa008cf9fd8f7f254cd7a466e0",
+      "bytes": 2868
+    },
+    {
+      "path": "ai_customer_service/prompts/answer_verifier.jinja2",
+      "source_sha256": "5edbfc5f19bc4b3d8616e2a33a2ef9f346a0038873b01801657b5ff3949d0781",
+      "sha256": "5edbfc5f19bc4b3d8616e2a33a2ef9f346a0038873b01801657b5ff3949d0781",
+      "bytes": 2540
+    },
+    {
+      "path": "ai_customer_service/prompts/boundary.jinja2",
+      "source_sha256": "82cd089b72b07a9c64644d461b04eaee902bebd0a952decbbd052b0f05537a13",
+      "sha256": "82cd089b72b07a9c64644d461b04eaee902bebd0a952decbbd052b0f05537a13",
+      "bytes": 2889
+    },
+    {
+      "path": "ai_customer_service/prompts/intent.jinja2",
+      "source_sha256": "76892922f32527815ad4ceb56e1ca30ebc9cda1a5315d38f0151e2d50569b82b",
+      "sha256": "76892922f32527815ad4ceb56e1ca30ebc9cda1a5315d38f0151e2d50569b82b",
+      "bytes": 4365
+    },
+    {
+      "path": "ai_customer_service/prompts/query_planner.jinja2",
+      "source_sha256": "ed7c72b331173d5e85afece35efd9c406544283ba90487024e5593081718762a",
+      "sha256": "ed7c72b331173d5e85afece35efd9c406544283ba90487024e5593081718762a",
+      "bytes": 873
+    },
+    {
+      "path": "ai_customer_service/prompts/retrieval_grader.jinja2",
+      "source_sha256": "9a3e4817e2c3f438c2494d920dc35160db30731e9e48aa2e8f888a05b9b7620a",
+      "sha256": "9a3e4817e2c3f438c2494d920dc35160db30731e9e48aa2e8f888a05b9b7620a",
+      "bytes": 2127
+    },
+    {
+      "path": "ai_customer_service/prompts/skill_router.jinja2",
+      "source_sha256": "5425d9b646064968132dc98a0c9cc094b9bdb5706434b201c2e812edcf74fe91",
+      "sha256": "5425d9b646064968132dc98a0c9cc094b9bdb5706434b201c2e812edcf74fe91",
+      "bytes": 1749
+    },
+    {
+      "path": "ai_customer_service/prompts/versions.json",
+      "source_sha256": "b92ce537225e347dae569196cf22daeaf9f9d608f72798c42e650c9343fbae49",
+      "sha256": "b92ce537225e347dae569196cf22daeaf9f9d608f72798c42e650c9343fbae49",
+      "bytes": 194
+    },
+    {
+      "path": "ai_customer_service/requirements.txt",
+      "source_sha256": "a5f6ef3969ad557708a0d2376fdca23a3d2ad1acfb9bc33840e0788db1b633b6",
+      "sha256": "a5f6ef3969ad557708a0d2376fdca23a3d2ad1acfb9bc33840e0788db1b633b6",
+      "bytes": 196
+    },
+    {
+      "path": "ai_customer_service/scripts/build_cloud_bundle.ps1",
+      "source_sha256": "f07d617cd30dd88bc93898055269b0b91d05fcc83ce3b7d70a5d38d6cfc16785",
+      "sha256": "f07d617cd30dd88bc93898055269b0b91d05fcc83ce3b7d70a5d38d6cfc16785",
+      "bytes": 6504
+    },
+    {
+      "path": "ai_customer_service/scripts/build_offline_package.ps1",
+      "source_sha256": "30d0c518cdbb513fa898d4fa8478c4aecc020237a428d2ea5f660129eaf9cb9e",
+      "sha256": "30d0c518cdbb513fa898d4fa8478c4aecc020237a428d2ea5f660129eaf9cb9e",
+      "bytes": 5216
+    },
+    {
+      "path": "ai_customer_service/scripts/install_server.cmd",
+      "source_sha256": "3239bb70a043fe33aed14e75300229c421779ec90a907c248aa2f0411fd88966",
+      "sha256": "3239bb70a043fe33aed14e75300229c421779ec90a907c248aa2f0411fd88966",
+      "bytes": 265
+    },
+    {
+      "path": "ai_customer_service/scripts/install_server.ps1",
+      "source_sha256": "9db1ec35db1a1be65cc6b38818b11bae24ea7a2bba2e4417e6da4e1091521650",
+      "sha256": "9db1ec35db1a1be65cc6b38818b11bae24ea7a2bba2e4417e6da4e1091521650",
+      "bytes": 14438
+    },
+    {
+      "path": "ai_customer_service/skills/general_no_rag/skill.yaml",
+      "source_sha256": "136208069cc92ac35168d9b6cf9da4209c82b277467c0d2a5422239c764cde5e",
+      "sha256": "136208069cc92ac35168d9b6cf9da4209c82b277467c0d2a5422239c764cde5e",
+      "bytes": 333
+    },
+    {
+      "path": "ai_customer_service/skills/human_handoff/skill.yaml",
+      "source_sha256": "4e10889f44456f86ac563817e13c70a0598d860cff9f43086a39663630f87e46",
+      "sha256": "4e10889f44456f86ac563817e13c70a0598d860cff9f43086a39663630f87e46",
+      "bytes": 397
+    },
+    {
+      "path": "ai_customer_service/skills/operation_guide/skill.yaml",
+      "source_sha256": "9791304fa9b51795dfdde7ecac1f3ce499c4a77d07084c349d46d129a8fc610c",
+      "sha256": "9791304fa9b51795dfdde7ecac1f3ce499c4a77d07084c349d46d129a8fc610c",
+      "bytes": 503
+    },
+    {
+      "path": "ai_customer_service/skills/platform_membership/skill.yaml",
+      "source_sha256": "ed97ee6f5506b006d663861b21de0fd42e79936b6683fc9a15828ae5b031df36",
+      "sha256": "ed97ee6f5506b006d663861b21de0fd42e79936b6683fc9a15828ae5b031df36",
+      "bytes": 457
+    },
+    {
+      "path": "ai_customer_service/skills/transaction_risk/skill.yaml",
+      "source_sha256": "c10092a5aa382c1dbacd38d00e2c8a5a45580e1f5e907e5000a2489d74b5983f",
+      "sha256": "c10092a5aa382c1dbacd38d00e2c8a5a45580e1f5e907e5000a2489d74b5983f",
+      "bytes": 617
+    },
+    {
+      "path": "ai_customer_service/weknora/.env.example",
+      "source_sha256": "4c379a84b0725c6e9b7a0047d2692318a7de9ca6b0a8d9ece9438f873dc12dc5",
+      "sha256": "4c379a84b0725c6e9b7a0047d2692318a7de9ca6b0a8d9ece9438f873dc12dc5",
+      "bytes": 163
+    },
+    {
+      "path": "ai_customer_service/weknora/.gitignore",
+      "source_sha256": "36ef1fbe908a35012cf96f25f12dc9bb9644345d01e29265f54bc0c2a379be66",
+      "sha256": "36ef1fbe908a35012cf96f25f12dc9bb9644345d01e29265f54bc0c2a379be66",
+      "bytes": 67
+    },
+    {
+      "path": "ai_customer_service/weknora/README.md",
+      "source_sha256": "f657dc23a591dfb3b73b9136c6a917635f4b1e3169c80f2675241e87a1a5d003",
+      "sha256": "f657dc23a591dfb3b73b9136c6a917635f4b1e3169c80f2675241e87a1a5d003",
+      "bytes": 6953
+    },
+    {
+      "path": "ai_customer_service/weknora/answer_cases.json",
+      "source_sha256": "b44ff2655bfd4846b921c039903e2efbdf2c052ae284dfb98c0ebe1cae34c106",
+      "sha256": "b44ff2655bfd4846b921c039903e2efbdf2c052ae284dfb98c0ebe1cae34c106",
+      "bytes": 909
+    },
+    {
+      "path": "ai_customer_service/weknora/bootstrap_demo.py",
+      "source_sha256": "665a95604d0c912b788204db9395084267f9a5f6c47bad3d14bfedd052838fa0",
+      "sha256": "665a95604d0c912b788204db9395084267f9a5f6c47bad3d14bfedd052838fa0",
+      "bytes": 9609
+    },
+    {
+      "path": "ai_customer_service/weknora/builtin_models.yaml",
+      "source_sha256": "80e7fea54106015d25c9be5b89a2ba40a5adfc70e8457907451c75021ae1a071",
+      "sha256": "80e7fea54106015d25c9be5b89a2ba40a5adfc70e8457907451c75021ae1a071",
+      "bytes": 188
+    },
+    {
+      "path": "ai_customer_service/weknora/compose.yaml",
+      "source_sha256": "c1bd794bdecacc89127001793a15d211419570b1aec34fd077eddf7b7bb30e63",
+      "sha256": "c1bd794bdecacc89127001793a15d211419570b1aec34fd077eddf7b7bb30e63",
+      "bytes": 4582
+    },
+    {
+      "path": "ai_customer_service/weknora/prepare_migration.py",
+      "source_sha256": "1394e43ca58aadff73ad8d09de820d961d363cd20204675da0ee528d28a1133e",
+      "sha256": "1394e43ca58aadff73ad8d09de820d961d363cd20204675da0ee528d28a1133e",
+      "bytes": 4490
+    },
+    {
+      "path": "ai_customer_service/weknora/setup.py",
+      "source_sha256": "c2c1c9187dd3ce5ee8b2e9857a291168ade4aad9acab54b5232cd3bcfb26e675",
+      "sha256": "c2c1c9187dd3ce5ee8b2e9857a291168ade4aad9acab54b5232cd3bcfb26e675",
+      "bytes": 6719
+    },
+    {
+      "path": "customer_service_config.example.json",
+      "source_sha256": "b26a972550e845de155c2e61d5f5db632aea86d606c979019654e228b99d6394",
+      "sha256": "eb466f56fffaf5d5b9170082e64998f0c61d92c1788a62c0b6240c3daf5de138",
+      "bytes": 4466,
+      "adjustment": "Explicit runtime 18100; clear deployment-specific Feishu/share identifiers"
+    },
+    {
+      "path": "customer_service_config.packaged.json",
+      "source_sha256": "b2b18867e911c4b43d21123f61e076b20c11f5c496dd64d747c57a27928ea6c2",
+      "sha256": "6cc0915e5f73f8078987131097081b50ed4286e1664f0189d2555c83c3160ea1",
+      "bytes": 1583,
+      "adjustment": "Explicit runtime 18100; clear deployment-specific Feishu/share identifiers"
+    },
+    {
+      "path": "customer_service_schema.sql",
+      "source_sha256": "0fcd8922a086254e55d2be5aa4779db3fb99a9aba5e5bce7c3ff5533847f2819",
+      "sha256": "0fcd8922a086254e55d2be5aa4779db3fb99a9aba5e5bce7c3ff5533847f2819",
+      "bytes": 29356
+    },
+    {
+      "path": "docs/BADCASE_CENTER.md",
+      "source_sha256": "b7114cba36bf6e57f76d2e5cd8b5a7577a36087c658b90129da9ce256c720f95",
+      "sha256": "b7114cba36bf6e57f76d2e5cd8b5a7577a36087c658b90129da9ce256c720f95",
+      "bytes": 5804
+    },
+    {
+      "path": "docs/PICK_RECORD_GROUP_DISPATCH.md",
+      "source_sha256": "2f969575207536f113f6b46d6f371b2a95cade56df968fc2851f75e8786722ac",
+      "sha256": "2f969575207536f113f6b46d6f371b2a95cade56df968fc2851f75e8786722ac",
+      "bytes": 2469
+    },
+    {
+      "path": "docs/SUPPORT_DRAFT_WORKFLOW.md",
+      "source_sha256": "64551fd3285e99e7d07080895a27dd7325a0d59665aad56a289c6bd7bb3c4e93",
+      "sha256": "64551fd3285e99e7d07080895a27dd7325a0d59665aad56a289c6bd7bb3c4e93",
+      "bytes": 7010
+    },
+    {
+      "path": "docs/WEKNORA_INTEGRATION.md",
+      "source_sha256": "fe32e897275549f467755dad324bb052c4f05be406f24dd2844ddf92ef800d7e",
+      "sha256": "fe32e897275549f467755dad324bb052c4f05be406f24dd2844ddf92ef800d7e",
+      "bytes": 10564
+    },
+    {
+      "path": "docs/WEKNORA_MIGRATION.md",
+      "source_sha256": "2b142ac3680f942a035d2840c2c39fe4097fcdc3c6992ecee34d56b6e48bfb24",
+      "sha256": "2b142ac3680f942a035d2840c2c39fe4097fcdc3c6992ecee34d56b6e48bfb24",
+      "bytes": 10734
+    },
+    {
+      "path": "docs/ai_customer_service_guide.md",
+      "source_sha256": "25b101a9a0dfadcbef8cdb4249c82b31dfcad810565db9d3daf06be8a778e962",
+      "sha256": "25b101a9a0dfadcbef8cdb4249c82b31dfcad810565db9d3daf06be8a778e962",
+      "bytes": 9992
+    },
+    {
+      "path": "docs/channel-continuity.md",
+      "source_sha256": "3190fb0144aee658dc6e1a5b6d4709c1fa320e2847640942b994e2a64e96d9c9",
+      "sha256": "3190fb0144aee658dc6e1a5b6d4709c1fa320e2847640942b994e2a64e96d9c9",
+      "bytes": 3583
+    },
+    {
+      "path": "docs/client-rebind-1.0.78.md",
+      "source_sha256": "d30bf666a5ed366a7d09dee14e5dbaae348e7f89ca64d5c0a8e42280bbd93966",
+      "sha256": "d30bf666a5ed366a7d09dee14e5dbaae348e7f89ca64d5c0a8e42280bbd93966",
+      "bytes": 1511
+    },
+    {
+      "path": "docs/contact-controls-1.0.102.md",
+      "source_sha256": "29299db1a0d5f7fdab1c8b2eef52abf6c9d4ba57a40ec3b9baebd35c4f0469b0",
+      "sha256": "29299db1a0d5f7fdab1c8b2eef52abf6c9d4ba57a40ec3b9baebd35c4f0469b0",
+      "bytes": 5371
+    },
+    {
+      "path": "docs/contact-controls-1.0.75.md",
+      "source_sha256": "2d594fa6d655dc8422be2a87467bb9c1e5a98de68e26c964755cada33c841e64",
+      "sha256": "2d594fa6d655dc8422be2a87467bb9c1e5a98de68e26c964755cada33c841e64",
+      "bytes": 7234
+    },
+    {
+      "path": "docs/contact-recovery-1.0.81.md",
+      "source_sha256": "07da0c17fc5ab01561fe0f293a285b5f6b28996a7c526eb721951f313ac68389",
+      "sha256": "07da0c17fc5ab01561fe0f293a285b5f6b28996a7c526eb721951f313ac68389",
+      "bytes": 2992
+    },
+    {
+      "path": "docs/empty-ticket-1.0.79.md",
+      "source_sha256": "03795bffbc70334a5e2ee4bc7da953d9860832ccb2c0cf538bd6af87a51d4887",
+      "sha256": "03795bffbc70334a5e2ee4bc7da953d9860832ccb2c0cf538bd6af87a51d4887",
+      "bytes": 1693
+    },
+    {
+      "path": "docs/feishu-handoff-1.0.80.md",
+      "source_sha256": "4aa905819de0c0db1cbee232e610589f4f11e7bc56be3d3775f3dfde4b88b8c6",
+      "sha256": "4aa905819de0c0db1cbee232e610589f4f11e7bc56be3d3775f3dfde4b88b8c6",
+      "bytes": 2301
+    },
+    {
+      "path": "docs/friend_verify_templates.md",
+      "source_sha256": "e30dc3f6dd6d8c883871e4b63f022bfff771f179ab5e125f518925d6d3bc8aaa",
+      "sha256": "e30dc3f6dd6d8c883871e4b63f022bfff771f179ab5e125f518925d6d3bc8aaa",
+      "bytes": 2281
+    },
+    {
+      "path": "docs/high-intent-windows-provisioning.md",
+      "source_sha256": "bf2d5aad309f062439aced813cb400603233a689ca338f73bae84c7dbcec63a0",
+      "sha256": "bf2d5aad309f062439aced813cb400603233a689ca338f73bae84c7dbcec63a0",
+      "bytes": 7532
+    },
+    {
+      "path": "docs/image-understanding.md",
+      "source_sha256": "de29c17daf15c4b565dfb95a5ed013c0c377cb63a77294b97e68fb791d6c99de",
+      "sha256": "de29c17daf15c4b565dfb95a5ed013c0c377cb63a77294b97e68fb791d6c99de",
+      "bytes": 7475
+    },
+    {
+      "path": "docs/monitor-metrics-1.0.77.md",
+      "source_sha256": "588538c120ce77e18ac5757d7c31987d83666392206a2bdf0ed4936c29fdd7a7",
+      "sha256": "588538c120ce77e18ac5757d7c31987d83666392206a2bdf0ed4936c29fdd7a7",
+      "bytes": 2476
+    },
+    {
+      "path": "docs/multi-tenant-tools-usage.md",
+      "source_sha256": "0963c5b99f1a710d4bd1151febf7cda172bbb28093fe140557449f8f14ba3776",
+      "sha256": "0963c5b99f1a710d4bd1151febf7cda172bbb28093fe140557449f8f14ba3776",
+      "bytes": 15446
+    },
+    {
+      "path": "docs/outbound-echo-1.0.102.md",
+      "source_sha256": "3214fd1fbf1536503cdcd8a76bfc60fda9271a51cabe980dbc875c27fc674adb",
+      "sha256": "3214fd1fbf1536503cdcd8a76bfc60fda9271a51cabe980dbc875c27fc674adb",
+      "bytes": 2533
+    },
+    {
+      "path": "docs/private-message-feishu-notifications.md",
+      "source_sha256": "52f520d21e2111b81c30549f0194da88b08cec224a48e3ac97ed88bb0b5e37bc",
+      "sha256": "52f520d21e2111b81c30549f0194da88b08cec224a48e3ac97ed88bb0b5e37bc",
+      "bytes": 6371
+    },
+    {
+      "path": "docs/private-pick-workflow.md",
+      "source_sha256": "d9c468436ac22135dcfb2a36f2bd0143df3eb4de3bf763b47851bba9e3b573d1",
+      "sha256": "d9c468436ac22135dcfb2a36f2bd0143df3eb4de3bf763b47851bba9e3b573d1",
+      "bytes": 69378
+    },
+    {
+      "path": "docs/scrm-packaging-and-updates.md",
+      "source_sha256": "95bd8b2ef1d584bb3c4904ee1a91e7335d899986224d7ab2165e56438e02b50d",
+      "sha256": "95bd8b2ef1d584bb3c4904ee1a91e7335d899986224d7ab2165e56438e02b50d",
+      "bytes": 4632
+    },
+    {
+      "path": "docs/shared-customer-ownership-requirements.md",
+      "source_sha256": "970ef199e1f7e0c5ec11540015e6a6bf79968f5fe1c4377b497ffeb93511f26e",
+      "sha256": "970ef199e1f7e0c5ec11540015e6a6bf79968f5fe1c4377b497ffeb93511f26e",
+      "bytes": 2881
+    },
+    {
+      "path": "docs/source-integration-1.0.81-leef-6.md",
+      "source_sha256": "de965a9a8abe803b922ae944389bb74aa27eaf1479d095e780557b0a292155c2",
+      "sha256": "de965a9a8abe803b922ae944389bb74aa27eaf1479d095e780557b0a292155c2",
+      "bytes": 3185
+    },
+    {
+      "path": "docs/weiling-1.11.0.md",
+      "source_sha256": "c2d9423c9af8ed364f600822edb45698cc1e14c175cab5ca272ec8c73f715825",
+      "sha256": "c2d9423c9af8ed364f600822edb45698cc1e14c175cab5ca272ec8c73f715825",
+      "bytes": 3199
+    },
+    {
+      "path": "docs/weiling-local-v3.md",
+      "source_sha256": "5443d9f45db6de57de44815e54e3eee774082d4f08d4101068964641f41ba027",
+      "sha256": "5443d9f45db6de57de44815e54e3eee774082d4f08d4101068964641f41ba027",
+      "bytes": 3340
+    },
+    {
+      "path": "docs/weiling-personal-wechat.md",
+      "source_sha256": "4d85e4ff11ae819a245199db1b0c1e9b5480aa1c02ae9e3d607e02611f4d3c55",
+      "sha256": "4d85e4ff11ae819a245199db1b0c1e9b5480aa1c02ae9e3d607e02611f4d3c55",
+      "bytes": 3803
+    },
+    {
+      "path": "docs/windows-desktop-notifications.md",
+      "source_sha256": "b7f31aea6171d199577def803aa3e728d500c6b133b17b86a6d7bf9dbc5e5c29",
+      "sha256": "b7f31aea6171d199577def803aa3e728d500c6b133b17b86a6d7bf9dbc5e5c29",
+      "bytes": 5166
+    },
+    {
+      "path": "init_customer_service_db.py",
+      "source_sha256": "3ac4027160a169deab54cb2e7346e1201e9f82847ee45868755a4c5af1817106",
+      "sha256": "3ac4027160a169deab54cb2e7346e1201e9f82847ee45868755a4c5af1817106",
+      "bytes": 3529
+    },
+    {
+      "path": "instance_registry.py",
+      "source_sha256": "609f4775e0f86f28df10cb6bd7c9168466dc838b7ee4e5655bdbd7f44b01b631",
+      "sha256": "609f4775e0f86f28df10cb6bd7c9168466dc838b7ee4e5655bdbd7f44b01b631",
+      "bytes": 37248
+    },
+    {
+      "path": "packaging/AI-SCRM.iss",
+      "source_sha256": "d377d3fbb2cf8d5cdf61d1456aefcd3d12eb1a46d80a6febdb51ac2accb87806",
+      "sha256": "d377d3fbb2cf8d5cdf61d1456aefcd3d12eb1a46d80a6febdb51ac2accb87806",
+      "bytes": 2100
+    },
+    {
+      "path": "requirements-build.txt",
+      "source_sha256": "563d27167c44436236cea14208551cfcb590c6114247cbec6c08befbd0853582",
+      "sha256": "563d27167c44436236cea14208551cfcb590c6114247cbec6c08befbd0853582",
+      "bytes": 76
+    },
+    {
+      "path": "requirements.txt",
+      "source_sha256": "0da5b9ba03c6a9e80ee732b0949b1365ee53339cfcfed116fd439a5369f23534",
+      "sha256": "0da5b9ba03c6a9e80ee732b0949b1365ee53339cfcfed116fd439a5369f23534",
+      "bytes": 138
+    },
+    {
+      "path": "scripts/assemble_scrm_migration_bundle.py",
+      "source_sha256": "f1b8060954f019ded412e66aa794a9bbb8cefcf90ea4354cd83bd98aa52cd598",
+      "sha256": "f1b8060954f019ded412e66aa794a9bbb8cefcf90ea4354cd83bd98aa52cd598",
+      "bytes": 12777
+    },
+    {
+      "path": "scripts/bind_scrm_test_contact.py",
+      "source_sha256": "0a083b61399c96ec3812ad6546e2913a1261b96168a8b5724c5d93f78b1d94f9",
+      "sha256": "0a083b61399c96ec3812ad6546e2913a1261b96168a8b5724c5d93f78b1d94f9",
+      "bytes": 12947
+    },
+    {
+      "path": "scripts/build_scrm_admin_bundle.ps1",
+      "source_sha256": "021599a51d551f755df42c9171e8a069fa578b544f0221833fcb57e1cc9b650d",
+      "sha256": "021599a51d551f755df42c9171e8a069fa578b544f0221833fcb57e1cc9b650d",
+      "bytes": 3768
+    },
+    {
+      "path": "scripts/build_scrm_echo_hotfix.py",
+      "source_sha256": "7a969d21200726bd83b9f236d6baf5ebd6766191accb2c4e2e57de6f3c42303d",
+      "sha256": "7a969d21200726bd83b9f236d6baf5ebd6766191accb2c4e2e57de6f3c42303d",
+      "bytes": 4636
+    },
+    {
+      "path": "scripts/build_windows_package.ps1",
+      "source_sha256": "e017250ffcefc13e8dfbcd207b2e6e8502a12c0f583d740eacfcf16acc79b75a",
+      "sha256": "e017250ffcefc13e8dfbcd207b2e6e8502a12c0f583d740eacfcf16acc79b75a",
+      "bytes": 11309
+    },
+    {
+      "path": "scripts/check_no_secrets.py",
+      "source_sha256": "4a32cef568f0db7f5932b6459fa472fd52686fa0d26fd8c1a50d8909562f9549",
+      "sha256": "4a32cef568f0db7f5932b6459fa472fd52686fa0d26fd8c1a50d8909562f9549",
+      "bytes": 3195
+    },
+    {
+      "path": "scripts/configure_private_pick.py",
+      "source_sha256": "ab1d4b5c89a0f151d44094fabe1b9aff3a360596d8e54f97603beaf7c4cd8329",
+      "sha256": "ab1d4b5c89a0f151d44094fabe1b9aff3a360596d8e54f97603beaf7c4cd8329",
+      "bytes": 11869
+    },
+    {
+      "path": "scripts/deploy_scrm_admin.sh",
+      "source_sha256": "f65f12ff45c42f6446a8bd048c5f9dfb504256e88e65706f37eb26176f233bc5",
+      "sha256": "f65f12ff45c42f6446a8bd048c5f9dfb504256e88e65706f37eb26176f233bc5",
+      "bytes": 7300
+    },
+    {
+      "path": "scripts/dify知识库表信息写入.py",
+      "source_sha256": "5362b9c8c988ce96c565a4c11854e7dcf4a18fb6f330c4971ff247ccfc8c4891",
+      "sha256": "5362b9c8c988ce96c565a4c11854e7dcf4a18fb6f330c4971ff247ccfc8c4891",
+      "bytes": 6611
+    },
+    {
+      "path": "scripts/doris_scrm_runner.py",
+      "source_sha256": "90d74504547288ff81d45014f2442e32708368bc71897a8e05d87bdbd7a19a28",
+      "sha256": "90d74504547288ff81d45014f2442e32708368bc71897a8e05d87bdbd7a19a28",
+      "bytes": 2064
+    },
+    {
+      "path": "scripts/ensure_weiling_urlacl.ps1",
+      "source_sha256": "0e48c71eaec6cd888e4ac61365c69d5ee4096735bfdacab084371607910362ef",
+      "sha256": "0e48c71eaec6cd888e4ac61365c69d5ee4096735bfdacab084371607910362ef",
+      "bytes": 1159
+    },
+    {
+      "path": "scripts/export_scrm_quality_reviews.py",
+      "source_sha256": "b98ceddf71536c9c91029dcf228d02a95e086905b8a80f2baa3dd1015585531b",
+      "sha256": "b98ceddf71536c9c91029dcf228d02a95e086905b8a80f2baa3dd1015585531b",
+      "bytes": 19478
+    },
+    {
+      "path": "scripts/export_scrm_runtime_env.py",
+      "source_sha256": "5a3dadf8fd4c1376cf6956a57c77726b68f0e638b6eb4748535c95881783ef17",
+      "sha256": "5a3dadf8fd4c1376cf6956a57c77726b68f0e638b6eb4748535c95881783ef17",
+      "bytes": 2596
+    },
+    {
+      "path": "scripts/heimdall_deploy_scrm.exp",
+      "source_sha256": "86d8574dfd86db04d83d0f04e652631c460d0e1d0b0ca7ba3bbd48acd33099c1",
+      "sha256": "86d8574dfd86db04d83d0f04e652631c460d0e1d0b0ca7ba3bbd48acd33099c1",
+      "bytes": 6027
+    },
+    {
+      "path": "scripts/heimdall_restart_verify.exp",
+      "source_sha256": "214218a2adb29786f6c8307b4c407d1ae7d51a9112cb4797b005086e675496ee",
+      "sha256": "214218a2adb29786f6c8307b4c407d1ae7d51a9112cb4797b005086e675496ee",
+      "bytes": 4108
+    },
+    {
+      "path": "scripts/knowledge_review_broadcast.py",
+      "source_sha256": "f481150f966330998f9434015af5194445806860832368d3c87b0249f40017b0",
+      "sha256": "f481150f966330998f9434015af5194445806860832368d3c87b0249f40017b0",
+      "bytes": 1325
+    },
+    {
+      "path": "scripts/manage_scrm_source.ps1",
+      "source_sha256": "ed0bc1d9acc4b600d89a9e6c8a4b8b3f3ee6340b021f2913e7cd613b8c61cd2f",
+      "sha256": "ed0bc1d9acc4b600d89a9e6c8a4b8b3f3ee6340b021f2913e7cd613b8c61cd2f",
+      "bytes": 3950
+    },
+    {
+      "path": "scripts/open_channel_manager.py",
+      "source_sha256": "da4ea0b68fdde0eee7bf970cf7d094be38bee9627a3462dd9f9d7fd35bbfb048",
+      "sha256": "da4ea0b68fdde0eee7bf970cf7d094be38bee9627a3462dd9f9d7fd35bbfb048",
+      "bytes": 1125
+    },
+    {
+      "path": "scripts/patch_weiling_reserved_port.ps1",
+      "source_sha256": "e92dd29d49c0a88dfe6cfac5e90ef8793b5ae9921bf0a8e738d0c6d833c583b3",
+      "sha256": "e92dd29d49c0a88dfe6cfac5e90ef8793b5ae9921bf0a8e738d0c6d833c583b3",
+      "bytes": 3831
+    },
+    {
+      "path": "scripts/prepare_weiling_bundle.py",
+      "source_sha256": "6705457f524515cfad3a7f1811455a536c14d33a1bc2a3e87813779a52bf49ef",
+      "sha256": "6705457f524515cfad3a7f1811455a536c14d33a1bc2a3e87813779a52bf49ef",
+      "bytes": 5906
+    },
+    {
+      "path": "scripts/preview_support_drafts.py",
+      "source_sha256": "e30d7d8e3e2093c5ff2fb2d2e8ef4e99494943b3d6f5ef126d210c4d2c4c0539",
+      "sha256": "e30d7d8e3e2093c5ff2fb2d2e8ef4e99494943b3d6f5ef126d210c4d2c4c0539",
+      "bytes": 7076
+    },
+    {
+      "path": "scripts/provision_customer_dimension.py",
+      "source_sha256": "fafbd9b4cd94026d414198a72c615ce8d8c2156a0c5a09d5068f7ad70359f788",
+      "sha256": "fafbd9b4cd94026d414198a72c615ce8d8c2156a0c5a09d5068f7ad70359f788",
+      "bytes": 21273
+    },
+    {
+      "path": "scripts/publish_scrm_release.ps1",
+      "source_sha256": "909e65c65c7672f4c4341b7a74d9b16c26c99455c4e5e02199ccd079675d56cc",
+      "sha256": "909e65c65c7672f4c4341b7a74d9b16c26c99455c4e5e02199ccd079675d56cc",
+      "bytes": 8563
+    },
+    {
+      "path": "scripts/pyi_rth_tkinter_explicit.py",
+      "source_sha256": "b565d803c99b97f11f03bc35cd42d15098b8d44ef3ae599c19512ee3204793d7",
+      "sha256": "b565d803c99b97f11f03bc35cd42d15098b8d44ef3ae599c19512ee3204793d7",
+      "bytes": 440
+    },
+    {
+      "path": "scripts/repair_private_peer_name.py",
+      "source_sha256": "96fb46b4885dc11b79a519131cd252528e3bcae9fedd53f6990258e56bec4b32",
+      "sha256": "96fb46b4885dc11b79a519131cd252528e3bcae9fedd53f6990258e56bec4b32",
+      "bytes": 2746
+    },
+    {
+      "path": "scripts/reset_high_intent_collection_quota.py",
+      "source_sha256": "888342df123d839abd079ac053370f7f5ed7d80ac0feb7241fda10ece33d5bf8",
+      "sha256": "888342df123d839abd079ac053370f7f5ed7d80ac0feb7241fda10ece33d5bf8",
+      "bytes": 2978
+    },
+    {
+      "path": "scripts/restore_weiling_http_8060.ps1",
+      "source_sha256": "bea763336e4ba9c4916ba4946bcc1dc5fc33672c7aebfc5067e3763330430d66",
+      "sha256": "bea763336e4ba9c4916ba4946bcc1dc5fc33672c7aebfc5067e3763330430d66",
+      "bytes": 4930
+    },
+    {
+      "path": "scripts/start_personal_workbench.py",
+      "source_sha256": "de875d5ddc12c83194572b659064e7e946141426e16bfe3dcc5464fd7fb27501",
+      "sha256": "de875d5ddc12c83194572b659064e7e946141426e16bfe3dcc5464fd7fb27501",
+      "bytes": 3843
+    },
+    {
+      "path": "scripts/start_weiling_manual.ps1",
+      "source_sha256": "5291f3167fb76797e3b334da8454e98ff035c4990adec4bdc7732fd80a1f11ac",
+      "sha256": "5291f3167fb76797e3b334da8454e98ff035c4990adec4bdc7732fd80a1f11ac",
+      "bytes": 1475
+    },
+    {
+      "path": "scripts/sync_badcases_daily.py",
+      "source_sha256": "7ab8788bc4e1febc95898350aa15dff1c914929072ffa22a7f52976c488d3761",
+      "sha256": "7ab8788bc4e1febc95898350aa15dff1c914929072ffa22a7f52976c488d3761",
+      "bytes": 14117
+    },
+    {
+      "path": "scripts/客服知识库Excel生成.py",
+      "source_sha256": "8d159643fdcd379a85e57213bdad8b855c23b2a206b16c2272fb002e5308bfd6",
+      "sha256": "8d159643fdcd379a85e57213bdad8b855c23b2a206b16c2272fb002e5308bfd6",
+      "bytes": 26547
+    },
+    {
+      "path": "scripts/客服知识库写入.py",
+      "source_sha256": "890cb35904976d1035143e866fd27cab2d4cd35e704a7b6a3cb0ea3f813a10c6",
+      "sha256": "890cb35904976d1035143e866fd27cab2d4cd35e704a7b6a3cb0ea3f813a10c6",
+      "bytes": 26107
+    },
+    {
+      "path": "scrm_account_manager.py",
+      "source_sha256": "d640233d0ab612296dc7bd012ba9362ba5a5fad1ccf2da05d1faa41398e9ae74",
+      "sha256": "d640233d0ab612296dc7bd012ba9362ba5a5fad1ccf2da05d1faa41398e9ae74",
+      "bytes": 127159
+    },
+    {
+      "path": "scrm_admin/.dockerignore",
+      "source_sha256": "4fcf0af7a1bd2b6f6bbf2af6df3e62c44785e44bf3af49b637f39e723bd4678e",
+      "sha256": "4fcf0af7a1bd2b6f6bbf2af6df3e62c44785e44bf3af49b637f39e723bd4678e",
+      "bytes": 42
+    },
+    {
+      "path": "scrm_admin/.env.example",
+      "source_sha256": "5e04e4078d3b8668b91c9cf511d9d570462ec28a75efc56f557d2263352f7418",
+      "sha256": "5e04e4078d3b8668b91c9cf511d9d570462ec28a75efc56f557d2263352f7418",
+      "bytes": 582
+    },
+    {
+      "path": "scrm_admin/Dockerfile",
+      "source_sha256": "4aac05bf6d327fea856bf81864765115c714361bfadcd5a09a7cdf736931cce1",
+      "sha256": "4aac05bf6d327fea856bf81864765115c714361bfadcd5a09a7cdf736931cce1",
+      "bytes": 744
+    },
+    {
+      "path": "scrm_admin/__init__.py",
+      "source_sha256": "6b41b760c95133fa4c8969bac9dc4646295bec4fd3c53604b40555275fd78eef",
+      "sha256": "6b41b760c95133fa4c8969bac9dc4646295bec4fd3c53604b40555275fd78eef",
+      "bytes": 43
+    },
+    {
+      "path": "scrm_admin/app.py",
+      "source_sha256": "5fea05fb3fac488d378bed5748593ba6f1d1061e46cfdac4c557d6042202664e",
+      "sha256": "5fea05fb3fac488d378bed5748593ba6f1d1061e46cfdac4c557d6042202664e",
+      "bytes": 73341
+    },
+    {
+      "path": "scrm_admin/badcase_feishu.py",
+      "source_sha256": "dace2e6ce85a67ed511c396c73f2127ab65858b11e2c5d2ebea3f2bb5412f843",
+      "sha256": "dace2e6ce85a67ed511c396c73f2127ab65858b11e2c5d2ebea3f2bb5412f843",
+      "bytes": 30328
+    },
+    {
+      "path": "scrm_admin/badcases.py",
+      "source_sha256": "a5bf498dabb9d8686ea9145f9ee0375ad7fad3569fe45389f1048b5c61d3b8fd",
+      "sha256": "a5bf498dabb9d8686ea9145f9ee0375ad7fad3569fe45389f1048b5c61d3b8fd",
+      "bytes": 121791
+    },
+    {
+      "path": "scrm_admin/compose.yaml",
+      "source_sha256": "02025b2e482c8828579444a9cc4acd9941bed81bf7587bc9c1673d954db10618",
+      "sha256": "02025b2e482c8828579444a9cc4acd9941bed81bf7587bc9c1673d954db10618",
+      "bytes": 2001
+    },
+    {
+      "path": "scrm_admin/handoff_cards.py",
+      "source_sha256": "9b77f1f0d8c31e587e752ca01f9863d6419ddc5db8cb8fd60625f31aa27b8fc7",
+      "sha256": "9b77f1f0d8c31e587e752ca01f9863d6419ddc5db8cb8fd60625f31aa27b8fc7",
+      "bytes": 14909
+    },
+    {
+      "path": "scrm_admin/requirements.lock",
+      "source_sha256": "7d6b1480ad434b2a948d6fbdd210c8b89aade9cf25f661ef935309b4f5ba16e1",
+      "sha256": "7d6b1480ad434b2a948d6fbdd210c8b89aade9cf25f661ef935309b4f5ba16e1",
+      "bytes": 398
+    },
+    {
+      "path": "scrm_admin/requirements.txt",
+      "source_sha256": "1e3a4174d0bcd6ca4032f52a937ebd0598505d1348647e602745f232073927ce",
+      "sha256": "1e3a4174d0bcd6ca4032f52a937ebd0598505d1348647e602745f232073927ce",
+      "bytes": 94
+    },
+    {
+      "path": "scrm_admin/static/admin.html",
+      "source_sha256": "de387b96ffc6901e2fc0f2af74802fba91db746c4bc1a3f36344355d630fddf7",
+      "sha256": "de387b96ffc6901e2fc0f2af74802fba91db746c4bc1a3f36344355d630fddf7",
+      "bytes": 15419
+    },
+    {
+      "path": "scrm_admin/static/badcases.html",
+      "source_sha256": "bd2cd28abab0939ea7d45fa71dea81a3a96581f78e4dfd54a6be0ba578452561",
+      "sha256": "bd2cd28abab0939ea7d45fa71dea81a3a96581f78e4dfd54a6be0ba578452561",
+      "bytes": 23139
+    },
+    {
+      "path": "scrm_admin/static/badcases.js",
+      "source_sha256": "fe4da9cee1d6ec5a9f318f9a202f4140bb49704200a3db0fe8c4ed91d618d916",
+      "sha256": "fe4da9cee1d6ec5a9f318f9a202f4140bb49704200a3db0fe8c4ed91d618d916",
+      "bytes": 47069
+    },
+    {
+      "path": "scrm_binding_router.py",
+      "source_sha256": "44cc66c621f784a94177189b7efab6f2b71d48f2afa0cc3dcb2fa6a6a6ce1f92",
+      "sha256": "44cc66c621f784a94177189b7efab6f2b71d48f2afa0cc3dcb2fa6a6a6ce1f92",
+      "bytes": 7965
+    },
+    {
+      "path": "scrm_channel_continuity.py",
+      "source_sha256": "873645f783906dcb86251528ef69381dcbc26e1b9d56f5b735fda4ac8d7c59ec",
+      "sha256": "873645f783906dcb86251528ef69381dcbc26e1b9d56f5b735fda4ac8d7c59ec",
+      "bytes": 14180
+    },
+    {
+      "path": "scrm_channel_runtime.py",
+      "source_sha256": "7fbcd7d9ec834b275e17793d22185e3261af82bbae21049be1234bee0643b5fb",
+      "sha256": "7fbcd7d9ec834b275e17793d22185e3261af82bbae21049be1234bee0643b5fb",
+      "bytes": 1636
+    },
+    {
+      "path": "scrm_client_auth.py",
+      "source_sha256": "8cdcbed5d4f95c2fabc5d837a7696e34e299e0ace9eb053cfc979f14b8afbe82",
+      "sha256": "8cdcbed5d4f95c2fabc5d837a7696e34e299e0ace9eb053cfc979f14b8afbe82",
+      "bytes": 13023
+    },
+    {
+      "path": "scrm_cloud_sync.py",
+      "source_sha256": "6dfc8435613f3d416d32cb7534145466637b9250df8c670ea06cc8b18c65c61f",
+      "sha256": "6dfc8435613f3d416d32cb7534145466637b9250df8c670ea06cc8b18c65c61f",
+      "bytes": 15449
+    },
+    {
+      "path": "scrm_contact_guard.py",
+      "source_sha256": "2a456c878d5f1db772ad86e8f9a338dad5b8e6374d9d8b47227155e7c0514b85",
+      "sha256": "2a456c878d5f1db772ad86e8f9a338dad5b8e6374d9d8b47227155e7c0514b85",
+      "bytes": 23700
+    },
+    {
+      "path": "scrm_contact_retry.py",
+      "source_sha256": "dc5da2982646cde34681ffc2344d70b5bf522345e4ac6ba4281c3dc1a2219295",
+      "sha256": "dc5da2982646cde34681ffc2344d70b5bf522345e4ac6ba4281c3dc1a2219295",
+      "bytes": 6255
+    },
+    {
+      "path": "scrm_customer_ownership.py",
+      "source_sha256": "8aa77b1a637f04c12260ff7d5b0a2d66022fb45e6acd2a839007ace097fcc3c7",
+      "sha256": "8aa77b1a637f04c12260ff7d5b0a2d66022fb45e6acd2a839007ace097fcc3c7",
+      "bytes": 18150
+    },
+    {
+      "path": "scrm_desktop_notifications.py",
+      "source_sha256": "39b8ef7c701eb91cad20b19ac4495f61b1f32b900d4107f9c8ab820dd2dc40e0",
+      "sha256": "39b8ef7c701eb91cad20b19ac4495f61b1f32b900d4107f9c8ab820dd2dc40e0",
+      "bytes": 11252
+    },
+    {
+      "path": "scrm_feishu_handoff.py",
+      "source_sha256": "380c00294f4177bdc1c3c3477ab468eda8627d75a1733703344c9a11c88b9ad7",
+      "sha256": "380c00294f4177bdc1c3c3477ab468eda8627d75a1733703344c9a11c88b9ad7",
+      "bytes": 8697
+    },
+    {
+      "path": "scrm_feishu_settings.py",
+      "source_sha256": "646003c8d10a14bbbae30a891cafa305eb2fc9dcbfa95e30fd3be8610f50d02c",
+      "sha256": "646003c8d10a14bbbae30a891cafa305eb2fc9dcbfa95e30fd3be8610f50d02c",
+      "bytes": 6330
+    },
+    {
+      "path": "scrm_handoff_actions.py",
+      "source_sha256": "919835e6e29cc4ae93e35742280ad9e3353563c4e9dc28d04491629fa206c68c",
+      "sha256": "919835e6e29cc4ae93e35742280ad9e3353563c4e9dc28d04491629fa206c68c",
+      "bytes": 3752
+    },
+    {
+      "path": "scrm_high_intent_adapters.py",
+      "source_sha256": "a2a3f7fd980acc42238471c43c4fb0485f501f43a0849f5723eb38ddf6841ef1",
+      "sha256": "a2a3f7fd980acc42238471c43c4fb0485f501f43a0849f5723eb38ddf6841ef1",
+      "bytes": 50972
+    },
+    {
+      "path": "scrm_image_understanding.py",
+      "source_sha256": "40a4a6fa757b31b904f4039935234f47716396264b99b5341f27faeb420a4784",
+      "sha256": "40a4a6fa757b31b904f4039935234f47716396264b99b5341f27faeb420a4784",
+      "bytes": 11277
+    },
+    {
+      "path": "scrm_instance_runtime.py",
+      "source_sha256": "3e53a7ad7e000bd154e34a6e71af3fe8267beb23e47ebc4aef4ea6f2cfb8e376",
+      "sha256": "3e53a7ad7e000bd154e34a6e71af3fe8267beb23e47ebc4aef4ea6f2cfb8e376",
+      "bytes": 15993
+    },
+    {
+      "path": "scrm_launcher.py",
+      "source_sha256": "dd182667fefcba92bcb3d08338df82c98181e3f3a6202b297c23ee43f7375445",
+      "sha256": "dd182667fefcba92bcb3d08338df82c98181e3f3a6202b297c23ee43f7375445",
+      "bytes": 5193
+    },
+    {
+      "path": "scrm_legacy_migration.py",
+      "source_sha256": "62a6109bb877f77178de53695fb941d730c2f3854fdb5e826c8447ca46d21f16",
+      "sha256": "62a6109bb877f77178de53695fb941d730c2f3854fdb5e826c8447ca46d21f16",
+      "bytes": 6748
+    },
+    {
+      "path": "scrm_lifecycle.py",
+      "source_sha256": "da3632aa6c35cec15cdd1fcbb643ee835ad24c4fe3e4353f03344f5d745ac1f1",
+      "sha256": "da3632aa6c35cec15cdd1fcbb643ee835ad24c4fe3e4353f03344f5d745ac1f1",
+      "bytes": 63468
+    },
+    {
+      "path": "scrm_local_secrets.py",
+      "source_sha256": "3716ea57929e6cff16db775831fe89ce4af1f07c646e12555d78b1f06b580034",
+      "sha256": "3716ea57929e6cff16db775831fe89ce4af1f07c646e12555d78b1f06b580034",
+      "bytes": 6253
+    },
+    {
+      "path": "scrm_monitor_metrics.py",
+      "source_sha256": "c6010e14afb34f349f9e76f811f63c4289ba901b7965d5b2508e5a26e3dd2ba4",
+      "sha256": "c6010e14afb34f349f9e76f811f63c4289ba901b7965d5b2508e5a26e3dd2ba4",
+      "bytes": 11333
+    },
+    {
+      "path": "scrm_multi_tenant_runtime.py",
+      "source_sha256": "c4561dcdfc401be93634f97e42304403247371c69029049035f3552886d0186d",
+      "sha256": "c4561dcdfc401be93634f97e42304403247371c69029049035f3552886d0186d",
+      "bytes": 3683
+    },
+    {
+      "path": "scrm_operations.py",
+      "source_sha256": "eccc7117514fa45c20ee3045d9588a5777f2eca7768fec91c93a7c0683abe1ee",
+      "sha256": "eccc7117514fa45c20ee3045d9588a5777f2eca7768fec91c93a7c0683abe1ee",
+      "bytes": 23671
+    },
+    {
+      "path": "scrm_operations_ui.py",
+      "source_sha256": "433ef981d8320681f0dba14ba7c3f602da2b4b3412cdf8458981ee37c23a2084",
+      "sha256": "433ef981d8320681f0dba14ba7c3f602da2b4b3412cdf8458981ee37c23a2084",
+      "bytes": 28184
+    },
+    {
+      "path": "scrm_personal_events.py",
+      "source_sha256": "8770615c5310894f9e2be478bf719720cd79ebd90be8ac24168ecc73afe94252",
+      "sha256": "8770615c5310894f9e2be478bf719720cd79ebd90be8ac24168ecc73afe94252",
+      "bytes": 5341
+    },
+    {
+      "path": "scrm_personal_wechat.py",
+      "source_sha256": "82fce618346b88c770f3bf5e5b2fc49e33d501061acf198960a8deb958644fee",
+      "sha256": "82fce618346b88c770f3bf5e5b2fc49e33d501061acf198960a8deb958644fee",
+      "bytes": 6683
+    },
+    {
+      "path": "scrm_pick_bridge.py",
+      "source_sha256": "cff6cf07959e627628661c6dd9d7e39fb08793b16d7b25a624bd171cb44c18de",
+      "sha256": "cff6cf07959e627628661c6dd9d7e39fb08793b16d7b25a624bd171cb44c18de",
+      "bytes": 38332
+    },
+    {
+      "path": "scrm_pick_workbench.py",
+      "source_sha256": "a9cdca57f8ce87aefde2c4880d9e6d939426f6048a85f9d37e63b0376ab6297b",
+      "sha256": "a9cdca57f8ce87aefde2c4880d9e6d939426f6048a85f9d37e63b0376ab6297b",
+      "bytes": 14432
+    },
+    {
+      "path": "scrm_pick_workflow.py",
+      "source_sha256": "cfa5264262acaf6f8dda7714c1bbf7aea9aeb028aa238d1acd58aff7cf33754f",
+      "sha256": "cfa5264262acaf6f8dda7714c1bbf7aea9aeb028aa238d1acd58aff7cf33754f",
+      "bytes": 27910
+    },
+    {
+      "path": "scrm_private_notifications.py",
+      "source_sha256": "010e32a9fd0a3a5a2b04b55770288c93f84d858126db17032bf7ed00ce9c71b2",
+      "sha256": "010e32a9fd0a3a5a2b04b55770288c93f84d858126db17032bf7ed00ce9c71b2",
+      "bytes": 22263
+    },
+    {
+      "path": "scrm_proactive_pipeline.py",
+      "source_sha256": "11282422a5d902f0d6d68be46bdedb20576af73928ad68ed3ff9155ff0fca6fc",
+      "sha256": "11282422a5d902f0d6d68be46bdedb20576af73928ad68ed3ff9155ff0fca6fc",
+      "bytes": 70098
+    },
+    {
+      "path": "scrm_registry_cli.py",
+      "source_sha256": "c9849508e0fc9a3053cfd7c989a1e62f8e0f4d96b610a70f5940e94f97bf7210",
+      "sha256": "c9849508e0fc9a3053cfd7c989a1e62f8e0f4d96b610a70f5940e94f97bf7210",
+      "bytes": 12655
+    },
+    {
+      "path": "scrm_remote_smart_pick.py",
+      "source_sha256": "56abe27e87f95809ed47c874a291d5d7f0a52617fd641e0325dc0dd6d5f23a94",
+      "sha256": "56abe27e87f95809ed47c874a291d5d7f0a52617fd641e0325dc0dd6d5f23a94",
+      "bytes": 7655
+    },
+    {
+      "path": "scrm_runtime_auth.py",
+      "source_sha256": "db77acf313df12ad9dc47f7f38870f48f7b6df0d62cb87788387456797c96e76",
+      "sha256": "db77acf313df12ad9dc47f7f38870f48f7b6df0d62cb87788387456797c96e76",
+      "bytes": 22327
+    },
+    {
+      "path": "scrm_runtime_server.py",
+      "source_sha256": "9f164c3996fd26caab06aff0891c21cb28b3df3205a462d882ceec0d3b961d1a",
+      "sha256": "9f164c3996fd26caab06aff0891c21cb28b3df3205a462d882ceec0d3b961d1a",
+      "bytes": 8806
+    },
+    {
+      "path": "scrm_shared_v0_router.py",
+      "source_sha256": "3f3b4fecf358fa284d55d709b5002313825203d40a35147589f9897002f6f056",
+      "sha256": "3f3b4fecf358fa284d55d709b5002313825203d40a35147589f9897002f6f056",
+      "bytes": 8683
+    },
+    {
+      "path": "scrm_updater.py",
+      "source_sha256": "98ef990bd48e2a5e5cc7399a6efabb112d033814314729d529a1f0e5a64ac609",
+      "sha256": "98ef990bd48e2a5e5cc7399a6efabb112d033814314729d529a1f0e5a64ac609",
+      "bytes": 12506
+    },
+    {
+      "path": "scrm_vision_limits.py",
+      "source_sha256": "5c04044d4967e06cd9c243dc1221519b9b30eb21f78db6e83f87d4f613b94809",
+      "sha256": "5c04044d4967e06cd9c243dc1221519b9b30eb21f78db6e83f87d4f613b94809",
+      "bytes": 4161
+    },
+    {
+      "path": "scrm_weling_clients.py",
+      "source_sha256": "165402a108c08745d0961d69e4bd00a5add7f72a4a7b956243a94a226ada6aab",
+      "sha256": "165402a108c08745d0961d69e4bd00a5add7f72a4a7b956243a94a226ada6aab",
+      "bytes": 4410
+    },
+    {
+      "path": "smart_pick_agent.py",
+      "source_sha256": "c24ba84158035204e7d026da8abf50862daa91e9636c3a7c35f33de707d31c64",
+      "sha256": "c24ba84158035204e7d026da8abf50862daa91e9636c3a7c35f33de707d31c64",
+      "bytes": 13738
+    },
+    {
+      "path": "source-debug-config.example.json",
+      "source_sha256": "db1f512fc5558194edb15147d63dbebc9755b0b1da12fe7247dd8ff92a9e38a2",
+      "sha256": "92f20dde3ca2c0a5626d37810dbfe3e5799b882798b0b09ae529d46038a65d83",
+      "bytes": 1178,
+      "adjustment": "Explicit runtime 18100; clear deployment-specific Feishu/share identifiers"
+    },
+    {
+      "path": "wecom_customer_service_demo.py",
+      "source_sha256": "02288315e1dfe12b70731d187ba2067806bd3b53dbf56364ef65840099421ecb",
+      "sha256": "02288315e1dfe12b70731d187ba2067806bd3b53dbf56364ef65840099421ecb",
+      "bytes": 1272266
+    },
+    {
+      "path": "ai_customer_service/app/test_console.html",
+      "source_sha256": "adc3bc6ee8a593baa85a4e46b1f3f59063e9ee94f8284a7b5c433677a624dff9",
+      "sha256": "adc3bc6ee8a593baa85a4e46b1f3f59063e9ee94f8284a7b5c433677a624dff9",
+      "bytes": 109255
+    }
+  ],
+  "excluded_tracked": [
+    ".cursor/rules/00-project-workflow.mdc",
+    ".cursor/rules/agent-collaboration.mdc",
+    ".cursor/rules/python-runtime.mdc",
+    ".cursor/rules/release.mdc",
+    ".cursor/rules/security-data.mdc",
+    ".cursor/rules/tests.mdc",
+    ".cursor/skills/scrm-development/SKILL.md",
+    ".deploy-handoff-events/open_runtime_deploy_terminal.ps1",
+    ".deploy-handoff-events/restart_scrm_with_existing_environment.ps1",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/workflows/ci.yml",
+    "008-result.md",
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "Dify客服回放评测闭环.md",
+    "Dify配置_交接说明_20260714.md",
+    "PROJECT_HANDOFF.md",
+    "PROJECT_INDEX.md",
+    "PROJECT_PROGRESS.md",
+    "PROJECT_THREADS.md",
+    "README-源码包.md",
+    "README.md",
+    "SCRM_接手说明_20260714.md",
+    "SOURCE-MANIFEST.json",
+    "SOURCE-VALIDATION.md",
+    "ai_customer_service/scripts/runtime_batch_eval.py",
+    "ai_customer_service/tests/test_broadcast_settings.py",
+    "ai_customer_service/tests/test_broadcast_settings_ui.py",
+    "ai_customer_service/tests/test_handoff_draft_ui.py",
+    "ai_customer_service/tests/test_handoff_events.py",
+    "ai_customer_service/tests/test_knowledge_answer_validation.py",
+    "ai_customer_service/tests/test_knowledge_broadcast.py",
+    "ai_customer_service/tests/test_knowledge_retrieval.py",
+    "ai_customer_service/tests/test_knowledge_review_ui.py",
+    "ai_customer_service/tests/test_knowledge_versions.py",
+    "ai_customer_service/tests/test_langfuse_observability.py",
+    "ai_customer_service/tests/test_model_json_mode.py",
+    "ai_customer_service/tests/test_pick_routing.py",
+    "ai_customer_service/tests/test_quality_observations.py",
+    "ai_customer_service/tests/test_runtime.py",
+    "ai_customer_service/tests/test_support_drafts.py",
+    "ai_customer_service/tests/test_weknora_client.py",
+    "ai_customer_service/weknora/smoke_publication.py",
+    "ai_customer_service/weknora/test_bootstrap_demo.py",
+    "ai_customer_service/weknora/test_prepare_migration.py",
+    "ai_customer_service/weknora/test_setup.py",
+    "ai_customer_service/weknora/test_smoke_publication.py",
+    "ai_customer_service/weknora/test_verify_answers.py",
+    "ai_customer_service/weknora/verify_answers.py",
+    "docs/project-notes/Dify固定JSON输出节点Prompt.md",
+    "docs/project-notes/会话整理.md",
+    "docs/project-notes/商家端OpenClaw智能经营Agent项目说明.md",
+    "docs/project-notes/商户履约风险AI评估项目说明.md",
+    "docs/project-notes/微信智能客服项目梳理.md",
+    "docs/project-notes/微灵主动加人拉群PRD.md",
+    "docs/project-notes/微灵接入Dify智能客服说明.md",
+    "docs/research/codex-efficiency-skills.md",
+    "open_scrm_dashboard.bat",
+    "open_scrm_log.bat",
+    "restart_scrm.bat",
+    "scripts/dify_回答质量测试.py",
+    "scripts/replay_conversations_for_dify.py",
+    "scripts/replay_conversations_for_runtime.py",
+    "scripts/smoke_cloud_sync_roundtrip.py",
+    "scripts/verify_cloud_sync_authenticated.py",
+    "scripts/verify_scrm_admin_restart.sh",
+    "scrm_admin/tests/__init__.py",
+    "scrm_admin/tests/test_admin.py",
+    "scrm_admin/tests/test_badcase_feishu.py",
+    "scrm_admin/tests/test_badcases.py",
+    "scrm_admin/tests/test_client_auth.py",
+    "scrm_admin/tests/test_handoff_cards.py",
+    "start_scrm.bat",
+    "stop_scrm.bat",
+    "test_configure_private_pick.py",
+    "test_daily_badcase_sync.py",
+    "test_instance_registry.py",
+    "test_local_ai_runtime.py",
+    "test_personal_manager_integration.py",
+    "test_personal_workbench.py",
+    "test_quality_analysis.py",
+    "test_replay_conversation_turns.py",
+    "test_scrm_1_0_53_runtime_e2e.py",
+    "test_scrm_account_manager.py",
+    "test_scrm_binding_isolation.py",
+    "test_scrm_binding_router.py",
+    "test_scrm_channel_continuity.py",
+    "test_scrm_channel_runtime.py",
+    "test_scrm_client_identity.py",
+    "test_scrm_cloud_sync.py",
+    "test_scrm_contact_guard.py",
+    "test_scrm_contact_recovery.py",
+    "test_scrm_contact_routing.py",
+    "test_scrm_customer_ownership.py",
+    "test_scrm_customer_ownership_runtime.py",
+    "test_scrm_duplicate_uid_projection.py",
+    "test_scrm_excel_export.py",
+    "test_scrm_feishu_handoff_link.py",
+    "test_scrm_feishu_settings.py",
+    "test_scrm_group_merchant_at.py",
+    "test_scrm_handoff_actions.py",
+    "test_scrm_high_intent_adapters.py",
+    "test_scrm_image_understanding.py",
+    "test_scrm_instance_runtime.py",
+    "test_scrm_legacy_migration.py",
+    "test_scrm_lifecycle.py",
+    "test_scrm_lifecycle_decoupling.py",
+    "test_scrm_local_auth.py",
+    "test_scrm_local_secrets.py",
+    "test_scrm_message_media.py",
+    "test_scrm_monitor_metrics.py",
+    "test_scrm_multi_tenant_runtime.py",
+    "test_scrm_multi_tenant_tools.py",
+    "test_scrm_operations.py",
+    "test_scrm_operations_runtime.py",
+    "test_scrm_operations_ui.py",
+    "test_scrm_outbound_echo.py",
+    "test_scrm_packaged_startup.py",
+    "test_scrm_personal_events.py",
+    "test_scrm_personal_wechat.py",
+    "test_scrm_pick_bridge.py",
+    "test_scrm_pick_workflow.py",
+    "test_scrm_private_identity.py",
+    "test_scrm_private_notifications.py",
+    "test_scrm_proactive_actions.py",
+    "test_scrm_proactive_pipeline.py",
+    "test_scrm_production_ai_compat.py",
+    "test_scrm_remote_smart_pick.py",
+    "test_scrm_runtime_env_export.py",
+    "test_scrm_share_update.py",
+    "test_scrm_shared_manager.py",
+    "test_scrm_shared_v0_router.py",
+    "test_scrm_support_draft.py",
+    "test_scrm_test_contact_binding.py",
+    "test_scrm_test_support.py",
+    "test_scrm_updater.py",
+    "test_smart_pick_agent.py",
+    "test_wecom_customer_service_ui.py",
+    "test_weiling_bundle.py",
+    "theb20-progress.md",
+    "打开个人微信工作台.cmd",
+    "打开企微微信接续管理器.cmd",
+    "智能客服私聊Workflow_固定JSON.yml"
+  ],
+  "excluded_untracked": "All except scrm_desktop_notifications.py and docs/windows-desktop-notifications.md; no git, data, env secrets, logs, builds, archives, binaries, tests",
+  "python_ast_errors": [],
+  "missing_source_local_modules": [],
+  "python_files": 99,
+  "copied_bytes": 3501982,
+  "isolated_startup": {
+    "passed": true,
+    "notification_ui": true,
+    "outgoing_messages": 0,
+    "real_runtime_called": false
+  }
+}

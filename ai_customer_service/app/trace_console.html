@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trace 执行详情 · AI 客服</title>
+  <style>
+    :root { color-scheme: light; --bg:#f4f6f8; --surface:#fff; --border:#dce3e8; --text:#18242d; --muted:#687783; --accent:#176b52; --danger:#a73532; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; color:var(--text); background:var(--bg); font:14px/1.65 "Microsoft YaHei","Segoe UI",sans-serif; }
+    button,a { font:inherit; }
+    a { color:var(--accent); text-underline-offset:3px; }
+    button,.button { display:inline-block; padding:7px 13px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text); cursor:pointer; text-decoration:none; }
+    button:hover,.button:hover { background:#eef3f1; }
+    button:disabled { opacity:.55; cursor:wait; }
+    :focus-visible { outline:3px solid #9dcbb8; outline-offset:3px; }
+    header { border-bottom:1px solid var(--border); background:var(--surface); }
+    .header-inner,main { max-width:1320px; margin:auto; padding:22px 28px; }
+    .header-inner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
+    h1 { font-size:23px; margin:0; }
+    h2 { font-size:17px; margin:0 0 14px; }
+    h3 { font-size:15px; margin:0; }
+    p { margin:0; }
+    .muted,.subline { color:var(--muted); }
+    .subline { margin-top:4px; font-size:12px; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .notice { margin-bottom:18px; padding:12px 16px; border:1px solid #c7dbd1; border-radius:8px; background:#eff7f3; color:var(--accent); white-space:pre-wrap; overflow-wrap:anywhere; }
+    .notice.error { background:#fff2f0; border-color:#e4bbb5; color:var(--danger); }
+    .trace-id { display:block; overflow-wrap:anywhere; font-size:12px; margin:0 0 16px; color:var(--muted); }
+    .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+    .metric,.panel { background:var(--surface); border:1px solid var(--border); border-radius:8px; }
+    .metric { padding:15px 18px; }
+    .metric span { color:var(--muted); font-size:12px; display:block; }
+    .metric strong { font-size:20px; display:block; margin-top:3px; overflow-wrap:anywhere; }
+    .panel { padding:20px; margin-bottom:18px; }
+    .overview { display:grid; grid-template-columns:1fr 1.3fr; gap:18px; }
+    .overview .panel { min-width:0; }
+    .prose { white-space:pre-wrap; overflow-wrap:anywhere; }
+    .metadata { display:flex; flex-wrap:wrap; gap:6px 24px; margin-top:16px; color:var(--muted); font-size:12px; }
+    .reason { padding-top:14px; margin-top:14px; border-top:1px solid var(--border); }
+    .section-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:14px; }
+    .section-head h2 { margin:0; }
+    .section-note { font-size:12px; color:var(--muted); }
+    .nodes { display:grid; gap:10px; }
+    .node { border:1px solid var(--border); border-radius:7px; padding:14px 16px; }
+    .node.failed { border-left:4px solid #c1574c; background:#fffafa; }
+    .node-head { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; }
+    .node-number { display:inline-flex; justify-content:center; align-items:center; min-width:25px; height:25px; border-radius:50%; background:#edf2ef; color:var(--accent); font-size:12px; }
+    .node-name { flex:1; min-width:160px; }
+    .technical { color:var(--muted); font-size:12px; font-weight:400; margin-left:8px; }
+    .pill { display:inline-block; font-size:12px; padding:2px 8px; border-radius:12px; color:var(--accent); background:#eaf4ee; }
+    .pill.failed { color:var(--danger); background:#ffede9; }
+    .pill.running { color:#825e1c; background:#fff5d9; }
+    .duration { font-variant-numeric:tabular-nums; min-width:68px; text-align:right; }
+    .bar { height:4px; background:#edf1f3; border-radius:2px; margin:12px 0 8px; overflow:hidden; }
+    .bar span { display:block; height:100%; background:#80b29e; }
+    .node-note { color:var(--muted); white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; }
+    .node-error { margin-top:8px; color:var(--danger); white-space:pre-wrap; overflow-wrap:anywhere; }
+    .json-group { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    details { border:1px solid var(--border); border-radius:6px; margin-top:10px; overflow:hidden; }
+    .json-group details { flex:1 1 220px; min-width:0; margin:0; }
+    summary { padding:8px 12px; cursor:pointer; background:#f7f9fa; color:var(--muted); font-size:12px; }
+    pre { margin:0; padding:14px; white-space:pre-wrap; overflow-wrap:anywhere; max-height:480px; overflow:auto; font:12px/1.6 Consolas,monospace; }
+    .documents { display:grid; gap:12px; }
+    .document { border:1px solid var(--border); border-radius:7px; padding:16px; min-width:0; }
+    .document h3 { overflow-wrap:anywhere; }
+    .doc-meta { margin:7px 0 12px; color:var(--muted); font-size:12px; overflow-wrap:anywhere; white-space:pre-wrap; }
+    .doc-origins { margin:10px 0 12px; padding:10px 12px; border-left:3px solid #80b29e; background:#f7faf8; font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .document .prose { max-height:340px; overflow:auto; border-top:1px solid var(--border); padding-top:12px; }
+    .evidence-images { margin-top:14px; border-top:1px solid var(--border); padding-top:12px; }
+    .image-heading { color:var(--muted); font-size:12px; margin-bottom:10px; }
+    .image-preview { margin:0 0 12px; padding:12px; border:1px solid var(--border); border-radius:6px; background:#fafbfc; }
+    .image-preview:last-child { margin-bottom:0; }
+    .image-preview figcaption { font-size:13px; margin-bottom:8px; overflow-wrap:anywhere; }
+    .image-link { display:block; width:fit-content; max-width:100%; }
+    .image-link img { display:block; max-width:100%; max-height:420px; object-fit:contain; }
+    .image-link span { display:block; font-size:12px; margin-top:8px; }
+    .image-status { color:var(--muted); font-size:12px; }
+    .image-status.failed { color:var(--danger); }
+    .document-assets { margin-top:14px; border-top:1px solid var(--border); padding-top:12px; }
+    .asset-row { margin-top:8px; padding:10px 12px; border:1px solid var(--border); border-radius:6px; background:#fafbfc; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .asset-meta,.asset-location { margin-top:4px; font-size:12px; color:var(--muted); }
+    .asset-state.failed { color:var(--danger); }
+    .feedback-overview { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    .feedback-item { min-width:0; padding:11px 12px; border:1px solid var(--border); border-radius:6px; background:#fafbfc; }
+    .feedback-item-label { color:var(--muted); font-size:12px; }
+    .feedback-item-value { display:block; margin-top:2px; overflow-wrap:anywhere; }
+    .feedback-block { margin-top:14px; padding-top:14px; border-top:1px solid var(--border); }
+    .feedback-block-title { margin-bottom:7px; color:var(--muted); font-size:12px; }
+    .feedback-content { white-space:pre-wrap; overflow-wrap:anywhere; }
+    .feedback-note { margin-top:14px; padding:10px 12px; border-left:3px solid #d4a44f; background:#fff8e8; color:#754b00; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .feedback-events { display:grid; gap:8px; }
+    .feedback-event { padding:11px 12px; border:1px solid var(--border); border-radius:6px; background:#fafbfc; }
+    .feedback-event-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+    .feedback-event-time { color:var(--muted); font-size:12px; white-space:nowrap; }
+    .feedback-event-meta { margin-top:5px; color:var(--muted); font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .feedback-list { margin:0; padding-left:20px; overflow-wrap:anywhere; }
+    .feedback-list li + li { margin-top:3px; }
+    .empty { color:var(--muted); padding:18px 0; }
+    footer { color:var(--muted); font-size:12px; padding-bottom:20px; }
+    @media(max-width:760px) { .header-inner,main { padding:18px 16px; } .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .overview { grid-template-columns:1fr; gap:0; } .panel { padding:16px; } .node-name { min-width:120px; } .section-head { align-items:flex-start; flex-direction:column; gap:4px; } }
+    .title-row { display:flex; align-items:center; gap:14px; }
+    .button.version-switch { background:#fff0d6; border-color:#d4a44f; color:#754b00; font-size:12px; font-weight:600; white-space:nowrap; padding:5px 12px; }
+    .button.version-switch:hover { background:#ffe2ad; border-color:#bb8628; }
+    .trace-embedded .header-inner { padding:10px 20px; justify-content:flex-end; }
+    .trace-embedded .header-inner > div,.trace-embedded header nav > a:not(#rawLink) { display:none; }
+    .trace-embedded main { padding:18px 20px; }
+  </style>
+</head>
+<body>
+  <header><div class="header-inner">
+    <div><div class="title-row"><h1>Trace 执行详情</h1><a id="versionSwitch" class="button version-switch" href="/traces/legacy" aria-label="切换旧版 Trace">切换旧版</a></div><p class="subline">合并理解与决策流程 · 查看实际工作流出口、节点耗时和知识依据</p></div>
+    <nav class="actions" aria-label="Trace 操作">
+      <a class="button" href="/flow">流程工作台</a>
+      <a id="listLink" class="button" href="/traces">Trace 记录</a>
+      <a id="backLink" class="button" href="/test">返回测试台</a>
+      <a id="rawLink" class="button" target="_blank" rel="noopener" hidden>查看原始 JSON</a>
+      <button id="refreshButton" type="button">刷新记录</button>
+    </nav>
+  </div></header>
+  <main>
+    <div id="notice" class="notice" role="status" aria-live="polite">正在读取执行记录…</div>
+    <div id="content" hidden>
+      <code id="traceId" class="trace-id"></code>
+      <section class="metrics" aria-label="执行概览">
+        <div class="metric"><span>执行状态</span><strong id="traceStatus">—</strong></div>
+        <div class="metric"><span>最终动作</span><strong id="finalAction">—</strong></div>
+        <div class="metric"><span id="durationLabel">总耗时</span><strong id="totalDuration">—</strong></div>
+        <div class="metric"><span>执行节点 / 检索证据</span><strong id="counts">—</strong></div>
+      </section>
+      <div class="overview">
+        <section class="panel" aria-labelledby="questionTitle"><h2 id="questionTitle">用户问题</h2><p id="question" class="prose"></p><div id="requestMeta" class="metadata"></div></section>
+        <section class="panel" aria-labelledby="answerTitle"><h2 id="answerTitle">AI 生成回复</h2><p id="answer" class="prose"></p><p id="reason" class="prose reason muted"></p><div id="answerMeta" class="metadata"></div></section>
+      </div>
+      <section class="panel" aria-labelledby="replyFeedbackTitle">
+        <div class="section-head"><h2 id="replyFeedbackTitle">最终处理结果</h2><span class="section-note">工作台处理与发送反馈；渠道回显不代表客户已读</span></div>
+        <div id="replyFeedback"></div>
+      </section>
+      <section id="mcpAskPanel" class="panel" aria-labelledby="mcpAskTitle" hidden>
+        <div class="section-head"><h2 id="mcpAskTitle">MCP ask 调用</h2><span class="section-note">远端问答与本地模型校验分别记录；草稿保留不代表最终已发布</span></div>
+        <div id="mcpAsk" class="documents"></div>
+      </section>
+      <section id="inputImagesPanel" class="panel" aria-labelledby="inputImagesTitle" hidden>
+        <div class="section-head"><h2 id="inputImagesTitle">用户输入图片</h2><span class="section-note">本机原图安全引用；MCP ask按已声明的图片契约发送原图，Trace不保存图片字节，历史记录保持原样</span></div>
+        <div id="inputImages" class="documents"></div>
+      </section>
+      <section class="panel" aria-labelledby="nodesTitle">
+        <div class="section-head"><h2 id="nodesTitle">执行过程</h2><span class="section-note">按实际顺序展示；输入数据是完整执行状态，模型只接收白名单，详见实际模型消息</span></div>
+        <div id="nodes" class="nodes"></div>
+      </section>
+      <section class="panel" aria-labelledby="evidenceTitle">
+        <div class="section-head"><h2 id="evidenceTitle">检索证据</h2><span class="section-note">展示最后一次检索后的证据集合；命中不代表答案已通过校验</span></div>
+        <div id="evidence" class="documents"></div>
+      </section>
+      <section class="panel" aria-labelledby="rawTitle"><h2 id="rawTitle">原始记录</h2><p class="section-note">完整请求、响应及错误在下方按需展开。</p><div id="rawDetails"></div></section>
+    </div>
+    <footer>此页仅读取已保存的 Trace，不重新调用模型或知识库，不发送客户消息。</footer>
+  </main>
+  <script>
+    "use strict";
+    if (new URLSearchParams(location.search).get("embed") === "1" && window.self !== window.top) {
+      document.documentElement.classList.add("trace-embedded");
+    }
+    const $ = id => document.getElementById(id);
+    const nodeLabels = {load_context:"加载上下文", input_guard:"输入过滤", understand_and_decide:"理解与处理判断", mcp_ask:"MCP 问答", query_planner:"规划检索问题", retrieval:"检索知识", retrieval_grader:"评估知识是否充分", answer_generator:"生成回答", answer_verifier:"校验回答", finalize:"整理最终结果"};
+    const workflowLabels = Object.freeze({ask:"MCP 检索与生成", direct:"直接生成回答", rag:"检索知识后回答", stop:"结束本轮处理"});
+    const decisionSourceLabels = Object.freeze({fixed:"固定规则", model:"模型判断"});
+    const actionLabels = {reply:"回复", clarify:"追问", transfer:"转人工", reject:"拒绝", no_reply:"无需回复"};
+    const statusLabels = {running:"运行中", completed:"已完成", failed:"失败"};
+    const feedbackAdoptionLabels = Object.freeze({pending:"工作台接收", approved_unchanged:"原样采用", approved_edited:"修改后采用", manual_reply:"人工输入", rejected:"驳回", auto_send:"自动发送"});
+    const feedbackSendStatusLabels = Object.freeze({not_sent:"未发送", sending:"发送中", api_accepted:"接口已接受", echo_confirmed:"渠道回显确认", failed:"失败", partial:"部分成功", unknown:"结果未知", simulated:"模拟"});
+    const feedbackEventLabels = Object.freeze({received:"工作台接收", decision:"工作台处理", send_result:"发送结果", channel_echo:"渠道回显"});
+    let loading = false;
+
+    function element(tag, text, className = "") {
+      const node = document.createElement(tag);
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      if (className) node.className = className;
+      return node;
+    }
+    function object(value) { return value && typeof value === "object" && !Array.isArray(value) ? value : {}; }
+    function formatDuration(value) {
+      if (value === null || value === undefined || !Number.isFinite(Number(value))) return "未记录";
+      const ms = Math.max(0, Number(value));
+      return ms < 1000 ? Math.round(ms) + " 毫秒" : (ms / 1000).toFixed(ms < 10000 ? 2 : 1) + " 秒";
+    }
+    function formatTime(value) { const date = value ? new Date(value) : null; return date && !Number.isNaN(date.getTime()) ? date.toLocaleString("zh-CN", {hour12:false}) : "未记录"; }
+    function printable(value) {
+      const safe = (_key, item) => typeof item === "string" ? askText(item) : item;
+      return typeof value === "string" ? askText(value) : JSON.stringify(value, safe, 2) ?? "无";
+    }
+    function addMeta(target, label, value) { if (value !== undefined && value !== null && value !== "") target.append(element("span", label + "：" + value)); }
+    function jsonDetails(title, value) {
+      const details = element("details");
+      details.append(element("summary", title));
+      details.addEventListener("toggle", () => {
+        if (details.open && !details.querySelector("pre")) details.append(element("pre", printable(value)));
+      });
+      return details;
+    }
+    function collectEvidence(trace, nodes) {
+      let docs = null;
+      for (const node of nodes) {
+        const output = object(node.output_json);
+        if (Array.isArray(output.retrieved_documents)) docs = output.retrieved_documents;
+      }
+      if (docs === null) {
+        for (const node of nodes) {
+          const input = object(node.input_json);
+          if (Array.isArray(input.retrieved_documents)) docs = input.retrieved_documents;
+        }
+      }
+      if (docs === null) docs = Array.isArray(object(trace.response_json).evidence) ? trace.response_json.evidence : [];
+      const seen = new Set();
+      return docs.filter(doc => {
+        if (!doc || typeof doc !== "object") return false;
+        const key = JSON.stringify([doc.backend, doc.document_id, doc.chunk_id, doc.content]);
+        if (seen.has(key)) return false;
+        seen.add(key); return true;
+      });
+    }
+    async function evidenceContentHash(content) {
+      const digest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(content));
+      return Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, "0")).join("");
+    }
+    async function collectEvidenceOrigins(docs, nodes) {
+      const identity = (doc, digest) => JSON.stringify([doc.backend, doc.document_id, doc.chunk_id, digest]);
+      const sources = new Map(), origins = new Map();
+      // Use recorded provenance only; older nodes may be the last available snapshot.
+      for (const node of nodes) {
+        for (const state of [object(node.input_json), object(node.output_json)]) {
+          if (!Array.isArray(state.retrieval_evidence_sources)) continue;
+          for (const value of state.retrieval_evidence_sources) {
+            const source = object(value);
+            if (!/^[a-f0-9]{64}$/.test(source.content_sha256) || !Array.isArray(source.queries)) continue;
+            const key = identity(source, source.content_sha256);
+            const entry = sources.get(key) || {queries:[], seen:new Set()};
+            for (const value of source.queries) {
+              const query = object(value);
+              if (typeof query.query !== "string" || typeof query.branch !== "string"
+                || !Number.isInteger(query.round) || query.round < 0 || !Number.isInteger(query.branch_index)) continue;
+              const saved = {query:query.query, round:query.round, branch:query.branch, branch_index:query.branch_index};
+              const queryKey = JSON.stringify(saved);
+              if (entry.seen.has(queryKey)) continue;
+              entry.seen.add(queryKey); entry.queries.push(saved);
+            }
+            sources.set(key, entry);
+          }
+        }
+      }
+      if (!sources.size) return origins;
+      if (!globalThis.crypto?.subtle) { origins.hashUnavailable = true; return origins; }
+      for (const doc of docs) {
+        if (typeof doc.content !== "string") continue;
+        try {
+          const entry = sources.get(identity(doc, await evidenceContentHash(doc.content)));
+          if (entry?.queries.length) origins.set(doc, entry.queries);
+        } catch (_) { origins.hashUnavailable = true; }
+      }
+      return origins;
+    }
+    function count(value) { return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0; }
+    function cleanupCounts(value) {
+      const cleanup = object(value);
+      const reasons = Array.isArray(cleanup.image_skip_reasons) ? cleanup.image_skip_reasons : [];
+      const skipped = reasons.reduce((total, reason) => total + (typeof object(reason).count === "number" ? count(reason.count) : 1), 0);
+      return {history: (cleanup.input_history_count ?? "未记录") + " → " + (cleanup.effective_history_count ?? "未记录"),
+        skipped, reasonCount: reasons.length};
+    }
+    function projectionCounts(value) {
+      const counts = {calls: 0, kept: 0, excluded: 0, unknown: 0};
+      for (const entries of Object.values(object(value))) {
+        if (!Array.isArray(entries)) continue;
+        for (const entry of entries) {
+          if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
+          counts.calls += 1;
+          for (const stats of Object.values(object(entry.objects))) {
+            counts.kept += count(object(stats).kept_fields);
+            counts.excluded += count(object(stats).excluded_fields);
+            counts.unknown += count(object(stats).unknown_fields);
+          }
+        }
+      }
+      return counts;
+    }
+    function projectionSummary(value) {
+      const counts = projectionCounts(value);
+      return counts.calls + " 次投影 · 保留 " + counts.kept + " / 排除 " + counts.excluded + " / 未知 " + counts.unknown + " 字段（仅 Trace）";
+    }
+    function nodeSummary(node) {
+      const out = object(node.output_json);
+      const pieces = [];
+      if (node.node_name === "mcp_ask") {
+        const request = object(out.mcp_ask_request), result = object(out.mcp_ask_result);
+        return ["MCP 工具：" + askText(result.tool || "ask") + " · 状态：" + askText(result.status || "未记录") + " · " + formatDuration(result.duration_ms),
+          "实际 ask 问题：" + askText(request.question || "未记录"),
+          "正文证据：" + askEvidenceStatus(result.evidence_status),
+          "远端答案：" + askText(result.answer || "未记录").slice(0, 240),
+          "候选草稿：" + askText(out.draft_answer || "未记录").slice(0, 240),
+          ...(result.error ? ["失败：" + askText(result.error_type || "") + " · " + askText(result.error)] : []),
+          "远端检索与生成不计为本地模型HTTP调用。"].join("\n");
+      }
+      const cleanup = object(out.context_cleanup);
+      if (Object.keys(cleanup).length) {
+        const totals = cleanupCounts(cleanup);
+        pieces.push("上下文清理：历史 " + totals.history + " 条 · 去重 " + count(cleanup.duplicates_removed)
+          + " · 内部状态 " + count(cleanup.internal_states_removed) + " · 事件 " + count(cleanup.events_removed)
+          + " · 身份冲突 " + count(cleanup.identity_conflicts) + " · 部分重叠保留 " + count(cleanup.partial_overlaps));
+        pieces.push("图片跳过：" + totals.skipped + " 张（" + totals.reasonCount + " 项原因记录）");
+      }
+      if (Object.keys(object(out.reference_projection)).length) pieces.push("参考投影：" + projectionSummary(out.reference_projection));
+      if (out.resolved_query) pieces.push("理解的问题：" + out.resolved_query);
+      const assessment = object(out.intent_assessment);
+      const brief = value => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, 100);
+      const score = value => {
+        const item = object(value);
+        return brief(item.name) + (typeof item.confidence === "number" && Number.isFinite(item.confidence) ? "（" + item.confidence.toFixed(2) + "）" : "");
+      };
+      if (Object.keys(assessment).length) {
+        const secondary = Array.isArray(assessment.secondary) ? assessment.secondary : [];
+        const excluded = Array.isArray(assessment.excluded) ? assessment.excluded : [];
+        pieces.push("生效意图：主 " + (assessment.primary ? score(assessment.primary) : "无（未匹配）")
+          + " · 次 " + (secondary.length ? secondary.map(score).join("、") : "无"));
+        pieces.push("意图阈值：" + (assessment.threshold ?? "未记录") + " · 排除 " + excluded.length
+          + " 项（低于阈值 " + excluded.filter(item => object(item).reason === "below_threshold").length
+          + " / 重复 " + excluded.filter(item => object(item).reason === "duplicate").length + "）");
+        const requirements = Array.isArray(out.supplementary_skills) ? out.supplementary_skills : [];
+        pieces.push("回答要求：主 " + (brief(out.skill_id) || "空")
+          + (out.skill_version ? " @" + brief(out.skill_version) : "")
+          + " · 次 " + (requirements.length ? requirements.map(item => brief(object(item).intent) + " → " + (brief(object(item).skill_id) || "空")).join("；") : "无"));
+      } else if (Array.isArray(out.intents) && out.intents.length) pieces.push("意图：" + out.intents.join("、"));
+      if (typeof out.generation_confidence === "number") pieces.push("生成自评分：" + out.generation_confidence.toFixed(2));
+      const executions = Array.isArray(out.model_execution) ? out.model_execution
+        : Array.isArray(node.model_requests_json) ? node.model_requests_json.filter(item => object(item).model_role) : [];
+      if (executions.length) {
+        const calls = new Map();
+        for (const item of executions) {
+          const execution = object(item);
+          const role = execution.role || execution.model_role;
+          const key = JSON.stringify([execution.model, role]);
+          const entry = calls.get(key) || {model: execution.model, role, attempts: 0, duration: 0, timed: false};
+          entry.attempts += 1;
+          if (typeof execution.http_duration_ms === "number" && Number.isFinite(execution.http_duration_ms)) {
+            entry.duration += Math.max(0, execution.http_duration_ms); entry.timed = true;
+          }
+          calls.set(key, entry);
+        }
+        pieces.push("实际模型：" + [...calls.values()].map(item => (brief(item.model) || "未记录") + " · "
+          + ({generation:"生成链（generation）", verification:"校验（verification）"}[item.role] || brief(item.role) || "未记录角色")
+          + " · " + item.attempts + " 次 HTTP" + (item.timed ? " · " + formatDuration(item.duration) : "")).join("；"));
+      }
+      const decision = object(out.decision_result);
+      if (out.workflow) {
+        pieces.push("工作流：" + (workflowLabels[out.workflow] || out.workflow) + "（" + out.workflow + "）");
+        pieces.push("代码出口：" + (out.workflow === "ask" ? "mcp_ask" : out.workflow === "direct" ? "answer_generator" : out.workflow === "rag" ? "query_planner" : out.workflow === "stop" ? "finalize" : "未记录"));
+      }
+      if (out.decision_source) pieces.push("决策来源：" + (decisionSourceLabels[out.decision_source] || out.decision_source));
+      if (decision.reason_code) pieces.push("决策原因：" + decision.reason_code);
+      const clarification = object(out.clarification_result);
+      if (typeof clarification.allowed === "boolean") {
+        const types = {none: "未指定（后续按业务证据兼容）", request: "请求澄清", business_condition: "业务条件澄清"};
+        const reasons = {invalid_clarification: "字段或问题无效", multiple_questions: "一次提出多个问题", terminal_or_unavailable: "安全、终止或服务状态不允许",
+          already_known: "事实已知", already_asked: "已经问过", request_gap_not_described: "请求缺口或理由未说明",
+          request_context_not_found: "未找到对应用户原话", request_context_supported: "用户原话支持请求澄清",
+          business_evidence_supported: "本次知识证据支持业务澄清"};
+        const brief = value => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+        pieces.push("澄清：" + (types[clarification.type] || brief(clarification.type) || "未记录类型")
+          + " · 缺口：" + (brief(clarification.field) || "未说明") + " · " + (clarification.allowed ? "允许" : "拒绝"));
+        if (clarification.reason) pieces.push("澄清守卫原因：" + (reasons[clarification.reason] || brief(clarification.reason)));
+        if (clarification.justification) pieces.push("澄清理由：" + brief(clarification.justification));
+      }
+      if (Array.isArray(out.rewritten_queries)) pieces.push("检索问题：" + out.rewritten_queries.join("；"));
+      if (out.hypothetical_answer) pieces.push("已生成假设答案，仅用于检索，未经知识验证。");
+      const planner = object(out.query_planner_diagnostics);
+      if (planner.source === "direct") pieces.push("查询准备：首轮完整问题直查，未调用规划模型。");
+      if (planner.source === "model" && planner.round === 1) pieces.push("查询准备：按首轮知识缺口补查一次。");
+      if (planner.supplement_reason) pieces.push("补查原因：" + brief(planner.supplement_reason));
+      if (planner.source === "unavailable") pieces.push("补查未执行：" + ({budget_exhausted:"预算已用尽", planning_failed:"规划失败", no_new_queries:"没有未查过的新查询"}[planner.status] || brief(planner.status)));
+      if (planner.source === "fallback") pieces.push("规划失败，已回退原问题检索。");
+      if (node.node_name === "retrieval" && Array.isArray(out.retrieval_rounds)) {
+        const roundIndex = object(node.input_json).retrieval_retry_count;
+        const rounds = out.retrieval_rounds.filter(item => Number.isInteger(object(item).round));
+        const round = Number.isInteger(roundIndex) ? rounds.slice().reverse().find(item => item.round === roundIndex) : rounds.at(-1);
+        if (round) pieces.push((round.round === 0 ? "首轮直查" : "补查") + "："
+          + count(round.query_count) + " 条查询 · 新候选 " + count(round.candidate_count) + " 条 · 合并后保留 " + count(round.retained_count) + " 条");
+      }
+      if (out.retrieval_supplement_reason) pieces.push("准备补查：" + brief(out.retrieval_supplement_reason));
+      if (Array.isArray(out.retrieval_diagnostics)) {
+        for (const branch of out.retrieval_diagnostics) {
+          if (!branch.branch) continue;
+          const status = object(object(branch.backends).legacy);
+          pieces.push((branch.round === 0 ? "首轮 · " : branch.round === 1 ? "补查 · " : "")
+            + (branch.branch === "hyde" ? "假设答案检索" : "普通问题检索") + "："
+            + (status.ok ? "返回 " + status.result_count + " 条，新增 " + branch.added_count
+              + " 条，最终保留 " + branch.retained_count + " 条" : "失败"));
+          if (branch.query) pieces.push("实际查询：" + brief(branch.query));
+        }
+      }
+      if (Array.isArray(out.retrieved_documents)) {
+        const backends = [...new Set(out.retrieved_documents.map(doc => doc.backend).filter(Boolean))];
+        pieces.push("召回 " + out.retrieved_documents.length + " 条知识" + (backends.length ? " · " + backends.join("、") : ""));
+      }
+      const evaluation = out.retrieval_evaluation || out.answer_evaluation || out.boundary_result;
+      if (evaluation && typeof evaluation === "object") {
+        if (typeof evaluation.sufficient === "boolean") pieces.push(evaluation.sufficient ? "知识依据充分" : "知识依据不足");
+        if (evaluation.status === "skipped") pieces.push("模型校验已跳过，候选回复待人工客服审核");
+        else if (typeof evaluation.passed === "boolean") pieces.push(evaluation.passed ? "校验通过" : "校验未通过");
+        if (evaluation.decision) pieces.push("判断：" + (actionLabels[evaluation.decision] || evaluation.decision));
+        if (evaluation.reason || evaluation.reason_code) pieces.push("原因：" + (evaluation.reason || evaluation.reason_code));
+      }
+      if (out.final_answer) pieces.push("生成内容：" + out.final_answer);
+      if (out.final_action) pieces.push("动作：" + (actionLabels[out.final_action] || out.final_action));
+      if (out.reason && !node.error_json) pieces.push("说明：" + out.reason);
+      return pieces.join("\n") || "本节点已记录，展开下方数据查看完整字段。";
+    }
+    function askText(value) {
+      return String(value ?? "").replace(/data:image\/[^\s;]+;base64,[A-Za-z0-9+/=_-]+/gi, "[图片字节已省略]")
+        .replace(/https?:\/\/[^\s<>"']+/gi, address => address.replace(/[?#].*$/, " [地址参数已隐藏]"));
+    }
+    function askEvidenceStatus(value) {
+      const labels = {missing:"缺少来源正文", unavailable:"证据不可用", available:"已有来源正文", present:"已有来源正文", provided:"已返回证据", partial:"部分证据", empty:"未返回证据"};
+      return value ? (labels[value] || askText(value)) + "（" + askText(value) + "）" : "未记录";
+    }
+    function feedbackData(value) {
+      const feedback = object(value), summary = object(feedback.summary);
+      return Object.keys(summary).length ? {...feedback, ...summary} : feedback;
+    }
+    function feedbackLabel(value, labels, fallback = "未记录") {
+      if (typeof value !== "string" || !value.trim()) return fallback;
+      return labels[value] || value;
+    }
+    function feedbackContent(value, fallback = "未记录") {
+      return typeof value === "string" && value.trim() ? value : fallback;
+    }
+    function feedbackHasData(feedback) {
+      return ["adoption", "send_status", "final_content", "updated_at", "outbound_message_ids", "attachments", "events"].some(key => {
+        const value = feedback[key];
+        if (Array.isArray(value)) return value.length > 0;
+        return value !== undefined && value !== null && (typeof value !== "string" || value.trim() !== "");
+      });
+    }
+    function feedbackMessageIds(value) {
+      if (Array.isArray(value)) return value.filter(item => (typeof item === "string" && item.trim()) || (typeof item === "number" && Number.isFinite(item))).map(String);
+      return (typeof value === "string" && value.trim()) || (typeof value === "number" && Number.isFinite(value)) ? [String(value)] : [];
+    }
+    function feedbackItem(label, value) {
+      const item = element("div", null, "feedback-item");
+      item.append(element("span", label, "feedback-item-label"), element("strong", value, "feedback-item-value"));
+      return item;
+    }
+    function renderReplyFeedback(value) {
+      const target = $("replyFeedback");
+      target.replaceChildren();
+      const raw = object(value);
+      const feedback = feedbackData(raw);
+      if (!feedbackHasData(feedback)) {
+        target.append(element("p", "暂无反馈。", "empty"));
+        return;
+      }
+      const overview = element("div", null, "feedback-overview");
+      overview.append(
+        feedbackItem("工作台处理", feedbackLabel(feedback.adoption, feedbackAdoptionLabels)),
+        feedbackItem("发送状态", feedbackLabel(feedback.send_status, feedbackSendStatusLabels)),
+        feedbackItem("更新时间", formatTime(feedback.updated_at)),
+        feedbackItem("消息 ID", feedbackMessageIds(feedback.outbound_message_ids).length ? feedbackMessageIds(feedback.outbound_message_ids).length + " 个" : "未记录")
+      );
+      target.append(overview);
+
+      const finalText = element("div", null, "feedback-block");
+      finalText.append(element("p", "最终文本", "feedback-block-title"), element("p", feedbackContent(feedback.final_content, "未记录最终文本。"), "feedback-content"));
+      target.append(finalText);
+
+      const attachments = Array.isArray(feedback.attachments) ? feedback.attachments : [];
+      const attachmentBlock = element("div", null, "feedback-block");
+      attachmentBlock.append(element("p", "附件", "feedback-block-title"));
+      if (!attachments.length) {
+        attachmentBlock.append(element("p", "未记录附件。", "muted"));
+      } else {
+        const list = element("ul", null, "feedback-list");
+        for (const attachment of attachments) {
+          const item = object(attachment);
+          const name = feedbackContent(item.name, "未记录名称");
+          const contentType = feedbackContent(item.content_type, "未记录类型");
+          list.append(element("li", name + " · " + contentType));
+        }
+        attachmentBlock.append(list);
+      }
+      target.append(attachmentBlock);
+
+      const messageIds = feedbackMessageIds(feedback.outbound_message_ids);
+      const messageBlock = element("div", null, "feedback-block");
+      messageBlock.append(element("p", "Outbound message IDs", "feedback-block-title"));
+      if (!messageIds.length) {
+        messageBlock.append(element("p", "未记录消息 ID。", "muted"));
+      } else {
+        const list = element("ul", null, "feedback-list");
+        for (const id of messageIds) list.append(element("li", id));
+        messageBlock.append(list);
+      }
+      target.append(messageBlock);
+
+      const events = Array.isArray(feedback.events) ? feedback.events : [];
+      if (events.length) {
+        const eventBlock = element("div", null, "feedback-block");
+        eventBlock.append(element("p", "处理时间线", "feedback-block-title"));
+        const eventList = element("div", null, "feedback-events");
+        for (const event of events) {
+          const item = object(event), card = element("article", null, "feedback-event");
+          const head = element("div", null, "feedback-event-head");
+          head.append(element("strong", feedbackEventLabels[item.event_type] || feedbackContent(item.event_type, "处理事件")), element("time", formatTime(item.occurred_at), "feedback-event-time"));
+          card.append(head);
+          const meta = [];
+          if (item.adoption !== undefined && item.adoption !== null && item.adoption !== "") meta.push("工作台处理：" + feedbackLabel(item.adoption, feedbackAdoptionLabels));
+          if (item.send_status !== undefined && item.send_status !== null && item.send_status !== "") meta.push("发送状态：" + feedbackLabel(item.send_status, feedbackSendStatusLabels));
+          if (meta.length) card.append(element("p", meta.join(" · "), "feedback-event-meta"));
+          if (typeof item.final_content === "string" && item.final_content.trim()) card.append(element("p", item.final_content, "feedback-content"));
+          eventList.append(card);
+        }
+        eventBlock.append(eventList);
+        target.append(eventBlock);
+      }
+
+      target.append(element("p", "渠道回显只表示渠道返回了结果，不代表客户已读。", "feedback-note"));
+    }
+    function askCallData(trace, nodes) {
+      const response = object(trace.response_json), knowledge = object(object(response.decision_summary).knowledge);
+      const responseKnowledge = Object.keys(knowledge).length ? knowledge : object(response.knowledge);
+      const saved = object(responseKnowledge.ask);
+      const calls = nodes.filter(node => node.node_name === "mcp_ask").map(node => {
+        const output = object(node.output_json), input = object(node.input_json);
+        return {request:object(output.mcp_ask_request || input.mcp_ask_request), result:object(output.mcp_ask_result),
+          draft:output.draft_answer, documents:Array.isArray(output.retrieved_documents) ? output.retrieved_documents : null,
+          error:node.error_json || output.error};
+      });
+      if (!calls.length && (responseKnowledge.source === "mcp_ask" || Object.keys(saved).length)) {
+        calls.push({request:{}, result:{...saved, status:saved.status || responseKnowledge.status,
+          evidence_status:saved.evidence_status || responseKnowledge.evidence_status}, documents:null});
+      }
+      return calls;
+    }
+    function renderAskCalls(calls) {
+      $("mcpAskPanel").hidden = !calls.length;
+      const target = $("mcpAsk"); target.replaceChildren();
+      for (const call of calls) {
+        const request = object(call.request), result = object(call.result), card = element("article", null, "document");
+        card.append(element("h3", "指定工具：" + askText(result.tool || "ask")));
+        const metadata = element("div", null, "metadata");
+        for (const [label, value] of [["状态", result.status || "未记录"], ["工具耗时", formatDuration(result.duration_ms)],
+          ["正文证据", askEvidenceStatus(result.evidence_status)], ["协议", result.protocol_version],
+          ["服务端会话", result.server_session_id], ["远端 Agent（非模型名）", result.agent_id], ["当前图片数", request.image_count]]) {
+          addMeta(metadata, label, value === undefined ? undefined : askText(value));
+        }
+        card.append(metadata, element("p", "实际 ask 请求", "doc-meta"),
+          element("p", typeof request.question === "string" ? askText(request.question) : "未记录实际工具问题，不从用户原话推造。", "prose"),
+          element("p", "远端原始答案（含引用标签）", "doc-meta"),
+          element("p", typeof result.answer === "string" && result.answer ? askText(result.answer) : "未记录远端答案。", "prose"),
+          element("p", typeof result.reply_style_version === "string" && result.reply_style_version.trim() ? "候选草稿（纯文本整理后）" : "候选草稿（确定性去标签）", "doc-meta"),
+          element("p", typeof call.draft === "string" && call.draft ? askText(call.draft) : "未记录候选草稿。", "prose"));
+        const references = Array.isArray(result.references) ? result.references : null;
+        const count = Array.isArray(call.documents) ? call.documents.filter(doc => typeof object(doc).content === "string" && doc.content.trim()).length : null;
+        card.append(element("p", "实际来源正文：" + (count === null ? "未记录" : count + " 条")
+          + (references ? " · references：" + references.length + " 条" : count === 0 ? " · 返回来源正文为空" : "")
+          + "；引用标签、标题或ID不等于正文证据。缺少正文时不推造文档。", "doc-meta"));
+        if (result.citation_count !== undefined || Array.isArray(result.citations)) {
+          card.append(element("p", "远端引用元信息：" + (result.citation_count ?? result.citations.length) + " 项（不作为独立来源正文）", "doc-meta"));
+          for (const citation of Array.isArray(result.citations) ? result.citations : []) {
+            const item = object(citation);
+            card.append(element("p", "标题：" + askText(item.title || "未记录") + " · chunk_id：" + askText(item.chunk_id || "未记录")
+              + " · knowledge_base_id：" + askText(item.knowledge_base_id || "未记录"), "prose"));
+          }
+        }
+        if (result.error || result.error_type || call.error || ["failed", "unsupported"].includes(result.status)) {
+          card.append(element("p", "MCP 失败／能力限制：" + askText(result.error_type || result.status || "") + " · "
+            + askText(result.error || printable(call.error) || "请查看节点记录"), "node-error"));
+        }
+        card.append(jsonDetails("MCP ask 请求（安全引用）", request), jsonDetails("MCP ask 结果（远端元数据）", result));
+        target.append(card);
+      }
+    }
+    function renderNodes(nodes, total) {
+      const target = $("nodes"); target.replaceChildren();
+      if (!nodes.length) { target.append(element("p", "暂无节点记录。若请求仍在运行，请稍后刷新。", "empty")); return; }
+      for (const node of nodes) {
+        const failed = node.status === "failed" || Boolean(node.error_json);
+        const card = element("article", null, "node" + (failed ? " failed" : ""));
+        const head = element("div", null, "node-head");
+        const name = element("h3", nodeLabels[node.node_name] || node.node_name || "未知节点", "node-name");
+        name.append(element("span", node.node_name || "", "technical"));
+        head.append(element("span", node.sequence ?? "—", "node-number"), name,
+          element("span", statusLabels[node.status] || node.status || "未记录", "pill" + (failed ? " failed" : node.status === "running" ? " running" : "")),
+          element("span", formatDuration(node.elapsed_ms), "duration"));
+        const bar = element("div", null, "bar"); const fill = element("span");
+        fill.style.width = (Number(total) > 0 ? Math.min(100, Math.max(0, Number(node.elapsed_ms) || 0) / total * 100) : 0) + "%";
+        bar.append(fill); card.append(head, bar, element("p", nodeSummary(node), "node-note"));
+        if (failed) card.append(element("p", "执行错误：" + printable(node.error_json || object(node.output_json).error || "节点未完成"), "node-error"));
+        const data = element("div", null, "json-group");
+        data.append(jsonDetails("输入数据（执行前状态）", node.input_json), jsonDetails("输出数据（本节点结果）", node.output_json));
+        const output = object(node.output_json);
+        const cleanup = object(output.context_cleanup);
+        if (Object.keys(cleanup).length) {
+          const totals = cleanupCounts(cleanup);
+          data.append(jsonDetails("上下文清理 context_cleanup（历史 " + totals.history + " 条 · 图片跳过 " + totals.skipped + " 张）", cleanup));
+        }
+        if (Object.keys(object(output.reference_projection)).length) {
+          data.append(jsonDetails("参考投影计数 reference_projection（" + projectionSummary(output.reference_projection) + "）", output.reference_projection));
+        }
+        if (Array.isArray(output.retrieval_evidence_sources)) data.append(jsonDetails("知识来源（轮次、查询与片段身份）", output.retrieval_evidence_sources));
+        if (Array.isArray(output.retrieval_query_history)) data.append(jsonDetails("已执行检索查询", output.retrieval_query_history));
+        if (object(node.output_json).hypothetical_answer) {
+          data.append(jsonDetails("假设答案（仅用于检索，未经验证）", node.output_json.hypothetical_answer));
+        }
+        const requests = node.model_requests_json;
+        const modelMessages = !Array.isArray(requests) ? "未记录"
+          : requests.length ? requests : "未发送模型HTTP请求（如固定规则或模拟路径）";
+        data.append(jsonDetails("实际模型消息（HTTP 提交记录）", node.node_name === "mcp_ask" ? "MCP工具调用在独立面板展示，不是本地模型HTTP请求。" : modelMessages));
+        if (node.error_json) data.append(jsonDetails("错误数据", node.error_json));
+        card.append(data); target.append(card);
+      }
+    }
+    function decodeImageText(value) {
+      return String(value || "").replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt);/gi, (entity, code) => {
+        const named = {amp:"&", quot:'"', apos:"'", lt:"<", gt:">"};
+        if (code[0] !== "#") return named[code.toLowerCase()] || entity;
+        const number = code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+        return number > 0 && number <= 0x10ffff ? String.fromCodePoint(number) : entity;
+      });
+    }
+    function imageAddress(source) {
+      if (!/^https?:\/\//i.test(source) || /[\u0000-\u001f\u007f]/.test(source)) return "";
+      try {
+        const url = new URL(source);
+        return url.hostname && !url.username && !url.password ? url.href : "";
+      } catch (_) { return ""; }
+    }
+    function extractEvidenceImages(content) {
+      const text = typeof content === "string" ? content : "";
+      const candidates = [];
+      const html = /<img\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
+      let match;
+      while ((match = html.exec(text))) {
+        const attrs = Object.create(null);
+        const attribute = /([a-z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi;
+        let item;
+        while ((item = attribute.exec(match[0]))) {
+          const name = item[1].toLowerCase();
+          if (!(name in attrs)) attrs[name] = decodeImageText(item[2] ?? item[3] ?? item[4] ?? "");
+        }
+        candidates.push({position:match.index, source:attrs.src || "", label:attrs.alt || attrs.caption || attrs.name || "知识图片"});
+      }
+      const markdown = /!\[((?:\\.|[^\]\\])*)\]\(\s*(<[^<>\r\n]+>|(?:\\.|[^\\\s()]|\([^()\r\n]*\))+)(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?[ \t]*\)/g;
+      while ((match = markdown.exec(text))) {
+        const source = match[2].startsWith("<") ? match[2].slice(1, -1) : match[2];
+        const unescape = value => decodeImageText(value.replace(/\\([\\`*{}\[\]()#+.!_<>-])/g, "$1"));
+        candidates.push({position:match.index, source:unescape(source), label:unescape(match[1]) || "知识图片"});
+      }
+      candidates.sort((left, right) => left.position - right.position);
+      const images = [], seen = new Set();
+      for (const candidate of candidates) {
+        const source = candidate.source.trim();
+        const url = imageAddress(source);
+        const key = url || source || candidate.label;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const unsupported = source && (/^[a-z][a-z\d+.-]*:/i.test(source) || source.startsWith("//"));
+        const image = {url, label:candidate.label, status:url ? "ready" : unsupported ? "unsupported" : "unresolved"};
+        if (!url && !unsupported) image.source_path = source;
+        images.push(image);
+        if (images.length === 10) break;
+      }
+      return images;
+    }
+    function traceImageAddress(source) {
+      const match = /^\/api\/traces\/([A-Za-z0-9_-]{1,100})\/(?:media|input-media)\/[a-f0-9]{64}\.(?:png|jpg|gif|webp)$/.exec(String(source || ""));
+      const current = /^\/traces\/([^/]+)\/?$/.exec(location.pathname);
+      return match && current && match[1] === decodeURIComponent(current[1]) ? source : "";
+    }
+    function evidenceMediaKey(image) {
+      return JSON.stringify([image.document_id || "", image.resource_id || "", image.asset_id || ""]);
+    }
+    function documentAssetStatus(value) {
+      const labels = {ready:"来源声明可用", available:"可用", resolved:"资源已匹配", missing:"资源缺失", conflict:"资源冲突",
+        type_mismatch:"资源类型不匹配", invalid_type:"证据类型无效", unavailable:"不可用", failed:"失败", error:"错误",
+        invalid:"无效", unsupported:"不支持", pending:"待处理", skipped:"已跳过", parsed:"已解析", success:"成功",
+        completed:"已完成", not_parsed:"未解析", not_provided:"未提供", absent:"未提供", present:"已提供", valid:"有效"};
+      return Object.hasOwn(labels, value) ? labels[value] : value ? "未识别状态" : "未记录";
+    }
+    function documentAssetView(doc, media = []) {
+      const rows = value => Array.isArray(value) ? value.filter(row => row && typeof row === "object" && !Array.isArray(row)) : [];
+      const text = value => typeof value === "string" ? value : "";
+      const images = rows(doc.image), attachments = rows(doc.attachments);
+      const resources = [...images, ...attachments];
+      const duplicate = id => id && resources.filter(row => row.resource_id === id).length > 1;
+      const imageRows = images.map(image => {
+        const resource_id = text(image.resource_id);
+        const matches = rows(media).filter(item => doc.document_id && item.document_id === doc.document_id
+          && resource_id && item.resource_id === resource_id);
+        const local = matches.filter(item => typeof item.asset_id === "string" && /^[a-f0-9]{64}\.(?:png|jpg|gif|webp)$/.test(item.asset_id)
+          && traceImageAddress(item.url) && item.url.includes("/media/") && item.url.endsWith("/" + item.asset_id));
+        const unique = local.filter((item, index) => local.findIndex(other => evidenceMediaKey(other) === evidenceMediaKey(item)) === index);
+        const conflict = duplicate(resource_id) || unique.length > 1 || image.status === "conflict" || image.resource_status === "conflict";
+        const stored = !conflict && unique.length === 1 ? unique[0] : null;
+        const fetchMessages = {failed:"图片获取失败，正文仍可使用", budget_exceeded:"图片读取达到预算，暂未加载",
+          resource_unavailable:"来源图片尚不可用", resource_conflict:"资源身份冲突，未读取图片", missing_url:"未提供有效图片地址"};
+        const status = !resource_id ? "missing" : conflict ? "conflict" : stored ? "pending"
+          : image.fetch_status === "failed" ? "failed" : image.fetch_status ? "unavailable" : "missing";
+        const message = !resource_id ? "缺少 resource_id，无法匹配本机图片" : conflict ? "资源冲突，未自动选择本机图片"
+          : stored ? "本机图片待加载确认" : fetchMessages[image.fetch_status] || (matches.length ? "本机图片不可用，未找到有效的本机媒体" : "本机图片缺失，未保存本机媒体");
+        return {resource_id, document_id:text(doc.document_id), label:text(image.caption) || text(stored?.caption) || "未提供图片说明",
+          metadata:"来源状态：" + documentAssetStatus(image.status) + " · 地址状态：" + documentAssetStatus(image.url_status),
+          status, message, url:stored ? stored.url : "", local:true};
+      });
+      const attachmentRows = attachments.map(attachment => ({resource_id:text(attachment.resource_id), label:text(attachment.name) || "未提供附件名称",
+        metadata:"解析状态：" + documentAssetStatus(attachment.parse_status) + " · 地址状态：" + documentAssetStatus(attachment.url_status),
+        status:!attachment.resource_id ? "missing" : duplicate(attachment.resource_id) ? "conflict" : attachment.resource_status || "",
+        message:!attachment.resource_id ? "缺少 resource_id" : duplicate(attachment.resource_id) ? "资源冲突" : attachment.resource_status
+          ? documentAssetStatus(attachment.resource_status) : "仅记录附件元数据"}));
+      const evidence = rows(doc.evidence).map(item => {
+        const type = text(item.type), resource_id = text(item.resource_id);
+        const kinds = {image:"图片", attachment:"附件", text:"正文"};
+        const statuses = ["resolved", "missing", "conflict", "type_mismatch", "invalid_type"];
+        const status = statuses.includes(item.resource_status) ? item.resource_status : "missing";
+        return {type:Object.hasOwn(kinds, type) ? kinds[type] : type || "未提供类型", resource_id, status,
+          message:documentAssetStatus(status), location:typeof item.location === "string" ? item.location
+            : item.location === undefined || item.location === null ? "未记录位置" : JSON.stringify(item.location, null, 2)};
+      });
+      const diagnostics = rows(doc.asset_diagnostics).map(item => ({resource_id:text(item.resource_id), reason:text(item.reason) || "未记录原因"}));
+      return {images:imageRows, attachments:attachmentRows, evidence, diagnostics};
+    }
+    function renderDocumentAssets(card, doc, media) {
+      const view = documentAssetView(doc, media);
+      const section = element("div", null, "document-assets");
+      section.append(element("p", "文档资源 · document-assets.v1", "image-heading"));
+      if (!view.images.length && !view.attachments.length) section.append(element("p", "未记录图片或附件资源。", "muted"));
+      for (const image of view.images) {
+        const row = element("div", null, "asset-row");
+        row.append(element("p", image.metadata, "asset-meta"));
+        renderEvidenceImages(row, "", [], [], [], "本机图片预览", [image]);
+        section.append(row);
+      }
+      for (const attachment of view.attachments) {
+        const row = element("div", null, "asset-row");
+        row.append(element("p", "附件：" + attachment.label + " · resource_id：" + (attachment.resource_id || "未提供")),
+          element("p", attachment.metadata, "asset-meta"),
+          element("p", attachment.message + "；仅展示元数据与证据，不提供下载。", "asset-state" + (["missing", "conflict", "type_mismatch", "invalid_type", "unavailable", "failed", "error"].includes(attachment.status) ? " failed" : "")));
+        section.append(row);
+      }
+      if (view.evidence.length) section.append(element("p", "证据位置", "image-heading"));
+      for (const evidence of view.evidence) {
+        const row = element("div", null, "asset-row");
+        row.append(element("p", evidence.type + " · resource_id：" + (evidence.resource_id || "未提供")),
+          element("p", evidence.message, "asset-state" + (evidence.status !== "resolved" ? " failed" : "")),
+          element("p", "位置：" + evidence.location, "asset-location"));
+        section.append(row);
+      }
+      for (const diagnostic of view.diagnostics) {
+        section.append(element("p", "资源诊断" + (diagnostic.resource_id ? " · resource_id：" + diagnostic.resource_id : "")
+          + "：" + diagnostic.reason, "asset-row asset-state failed"));
+      }
+      card.append(section);
+    }
+    function renderEvidenceImages(card, content, media = [], references = [], linkedMedia = media, heading = "知识图片 · 最多预览 10 张", explicitImages = null) {
+      const labels = {missing:"同一知识库未找到对应图片文件", ambiguous:"同一知识库存在多个同名图片，未自动关联",
+        listing_incomplete:"图片文档清单未完整读取，暂未关联", listing_unavailable:"知识库未提供只读图片文件查询",
+        missing_knowledge_base:"缺少来源知识库信息，暂未关联", budget_exceeded:"本次图片读取达到上限，暂未加载",
+        read_failed:"对应图片读取失败", no_images:"对应文档未返回图片数据"};
+      const stored = media.map(image => ({url:traceImageAddress(image.url), key:evidenceMediaKey(image),
+        label:(image.resource_id ? image.caption || image.title : image.title || image.caption) || "检索返回的图片",
+        resource_id:image.resource_id || "", document_id:image.document_id || "", status:"ready", local:true})).filter(image => image.url);
+      const referenced = new Set();
+      const extracted = explicitImages ? [] : extractEvidenceImages(content).flatMap(image => {
+        const reference = references.find(item => item.source_path === image.source_path);
+        if (!reference) return [image];
+        if (reference.status !== "resolved") return [{...image, message:labels[reference.status] || "图片引用暂未解析"}];
+        return (reference.asset_ids || []).flatMap(asset => {
+          const found = linkedMedia.find(item => item.asset_id === asset
+            && (!reference.image_document_id || item.document_id === reference.image_document_id));
+          const url = found && traceImageAddress(found.url), key = found && evidenceMediaKey(found);
+          if (!url || referenced.has(key)) return [];
+          referenced.add(key);
+          return [{url, key, label:reference.filename || image.label, resource_id:found.resource_id || "",
+            document_id:found.document_id || "", status:"ready", local:true}];
+        });
+      });
+      const images = explicitImages || [...extracted, ...stored].filter((image, index, all) => !image.url
+        || all.findIndex(item => (item.key || item.url) === (image.key || image.url)) === index).slice(0, 10);
+      if (!images.length) return;
+      const section = element("div", null, "evidence-images");
+      section.append(element("p", heading, "image-heading"));
+      images.forEach(image => {
+        const figure = element("figure", null, "image-preview");
+        if (image.resource_id) figure.setAttribute("data-resource-id", image.resource_id);
+        if (image.document_id) figure.setAttribute("data-document-id", image.document_id);
+        figure.setAttribute("data-status", explicitImages ? image.status : "pending");
+        figure.append(element("figcaption", image.label + (image.resource_id ? " · resource_id：" + image.resource_id : "")
+          + (image.document_id ? " · 文档：" + image.document_id : "")));
+        if (!image.url) {
+          figure.append(element("p", image.message || (image.status === "unsupported" ? "图片地址格式不受支持" : "缺少可访问图片地址"), "image-status failed"));
+        } else {
+          const status = element("p", "图片将在进入可见区域时加载…", "image-status");
+          status.setAttribute("role", "status");
+          const link = element("a", null, "image-link");
+          link.href = image.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.referrerPolicy = "no-referrer";
+          link.setAttribute("aria-label", "在新标签页打开图片地址：" + image.label);
+          const preview = element("img");
+          preview.alt = image.label;
+          preview.loading = "lazy";
+          if (image.local) preview.loading = "eager";
+          preview.decoding = "async";
+          preview.referrerPolicy = "no-referrer";
+          let timer;
+          const fail = message => {
+            clearTimeout(timer);
+            figure.setAttribute("data-status", "unavailable");
+            preview.hidden = true;
+            status.hidden = false;
+            status.classList.add("failed");
+            status.textContent = message;
+          };
+          preview.addEventListener("load", () => {
+            clearTimeout(timer);
+            figure.setAttribute("data-status", "ready");
+            preview.hidden = false;
+            status.hidden = !explicitImages;
+            if (explicitImages) { status.className = "image-status"; status.textContent = "本机图片可用（ready）"; }
+          });
+          preview.addEventListener("error", () => fail(explicitImages ? "本机图片不可用或文件已缺失，加载失败。"
+            : "图片加载失败，可能需要登录或地址已失效。可在新标签页打开图片地址查看。"));
+          const load = () => {
+            status.textContent = "图片加载中…";
+            timer = setTimeout(() => fail(explicitImages ? "本机图片加载超时，暂不可用。" : "图片加载超时，可在新标签页打开图片地址查看。"), 15000);
+            preview.src = image.url;
+          };
+          if (!image.local && typeof IntersectionObserver === "function") {
+            const observer = new IntersectionObserver(entries => {
+              if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); load(); }
+            }, {rootMargin:"200px"});
+            observer.observe(figure);
+          } else { load(); }
+          link.append(preview, element("span", "新标签页打开图片地址"));
+          figure.append(status, link);
+        }
+        section.append(figure);
+      });
+      card.append(section);
+    }
+    function evidenceOriginText(value) {
+      return value.replace(/https?:\/\/[^\s<>"']+/gi, url => url.replace(/[?#].*$/, " [地址参数已隐藏]"));
+    }
+    function renderEvidence(docs, media = [], references = [], diagnostics = [], origins = new Map()) {
+      const target = $("evidence"); target.replaceChildren();
+      if (!docs.length && !media.length) { target.append(element("p", "本次执行未记录检索证据，可能走了直接回复、拒绝或提前转人工路径。", "empty")); return; }
+      const displayed = new Set();
+      docs.forEach((doc, index) => {
+        const card = element("article", null, "document");
+        card.append(element("h3", (index + 1) + ". " + (doc.source || doc.title || doc.document_id || "未提供来源")));
+        const score = doc.provider_score ?? doc.score;
+        const meta = ["文档：" + (doc.document_id || "未提供"), "片段：" + (doc.chunk_id || "未提供"), "来源后端：" + (doc.backend || "未提供"), "相关度：" + (score ?? "未提供")];
+        if (doc.provider_score !== undefined) meta.push("排序分：" + (doc.score ?? "未提供"));
+        card.append(element("p", meta.join(" · "), "doc-meta"));
+        const queries = origins.get(doc) || [];
+        const provenance = element("div", null, "doc-origins");
+        provenance.append(element("p", "查询来源", "image-heading"));
+        if (!queries.length) provenance.append(element("p", origins.hashUnavailable
+          ? "当前页面无法校验正文 SHA-256；请使用本机 127.0.0.1 或 HTTPS 查看查询来源。"
+          : "未记录匹配的查询来源（历史记录缺少时不推断）。", "muted"));
+        for (const query of queries) {
+          const label = query.round === 0 ? "首轮直查" : "补查第 " + query.round + " 轮";
+          provenance.append(element("p", label + " · 分支 " + query.branch_index + "（" + evidenceOriginText(query.branch) + "）"),
+            element("p", "实际查询：" + evidenceOriginText(query.query)));
+        }
+        card.append(provenance, element("div", doc.content || "此记录仅保存了证据元数据，未保存正文。", "prose"));
+        const links = references.filter(reference => reference.parent_document_id === doc.document_id
+          && (!reference.parent_chunk_id || reference.parent_chunk_id === doc.chunk_id));
+        const attached = media.filter(image => image.document_id === doc.document_id);
+        if (doc.schema_version === "document-assets.v1") {
+          renderDocumentAssets(card, doc, attached);
+          attached.filter(image => Array.isArray(doc.image) && doc.image.some(resource => resource && resource.resource_id === image.resource_id))
+            .forEach(image => displayed.add(evidenceMediaKey(image)));
+        } else {
+          attached.forEach(image => displayed.add(evidenceMediaKey(image)));
+          for (const reference of links) {
+            if (reference.status === "resolved") media.filter(image => (reference.asset_ids || []).includes(image.asset_id)
+              && (!reference.image_document_id || image.document_id === reference.image_document_id))
+              .forEach(image => displayed.add(evidenceMediaKey(image)));
+          }
+          renderEvidenceImages(card, doc.content, attached, links, media);
+          const reasons = {image_budget_exceeded:"图片读取达到本次预算，已跳过", image_timeout:"图片读取超时，已跳过",
+            document_not_found:"知识库已找不到该文档，无法补图", image_tool_failed:"知识库图片读取返回错误",
+            image_read_failed:"图片读取失败", invalid_or_oversized_image:"图片格式或大小不符合要求", image_fetch_failed:"图片获取失败"};
+          for (const diagnostic of diagnostics.filter(item => item && item.document_id === doc.document_id)) {
+            if (diagnostic.status === "completed") continue;
+            card.append(element("p", "图片读取：" + (reasons[diagnostic.reason] || "读取失败，请查看节点诊断"), "image-status failed"));
+          }
+        }
+        target.append(card);
+      });
+      const remaining = media.filter(image => !displayed.has(evidenceMediaKey(image)));
+      if (remaining.length) {
+        const card = element("article", null, "document");
+        card.append(element("h3", "本次检索图片"));
+        renderEvidenceImages(card, "", remaining);
+        target.append(card);
+      }
+    }
+    async function renderTrace(payload) {
+      const trace = object(payload.trace); const response = object(trace.response_json);
+      const request = object(trace.request_json); const conversation = object(request.conversation);
+      const nodes = Array.isArray(payload.nodes) ? payload.nodes.filter(node => node && typeof node === "object").slice().sort((a,b) => (Number(a.sequence) || 0) - (Number(b.sequence) || 0) || (Number(a.id) || 0) - (Number(b.id) || 0)) : [];
+      const docs = collectEvidence(trace, nodes);
+      const askCalls = askCallData(trace, nodes);
+      renderAskCalls(askCalls);
+      renderReplyFeedback(payload.reply_feedback);
+      $("content").hidden = false;
+      $("traceId").textContent = "Trace ID：" + (trace.trace_id || "未记录");
+      $("traceStatus").textContent = statusLabels[trace.status] || trace.status || "未记录";
+      $("finalAction").textContent = actionLabels[trace.final_action || response.final_action] || trace.final_action || (trace.status === "running" ? "等待结果" : "未记录");
+      $("durationLabel").textContent = trace.status === "running" ? "已运行时间" : "总耗时";
+      const started = trace.started_at ? new Date(trace.started_at).getTime() : NaN;
+      const elapsed = trace.elapsed_ms ?? (trace.status === "running" && Number.isFinite(started) ? Math.max(0, Date.now() - started) : null);
+      $("totalDuration").textContent = formatDuration(elapsed);
+      $("counts").textContent = nodes.length + " / " + docs.length;
+      $("question").textContent = trace.query || object(request.current_message).content || "未记录问题";
+      $("answer").textContent = trace.final_answer || response.reply || (trace.status === "running" ? "请求仍在执行，暂未生成最终回复。" : "本次没有最终回复，请查看最终动作和节点判断。");
+      $("reason").textContent = "判断原因：" + (response.reason || object(response.decision_summary).answer?.reason || "未记录");
+      $("requestMeta").replaceChildren();
+      addMeta($("requestMeta"), "开始时间", formatTime(trace.started_at)); addMeta($("requestMeta"), "完成时间", formatTime(trace.finished_at));
+      addMeta($("requestMeta"), "来源账号", conversation.account_id === "anonymous" ? "匿名来源（anonymous）" : conversation.account_id || "未记录");
+      addMeta($("requestMeta"), "绑定标签", conversation.binding_id || "未记录");
+      addMeta($("requestMeta"), "会话", trace.session_id || conversation.conversation_id);
+      addMeta($("requestMeta"), "会话类型", conversation.simulation_mode || conversation.conversation_type === "simulation" ? "模拟会话" : conversation.conversation_type);
+      $("answerMeta").replaceChildren();
+      addMeta($("answerMeta"), "风险", response.risk_level);
+      const answerSummary = object(object(response.decision_summary).answer);
+      if (answerSummary.verification_status === "skipped" || nodes.some(node => object(object(node.output_json).answer_evaluation).status === "skipped")) {
+        addMeta($("answerMeta"), "回答审核", "模型校验已跳过，候选回复待人工客服审核");
+      }
+      if (askCalls.length) {
+        addMeta($("answerMeta"), "答案来源", "MCP ask（mcp_ask）");
+        addMeta($("answerMeta"), "正文证据", askEvidenceStatus(object(askCalls.at(-1).result).evidence_status));
+      } else addMeta($("answerMeta"), "模型", trace.model_version || object(response.versions).model);
+      const workflow = object(object(response.decision_summary).workflow);
+      addMeta($("answerMeta"), "工作流", workflowLabels[workflow.route] || workflow.route);
+      addMeta($("answerMeta"), "决策来源", decisionSourceLabels[workflow.decision_source] || workflow.decision_source);
+      addMeta($("answerMeta"), "Graph", trace.graph_version);
+      addMeta($("answerMeta"), "自动发送", response.auto_send ? "是" : "否");
+      const inputImages = Array.isArray(payload.input_images) ? payload.input_images : [];
+      $("inputImagesPanel").hidden = !inputImages.length;
+      $("inputImages").replaceChildren();
+      for (const scope of ["current", "history"]) {
+        const images = inputImages.filter(image => image.scope === scope);
+        if (!images.length) continue;
+        const card = element("article", null, "document");
+        renderEvidenceImages(card, "", images, [], images, scope === "current" ? "当前轮图片" : "历史图片");
+        $("inputImages").append(card);
+      }
+      const imageDiagnostics = nodes.filter(node => node.node_name === "retrieval")
+        .flatMap(node => Array.isArray(object(node.output_json).evidence_image_diagnostics) ? node.output_json.evidence_image_diagnostics : []);
+      renderNodes(nodes, elapsed); renderEvidence(docs, Array.isArray(payload.evidence_images) ? payload.evidence_images : [],
+        Array.isArray(payload.evidence_image_references) ? payload.evidence_image_references : [], imageDiagnostics, await collectEvidenceOrigins(docs, nodes));
+      if (askCalls.length && !docs.length) $("evidence").replaceChildren(element("p", "MCP ask本次未提供来源正文；答案内的引用标题或ID不构成独立证据，请核对上方实际证据状态。", "empty"));
+      $("rawDetails").replaceChildren(jsonDetails("完整请求（原始图文已 redact）", trace.request_json), jsonDetails("完整响应", trace.response_json));
+      if (Object.keys(object(request.normalized_context)).length) {
+        $("rawDetails").append(jsonDetails("规范图文引用 normalized_context（对照完整请求）", request.normalized_context));
+      }
+      if (trace.error_json) $("rawDetails").append(jsonDetails("请求错误", trace.error_json));
+      if (payload.knowledge_gap) $("rawDetails").append(jsonDetails("知识审核关联", payload.knowledge_gap));
+      const nodeFailed = nodes.some(node => node.status === "failed" || node.error_json);
+      $("notice").hidden = trace.status !== "running" && trace.status !== "failed" && !nodeFailed;
+      $("notice").className = "notice" + (trace.status === "failed" || nodeFailed ? " error" : "");
+      $("notice").textContent = trace.status === "running" ? "此请求尚未结束，点击「刷新记录」查看新节点。刷新不会重新调用模型。" : "本次执行包含失败节点，请查看执行过程中的错误信息。";
+    }
+    function traceUrl() {
+      const match = /^\/traces\/([^/]+)\/?$/.exec(window.location.pathname);
+      if (!match) throw new Error("Trace 地址格式不正确。");
+      const id = decodeURIComponent(match[1]);
+      if (!id || id.length > 200) throw new Error("Trace 编号无效。");
+      const params = new URLSearchParams(window.location.search);
+      params.delete("return_to");
+      params.delete("embed");
+      return "/api/traces/" + encodeURIComponent(id) + (params.size ? "?" + params.toString() : "");
+    }
+    async function loadTrace() {
+      if (loading) return;
+      loading = true; $("refreshButton").disabled = true; $("refreshButton").textContent = "读取中…";
+      const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 20000);
+      try {
+        const url = traceUrl(); $("rawLink").href = url; $("rawLink").hidden = false;
+        const params = new URLSearchParams(window.location.search);
+        const returnTo = params.get("return_to");
+        const listUrl = returnTo ? new URL(returnTo, window.location.origin) : null;
+        $("listLink").href = listUrl && listUrl.origin === window.location.origin && listUrl.pathname === "/traces"
+          ? listUrl.pathname + listUrl.search : "/traces";
+        $("versionSwitch").href = "/traces/legacy" + new URL($("listLink").href, window.location.origin).search;
+        params.delete("return_to");
+        params.delete("embed");
+        $("backLink").href = "/test" + (params.size ? "?" + params.toString() : "");
+        const response = await fetch(url, {cache:"no-store", signal:controller.signal});
+        if (response.status === 404) { $("content").hidden = true; throw new Error("未找到这条 Trace，可能编号错误或记录已清理。"); }
+        if (!response.ok) throw new Error("读取 Trace 失败（HTTP " + response.status + "），请稍后重试。");
+        const payload = await response.json();
+        if (!payload || !payload.trace || typeof payload.trace !== "object") throw new Error("Trace 数据格式不正确。");
+        if ((payload.trace.workflow_generation || "legacy") === "legacy") {
+          const legacyParams = new URLSearchParams(window.location.search);
+          const returnUrl = new URL($("listLink").href, window.location.origin);
+          legacyParams.set("return_to", "/traces/legacy" + returnUrl.search);
+          window.location.replace("/traces/legacy/" + encodeURIComponent(payload.trace.trace_id) + "?" + legacyParams.toString());
+          return;
+        }
+        await renderTrace(payload);
+      } catch (error) {
+        $("notice").hidden = false; $("notice").className = "notice error";
+        $("notice").textContent = error.name === "AbortError" ? "读取超时，请稍后点击「刷新记录」重试。" : error.message || "无法连接本地 Runtime。";
+      } finally { clearTimeout(timer); loading = false; $("refreshButton").disabled = false; $("refreshButton").textContent = "刷新记录"; }
+    }
+    $("refreshButton").addEventListener("click", loadTrace);
+    void loadTrace();
+  </script>
+</body>
+</html>

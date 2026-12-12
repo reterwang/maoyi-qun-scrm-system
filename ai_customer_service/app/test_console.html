@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 客服测试台</title>
+  <style>
+    :root { color-scheme: light; --bg: #f4f6f8; --surface: #fff; --border: #d9dee5; --text: #18202a; --muted: #687383; --accent: #176b52; --danger: #a83c32; --info: #245b96; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    body { background: var(--bg); color: var(--text); font: 14px "Microsoft YaHei", "Segoe UI", sans-serif; }
+    button, textarea, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+    header { min-height: 58px; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    h1 { margin: 0; font-size: 18px; font-weight: 650; }
+    .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .health { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; }
+    .health-dot { width: 8px; height: 8px; border-radius: 50%; background: #9aa3ae; }
+    .health.online .health-dot { background: #2f8a63; }
+    .health.offline .health-dot { background: var(--danger); }
+    .secondary, .primary { min-height: 36px; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .secondary:hover { background: #f1f3f5; }
+    .secondary-link { display: inline-flex; align-items: center; text-decoration: none; }
+    .primary { min-width: 78px; border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
+    .primary:hover { background: #10533f; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    .status-bar { min-height: 38px; padding: 8px 20px; display: flex; align-items: center; gap: 18px; background: #eef1f4; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 12px; overflow-x: auto; white-space: nowrap; }
+    .status-bar strong { color: var(--text); font-weight: 600; }
+    .messages { overflow-y: auto; padding: 24px max(20px, calc((100vw - 920px) / 2)); }
+    .empty { height: 100%; min-height: 160px; display: grid; place-items: center; color: var(--muted); text-align: center; line-height: 1.8; }
+    .message { margin: 0 0 18px; display: grid; gap: 6px; }
+    .message.user { justify-items: end; }
+    .message.assistant { justify-items: start; }
+    .message-meta { color: var(--muted); font-size: 12px; }
+    .bubble { max-width: min(760px, 88%); padding: 12px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+    .user .bubble { background: #e8f2ee; border-color: #c8ddd4; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .badge { padding: 3px 7px; border: 1px solid var(--border); border-radius: 4px; background: #f6f7f8; color: var(--muted); font-size: 11px; }
+    .badge.direct, .badge.limited { color: var(--accent); border-color: #a9cdbf; background: #eef7f3; }
+    .badge.clarification { color: #9a5b08; border-color: #dfc18e; background: #fff8ea; }
+    .badge.human { color: var(--danger); border-color: #e1aaa5; background: #fff1f0; }
+    .badge.entry { color: var(--info); border-color: #aac1dc; background: #eff6fd; }
+    details { width: min(760px, 88%); color: var(--muted); font-size: 12px; }
+    summary { cursor: pointer; user-select: none; }
+    .detail-body { margin-top: 6px; padding: 9px 10px; border-left: 3px solid var(--border); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+    .trace-link { color: var(--info); text-decoration: none; }
+    .trace-link:hover { text-decoration: underline; }
+    .composer-wrap { padding: 14px max(20px, calc((100vw - 920px) / 2)) 18px; background: var(--surface); border-top: 1px solid var(--border); }
+    .composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+    textarea { width: 100%; min-height: 76px; max-height: 220px; resize: vertical; padding: 11px 12px; border: 1px solid #b9c1cb; border-radius: 6px; background: #fff; color: var(--text); line-height: 1.5; }
+    textarea:focus { border-color: var(--accent); outline: 2px solid #176b5220; }
+    .error .bubble { border-color: #dfaaa5; background: #fff4f3; color: #7d2f28; }
+    .loading .bubble { color: var(--muted); }
+    .review-action-status { margin: 6px 0; color: var(--muted); font-size: 12px; }
+    .review-action-status.error { color: var(--danger); }
+    .review-action-status.success { color: var(--accent); }
+    dialog { width: min(520px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); padding: 0; border: 1px solid var(--border); border-radius: 8px; color: var(--text); }
+    dialog::backdrop { background: #18202a66; }
+    .settings-head { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .settings-head h2 { margin: 0; font-size: 16px; }
+    .settings-form { padding: 16px; display: grid; gap: 12px; }
+    .settings-form label { display: grid; gap: 5px; font-size: 12px; color: var(--muted); }
+    .settings-form input, .settings-form select { width: 100%; min-height: 36px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; color: var(--text); background: white; }
+    .settings-form p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+    .settings-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>AI 客服测试台</h1>
+      <div class="header-actions">
+        <div id="health" class="health"><span class="health-dot"></span><span>检查服务</span></div>
+        <a id="knowledgeReview" href="/knowledge-review" target="_blank" rel="noopener" class="secondary secondary-link">知识审核</a>
+        <a id="traceRecords" href="/traces" class="secondary secondary-link">Trace 记录</a>
+        <a href="/flow" class="secondary secondary-link">流程设计</a>
+        <button id="openChatSettings" class="secondary" type="button">会话设置</button>
+        <button id="newConversation" class="secondary" type="button">新会话</button>
+      </div>
+    </header>
+    <section class="status-bar" aria-label="运行状态与记录标签">
+      <span>模型 <strong id="model">-</strong></span><span>Graph <strong id="graph">-</strong></span>
+      <span>会话 <strong id="conversation">-</strong></span><span>历史 <strong id="historyCount">0</strong></span>
+      <span>账号标签 <strong id="accountLabel">-</strong></span><span>绑定标签 <strong id="bindingLabel">-</strong></span>
+      <span>会话类型 <strong id="conversationTypeLabel">模拟会话</strong></span>
+    </section>
+    <section id="messages" class="messages" aria-live="polite"><div id="empty" class="empty">输入商户问题开始测试。<br>多句话可以直接分行粘贴。</div></section>
+    <section class="composer-wrap"><form id="composer" class="composer"><textarea id="input" aria-label="商户问题" placeholder="输入问题，支持多行内容；Shift + Enter 换行" required></textarea><button id="send" class="primary" type="submit">发送</button></form></section>
+  </main>
+  <dialog id="chatSettingsDialog" aria-labelledby="chatSettingsTitle">
+    <div class="settings-head"><h2 id="chatSettingsTitle">会话设置</h2><button id="closeChatSettings" type="button" class="secondary">关闭</button></div>
+    <form id="chatSettingsForm" class="settings-form">
+      <p>账号与绑定仅作记录标签，用于知识审核、Trace 与会话追溯。保存后开始新会话。</p>
+      <label>来源账号标签<input id="accountLabelInput" type="text" maxlength="200" required></label>
+      <label>绑定标签<input id="bindingLabelInput" type="text" maxlength="200" required></label>
+      <label>会话名称<input id="displayNameInput" type="text" maxlength="200" required></label>
+      <label>会话类型<select id="conversationTypeInput"><option value="simulation">模拟会话</option><option value="real">真实会话标签</option></select></label>
+      <div class="settings-actions"><button type="button" id="cancelChatSettings" class="secondary">取消</button><button type="submit" class="primary">保存并新建会话</button></div>
+    </form>
+  </dialog>
+  <script>
+    "use strict";
+    const elements = Object.fromEntries(["health", "model", "graph", "conversation", "historyCount", "messages", "empty", "input", "send", "composer", "newConversation"].map(id => [id, document.getElementById(id)]));
+    let conversationId = createConversationId();
+    let history = [];
+    let sending = false;
+    let chatLabels = null;
+
+    function createConversationId() { return "console-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7); }
+    function nowText() { return new Date().toLocaleTimeString("zh-CN", { hour12: false }); }
+    function updateStatus() { elements.conversation.textContent = conversationId; elements.historyCount.textContent = String(history.length); }
+    function clearEmpty() { if (elements.empty) { elements.empty.remove(); elements.empty = null; } }
+    function gapReviewLink(gapId, context = reviewContext()) {
+      const link = document.createElement("a");
+      link.className = "trace-link";
+      link.href = reviewUrl("/knowledge-review", context) + "#" + new URLSearchParams({ stage: "needs", item: "gap:" + gapId }).toString();
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "打开此条知识审核";
+      return link;
+    }
+    function addMessage(role, content, options = {}) {
+      clearEmpty();
+      const article = document.createElement("article");
+      article.className = "message " + role + (options.error ? " error" : "") + (options.loading ? " loading" : "");
+      const meta = document.createElement("div");
+      meta.className = "message-meta";
+      meta.textContent = (role === "user" ? "测试用户" : "AI 客服") + " · " + nowText();
+      article.appendChild(meta);
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = content;
+      article.appendChild(bubble);
+      if (options.result) {
+        const badges = document.createElement("div");
+        badges.className = "badges";
+        [options.result.answer_level, options.result.control_state, options.result.final_action].filter(Boolean).forEach(value => {
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          if (["direct", "limited", "clarification", "human", "entry"].includes(value)) badge.classList.add(value);
+          badge.textContent = value;
+          badges.appendChild(badge);
+        });
+        article.appendChild(badges);
+        if (options.result.knowledge_review_status === "captured") {
+          const notice = document.createElement("p");
+          notice.className = "review-action-status success";
+          notice.textContent = "已同步知识审核，可在独立审核页的待补充列表中查看。";
+          if (options.result.knowledge_gap_id) { notice.appendChild(document.createTextNode(" ")); notice.appendChild(gapReviewLink(options.result.knowledge_gap_id)); }
+          article.appendChild(notice);
+        } else if (options.result.knowledge_gap && options.result.knowledge_review_status === "failed") {
+          const notice = document.createElement("p");
+          notice.className = "review-action-status error";
+          notice.textContent = "知识审核同步失败，可在判断详情中点击标记知识缺口重试。";
+          article.appendChild(notice);
+        }
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "判断详情";
+        details.appendChild(summary);
+        const body = document.createElement("div");
+        body.className = "detail-body";
+        body.textContent = "reason: " + (options.result.reason || "-") + "\nconfidence: " + (options.result.confidence ?? "-") + "\nrisk: " + (options.result.risk_level || "-");
+        if (options.result.trace_id) {
+          body.appendChild(document.createElement("br"));
+          const link = document.createElement("a");
+          link.className = "trace-link";
+          link.href = reviewUrl("/traces/" + encodeURIComponent(options.result.trace_id));
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.textContent = "查看完整 Trace";
+          body.appendChild(link);
+          const gapButton = document.createElement("button");
+          gapButton.className = "secondary";
+          gapButton.type = "button";
+          gapButton.textContent = "标记知识缺口";
+          const gapStatus = document.createElement("span");
+          gapStatus.className = "review-action-status";
+          gapStatus.setAttribute("role", "status");
+          gapButton.addEventListener("click", async () => {
+            gapButton.disabled = true;
+            gapButton.textContent = "标记中…";
+            gapStatus.className = "review-action-status";
+            gapStatus.textContent = "正在提交知识缺口…";
+            try {
+              const saved = await captureGap(options.result.trace_id);
+              gapStatus.className = "review-action-status success";
+              gapStatus.textContent = "已标记，可打开知识审核查看。";
+              const gapId = saved.gap_id || saved.gap?.gap_id;
+              if (gapId) { gapStatus.appendChild(document.createTextNode(" ")); gapStatus.appendChild(gapReviewLink(gapId)); }
+            } catch (error) {
+              gapStatus.className = "review-action-status error";
+              gapStatus.textContent = "标记失败：" + (error.message || "未知错误");
+            } finally { gapButton.disabled = false; gapButton.textContent = "标记知识缺口"; }
+          });
+          body.appendChild(document.createElement("br"));
+          body.append(gapButton, gapStatus);
+        }
+        details.appendChild(body);
+        article.appendChild(details);
+      }
+      elements.messages.appendChild(article);
+      elements.messages.scrollTop = elements.messages.scrollHeight;
+      return article;
+    }
+    function responseText(result) {
+      if (result.reply) return result.reply;
+      if (result.final_action === "transfer" || result.control_state === "human_operator_required") return "【状态：转人工】\n当前请求需要真人执行或核实，模型按协议不生成回复正文。";
+      if (result.final_action === "no_reply") return "【状态：无需回复】\n当前消息仅作为入口或状态信号，模型按协议不生成回复正文。";
+      return { entry_received: "已识别为客服账号入口，模型不生成正文。", no_action: "当前消息无需回复。" }[result.control_state] || "模型未返回回复正文。";
+    }
+    function historyMessage(role, content, id) {
+      return { message_id: id, sender_name: role === "user" ? "测试用户" : "AI 客服", content, direction: role === "user" ? "inbound" : "outbound", received_at_text: new Date().toISOString() };
+    }
+    async function loadHealth() {
+      try {
+        const response = await fetch("/health", { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const result = await response.json();
+        elements.health.className = "health online";
+        elements.health.lastElementChild.textContent = "服务正常";
+        elements.model.textContent = result.model || "-";
+        elements.graph.textContent = result.graph_version || "-";
+      } catch {
+        elements.health.className = "health offline";
+        elements.health.lastElementChild.textContent = "服务不可用";
+      }
+    }
+    function reviewContext() {
+      if (chatLabels) return { account_id: chatLabels.account_id, binding_id: chatLabels.binding_id };
+      const params = new URLSearchParams(window.location.search);
+      const scopeToken = String(params.get("scope_token") || params.get("review_token") || "").trim();
+      let labels = {};
+      try {
+        const encoded = scopeToken.split(".")[0];
+        if (encoded && encoded.length <= 16384) {
+          const padded = encoded.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(encoded.length / 4) * 4, "=");
+          labels = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(padded), char => char.charCodeAt(0))));
+          if (!labels || typeof labels !== "object" || Array.isArray(labels)) labels = {};
+        }
+      } catch { labels = {}; }
+      const localDev = ["127.0.0.1", "localhost", "[::1]"].includes(window.location.hostname);
+      return {
+        account_id: String(params.get("account_id") || labels.account_id || (localDev ? "1" : "anonymous")).trim() || "anonymous",
+        binding_id: String(params.get("binding_id") || labels.binding_id || (localDev ? "cb0d8e8c3226443b83bb549a2050f943" : "public")).trim() || "public"
+      };
+    }
+    function reviewUrl(path, context = reviewContext()) {
+      const url = new URL(path, window.location.origin);
+      url.searchParams.set("account_id", context.account_id);
+      url.searchParams.set("binding_id", context.binding_id);
+      return url.pathname + url.search + url.hash;
+    }
+    function reviewQuery() { return reviewUrl("/api/chat").slice("/api/chat".length); }
+    async function captureGap(traceId) {
+      const response = await fetch(reviewUrl("/api/knowledge-gaps/capture"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trace_id: traceId, reason: "测试台人工标记" }) });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : "标记失败");
+      return payload;
+    }
+    async function sendMessage(content) {
+      if (sending) return;
+      sending = true;
+      elements.send.disabled = true;
+      elements.input.disabled = true;
+      elements.newConversation.disabled = true;
+      document.getElementById("openChatSettings").disabled = true;
+      const messageId = "console-message-" + Date.now();
+      addMessage("user", content);
+      const loading = addMessage("assistant", "正在运行完整回答链路，请稍候…", { loading: true });
+      const priorHistory = history.slice(-16);
+      const context = reviewContext();
+      try {
+        const response = await fetch("/api/chat" + reviewQuery(), {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            conversation: { conversation_id: conversationId, conversation_type: chatLabels.conversation_type, simulation_mode: chatLabels.conversation_type === "simulation", display_name: chatLabels.display_name, account_id: context.account_id, binding_id: context.binding_id },
+            sender: { sender_id: "console-tester", sender_name: "测试用户" },
+            current_message: { content, message_ids: [messageId] },
+            active_issue: null, recent_messages: priorHistory, recent_reply_records: [],
+            safety: { manual_review_required: true, missing_context: false, console_test: true },
+            prompt_context: "本地测试台连续对话"
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : result.error || "HTTP " + response.status);
+        loading.remove();
+        addMessage("assistant", responseText(result), { result });
+        history.push(historyMessage("user", content, messageId));
+        if (typeof result.reply === "string" && result.reply.trim()) {
+          history.push(historyMessage("assistant", result.reply, "reply-" + result.trace_id));
+        }
+        updateStatus();
+      } catch (error) {
+        loading.remove();
+        addMessage("assistant", "请求失败：" + error.message, { error: true });
+      } finally {
+        sending = false;
+        elements.send.disabled = false;
+        elements.input.disabled = false;
+        elements.newConversation.disabled = false;
+        document.getElementById("openChatSettings").disabled = false;
+        elements.input.focus();
+      }
+    }
+    elements.composer.addEventListener("submit", event => {
+      event.preventDefault();
+      const content = elements.input.value.trim();
+      if (!content || sending) return;
+      elements.input.value = "";
+      sendMessage(content);
+    });
+    elements.input.addEventListener("keydown", event => { if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); elements.composer.requestSubmit(); } });
+    elements.newConversation.addEventListener("click", () => {
+      if (sending) return;
+      conversationId = createConversationId();
+      history = [];
+      elements.messages.replaceChildren();
+      const empty = document.createElement("div");
+      empty.id = "empty";
+      empty.className = "empty";
+      empty.textContent = "输入商户问题开始测试。多句话可以直接分行粘贴。";
+      elements.messages.appendChild(empty);
+      elements.empty = empty;
+      updateStatus();
+      elements.input.focus();
+    });
+    function updateLabels() {
+      document.getElementById("accountLabel").textContent = chatLabels.account_id;
+      document.getElementById("bindingLabel").textContent = chatLabels.binding_id;
+      document.getElementById("conversationTypeLabel").textContent = chatLabels.conversation_type === "simulation" ? "模拟会话" : "真实会话标签";
+      const reviewLink = document.getElementById("knowledgeReview");
+      reviewLink.href = reviewUrl("/knowledge-review");
+      reviewLink.title = "知识审核 · 账号 " + chatLabels.account_id + " · 绑定 " + chatLabels.binding_id;
+      document.getElementById("traceRecords").href = reviewUrl("/traces");
+    }
+    const initialLabels = reviewContext();
+    chatLabels = { ...initialLabels, display_name: "本地测试", conversation_type: "simulation" };
+    const chatDialog = document.getElementById("chatSettingsDialog");
+    document.getElementById("openChatSettings").addEventListener("click", () => {
+      if (sending) return;
+      document.getElementById("accountLabelInput").value = chatLabels.account_id;
+      document.getElementById("bindingLabelInput").value = chatLabels.binding_id;
+      document.getElementById("displayNameInput").value = chatLabels.display_name;
+      document.getElementById("conversationTypeInput").value = chatLabels.conversation_type;
+      chatDialog.showModal();
+    });
+    for (const id of ["closeChatSettings", "cancelChatSettings"]) document.getElementById(id).addEventListener("click", () => chatDialog.close());
+    document.getElementById("chatSettingsForm").addEventListener("submit", event => {
+      event.preventDefault();
+      if (sending) return;
+      const account = document.getElementById("accountLabelInput").value.trim();
+      const binding = document.getElementById("bindingLabelInput").value.trim();
+      const name = document.getElementById("displayNameInput").value.trim();
+      if (!account || !binding || !name) return;
+      if (history.length && !window.confirm("保存标签将开始新会话，当前聊天将清空。继续？")) return;
+      chatLabels = { account_id: account, binding_id: binding, display_name: name, conversation_type: document.getElementById("conversationTypeInput").value };
+      const url = new URL(window.location.href);
+      url.searchParams.set("account_id", account);
+      url.searchParams.set("binding_id", binding);
+      url.searchParams.delete("scope_token");
+      url.searchParams.delete("review_token");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      updateLabels();
+      elements.newConversation.click();
+      chatDialog.close();
+    });
+    updateLabels();
+    updateStatus();
+    loadHealth();
+    elements.input.focus();
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+ARG BASE_IMAGE=ai_customer_service-ai-runtime:latest
+FROM ${BASE_IMAGE}
+
+WORKDIR /service
+
+# Dependencies are inherited from the validated local image. The cloud bundle
+# builder verifies requirements.txt before using this offline Dockerfile.
+COPY requirements.txt .
+COPY app ./app
+COPY prompts ./prompts
+COPY skills ./skills
+COPY tests ./tests
