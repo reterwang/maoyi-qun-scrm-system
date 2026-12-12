@@ -57,5 +57,5 @@
   ],
   "quick_reply_images": [],
   "quick_reply_image_send_gap_seconds": 1.0,
-  "ai_runtime_url": "http://192.168.24.70:18119"
+  "ai_runtime_url": "http://192.168.24.70:12120"
 }
