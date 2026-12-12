@@ -1,0 +1,23 @@
+# Windows
+Thumbs.db
+Desktop.ini
+*.lnk
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
+
+# Env & secrets
+.env
+.env.*
+
+# IDE / editor
+.idea/
+.vscode/
+
