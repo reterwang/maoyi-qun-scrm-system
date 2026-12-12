@@ -44,5 +44,18 @@
   "feishu_handoff_app_id": "",
   "feishu_handoff_chat_id": "",
   "feishu_handoff_mention_open_id": "",
+  "quick_reply_enabled": true,
+  "quick_reply_welcome_keyword": "贸易群的流程",
+  "quick_reply_join_keywords": [
+    "怎么进群",
+    "进贸易群",
+    "怎么加群贸易",
+    "如何进群",
+    "怎么加入贸易群",
+    "贸易群怎么进",
+    "侠客联盟"
+  ],
+  "quick_reply_images": [],
+  "quick_reply_image_send_gap_seconds": 1.0,
   "ai_runtime_url": "http://192.168.24.70:18119"
 }
