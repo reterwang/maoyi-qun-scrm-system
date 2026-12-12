@@ -11957,65 +11957,93 @@ def cached_message_media(message_id, variant="full"):
         return result
 
 
-def refresh_group_names_from_weiling():
+def refresh_group_names_from_weiling() -> dict:
+    """Refresh named Weiling rooms and report the number of committed upserts."""
     if not CONFIG.get("weiling_group_refresh_enabled", True):
         return {"ok": False, "reason": "disabled", "updated": 0}
     page_size = int(CONFIG.get("weiling_group_page_size") or 100)
     page_num = 1
     updated = 0
     total_page = 1
+    page_limit = 1000
     current = int(now_ts())
+
+    def failed(reason, error):
+        log_event("weiling_group_names_failed", {"page_num": page_num, "updated": updated, "error": error})
+        return {"ok": False, "reason": reason, "updated": updated}
+
     while page_num <= total_page:
-        result = weiling_exec_command(
-            11038,
-            {"page_num": page_num, "page_size": page_size},
-            get_data=True,
-            timeout=15,
-        )
+        try:
+            result = weiling_exec_command(
+                11038,
+                {"page_num": page_num, "page_size": page_size},
+                get_data=True,
+                timeout=15,
+            )
+        except (OSError, RuntimeError) as exc:
+            return failed("无法从微灵读取群列表", type(exc).__name__)
         if isinstance(result, dict) and "code" in result and result.get("code") != 200:
-            return {"ok": False, "reason": result.get("msg") or result.get("message") or result.get("code"), "updated": updated}
-        data = result.get("data") if isinstance(result, dict) else {}
+            return failed("微灵未能读取群列表", "upstream_rejected")
+        data = result.get("data") if isinstance(result, dict) else None
         if not isinstance(data, dict):
-            data = {}
-        room_list = data.get("room_list") or []
-        total_page = int(data.get("total_page") or page_num)
-        with db_connect() as conn:
-            for room in room_list:
-                if not isinstance(room, dict):
-                    continue
-                conversation_id = room.get("conversation_id")
-                nickname = room.get("nickname") or room.get("room_name") or room.get("roomname")
-                if not conversation_id or not nickname:
-                    continue
-                conn.execute(
-                    """
-                    INSERT INTO conversations (
-                        conversation_id, client_id, conversation_type, display_name,
-                        raw_conversation_id, group_member_count, is_external_group,
-                        auto_reply_enabled, created_at, updated_at
+            return failed("微灵返回的群列表格式无效", "invalid_response")
+        room_list = data.get("room_list")
+        if room_list is None:
+            room_list = []
+        elif not isinstance(room_list, list):
+            return failed("微灵返回的群列表格式无效", "invalid_room_list")
+        has_more = data.get("has_more")
+        if isinstance(has_more, bool):
+            total_page = page_num + int(has_more)
+        else:
+            try:
+                total_page = int(data.get("total_page") or page_num)
+            except (TypeError, ValueError, OverflowError) as exc:
+                return failed("微灵返回的群列表分页信息无效", type(exc).__name__)
+        if total_page > page_limit:
+            return failed("群列表超过同步页数上限", "page_limit_exceeded")
+
+        page_updated = 0
+        try:
+            with closing(db_connect()) as conn, conn:
+                for room in room_list:
+                    if not isinstance(room, dict):
+                        continue
+                    conversation_id = room.get("conversation_id")
+                    nickname = room.get("nickname") or room.get("room_name") or room.get("roomname")
+                    if not conversation_id or not nickname:
+                        continue
+                    conn.execute(
+                        """
+                        INSERT INTO conversations (
+                            conversation_id, client_id, conversation_type, display_name,
+                            raw_conversation_id, group_member_count, is_external_group,
+                            auto_reply_enabled, created_at, updated_at
+                        )
+                        VALUES (?, ?, 'group', ?, ?, ?, ?, 1, ?, ?)
+                        ON CONFLICT(conversation_id) DO UPDATE SET
+                            client_id = excluded.client_id,
+                            display_name = excluded.display_name,
+                            raw_conversation_id = excluded.raw_conversation_id,
+                            group_member_count = excluded.group_member_count,
+                            is_external_group = excluded.is_external_group,
+                            updated_at = excluded.updated_at
+                        """,
+                        (
+                            conversation_id,
+                            int(CONFIG.get("client_id") or 1),
+                            nickname,
+                            conversation_id,
+                            room.get("total"),
+                            room.get("is_external"),
+                            current,
+                            current,
+                        ),
                     )
-                    VALUES (?, ?, 'group', ?, ?, ?, ?, 1, ?, ?)
-                    ON CONFLICT(conversation_id) DO UPDATE SET
-                        client_id = excluded.client_id,
-                        display_name = excluded.display_name,
-                        raw_conversation_id = excluded.raw_conversation_id,
-                        group_member_count = excluded.group_member_count,
-                        is_external_group = excluded.is_external_group,
-                        updated_at = excluded.updated_at
-                    """,
-                    (
-                        conversation_id,
-                        int(CONFIG.get("client_id") or 1),
-                        nickname,
-                        conversation_id,
-                        room.get("total"),
-                        room.get("is_external"),
-                        current,
-                        current,
-                    ),
-                )
-                updated += 1
-            conn.commit()
+                    page_updated += 1
+        except sqlite3.Error as exc:
+            return failed("群名写入本地数据库失败", type(exc).__name__)
+        updated += page_updated
         page_num += 1
     log_event("weiling_group_names_refreshed", {"updated": updated})
     return {"ok": True, "updated": updated}
@@ -21524,7 +21552,11 @@ def accessible_group_ids_from_weiling(client_id=None):
         for room in room_list:
             if isinstance(room, dict) and str(room.get("conversation_id") or "").startswith("R:"):
                 group_ids.add(str(room["conversation_id"]).strip())
-        total_page = max(page_num, int(data.get("total_page") or page_num))
+        has_more = data.get("has_more")
+        if isinstance(has_more, bool):
+            total_page = page_num + int(has_more)
+        else:
+            total_page = max(page_num, int(data.get("total_page") or page_num))
         if total_page > 1000:
             raise ValueError("pick_record_group_access_check_failed")
         page_num += 1
