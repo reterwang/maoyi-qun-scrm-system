@@ -1,0 +1,233 @@
+{
+  "exported_at": "2026-11-18T08:47:43.265862+00:00",
+  "server": "192.168.24.70",
+  "runtime_port": 18101,
+  "container": "leef3-review-preview-runtime",
+  "image_id": "sha256:e123ead118f13c7b79298fed4927a37e85c96198f9ce07bf9360e3d98757a75f",
+  "image_tag": "leef3-review-preview-runtime:quality-observability-20261023",
+  "source_root": "/service",
+  "files": [
+    {
+      "path": "app/__init__.py",
+      "bytes": 41,
+      "sha256": "c10a6b56bd42f1d2072923b070f50b17a7a4cb415289105c7f510a6c1e46ec0b"
+    },
+    {
+      "path": "app/auth.py",
+      "bytes": 5063,
+      "sha256": "7fba212ec5ff4794b869cba99951992de61e977bc0d6cb2d88b8b30430d54acd"
+    },
+    {
+      "path": "app/business_policy.py",
+      "bytes": 3861,
+      "sha256": "d76c5ab8e6cd79e636e34619beb9d268a08a9fe9668468f7426ea47b3598764a"
+    },
+    {
+      "path": "app/config.py",
+      "bytes": 3425,
+      "sha256": "b17cf5354e9c47e3057fcdc178a9a29c0e497aa02db53cf829f07086be2d6db2"
+    },
+    {
+      "path": "app/graph.py",
+      "bytes": 44691,
+      "sha256": "2c9dee53b09d1c7df608078df755c8768ad9beb8756460f456a98a0c01802ad6"
+    },
+    {
+      "path": "app/knowledge_answer_validation.py",
+      "bytes": 13434,
+      "sha256": "9a3b1d392752f9c8a1659122a25e99fdfa2c3af26a0ed7c9e5d39c3cce4ff7df"
+    },
+    {
+      "path": "app/knowledge_broadcast_config.py",
+      "bytes": 4062,
+      "sha256": "7beabe8f11758313a9df04e32c50a91352d869fc75540694c396084a45c27df1"
+    },
+    {
+      "path": "app/knowledge_broadcast_feishu.py",
+      "bytes": 3995,
+      "sha256": "3ee884945ae252e52c5b01c17122aa37accfb242371f85285866542bdb782eee"
+    },
+    {
+      "path": "app/knowledge_broadcast_service.py",
+      "bytes": 14155,
+      "sha256": "62efd70f99c2a02753419d1de55808a31579d5c17d0bb1bbc69e1719b432e89d"
+    },
+    {
+      "path": "app/knowledge_gap_service.py",
+      "bytes": 77066,
+      "sha256": "4d33c7c9df1da686f251c68dd2311cc1b2b57b823975e06a80c79992d271ca70"
+    },
+    {
+      "path": "app/knowledge_retrieval.py",
+      "bytes": 4247,
+      "sha256": "2bd3abecba6b052ee13aabfca8db49ac8aa2421eac80521f6ffa3e41de5b3b05"
+    },
+    {
+      "path": "app/knowledge_review_config.py",
+      "bytes": 10554,
+      "sha256": "862441f7e432e7006490d24cc1e2f8b887a215fc3a79de1528f4f06ebeb4b415"
+    },
+    {
+      "path": "app/knowledge_source.py",
+      "bytes": 4839,
+      "sha256": "a2551b0d479230815d9557a8a807bc20c07a15a2fde3c746fb52942b8f31f7c2"
+    },
+    {
+      "path": "app/knowledge_versions.py",
+      "bytes": 36213,
+      "sha256": "7d793ca26e0fa585cf9ed1603aa7a3314bef9c8111bfa6e179d595deda297a8b"
+    },
+    {
+      "path": "app/langfuse_observability.py",
+      "bytes": 21531,
+      "sha256": "2c0cac7d7a48ac1ef204c718b038df3eec0badf86c5759345387c4e03c28aa3f"
+    },
+    {
+      "path": "app/main.py",
+      "bytes": 20531,
+      "sha256": "9a37a1891c9ce09fdb127585e8f716b1e385eedf06e575754f03c470b907d48f"
+    },
+    {
+      "path": "app/model_service.py",
+      "bytes": 7466,
+      "sha256": "6d3cf7e5090653df55a7386dd59106531213a4eec2281f46830217cc9ab70b06"
+    },
+    {
+      "path": "app/prompts.py",
+      "bytes": 784,
+      "sha256": "8794d5ac671b5781bd9b0ca27a8927134037674d303514938e5a155d909e67da"
+    },
+    {
+      "path": "app/quality_observations.py",
+      "bytes": 12765,
+      "sha256": "59f37c4ea2ae5c0b26d9b90371143745076478c9510397fc8a68d2e119e48e48"
+    },
+    {
+      "path": "app/rag_service.py",
+      "bytes": 3939,
+      "sha256": "66e8bab8a4410600e59bac6a9e6790a2ea69cdbcefb7934ba14d25bc1bb32237"
+    },
+    {
+      "path": "app/schemas.py",
+      "bytes": 6256,
+      "sha256": "be60cdfe717bff8bb66150bbe22746cb56f08a22d781001ae6b493b3ccc81fb6"
+    },
+    {
+      "path": "app/skills.py",
+      "bytes": 1012,
+      "sha256": "6c81619fcb8de41240a6877c9ea0c4f8b2b55e330e5ce929e233d03cb697e637"
+    },
+    {
+      "path": "app/state.py",
+      "bytes": 1189,
+      "sha256": "cf5f012946bef4ed1dc5682077477b00c54b93c924405a9da724f2fca7c6ef78"
+    },
+    {
+      "path": "app/support_drafts.py",
+      "bytes": 23936,
+      "sha256": "5aed884aead464701a479c491b1b2e5e7c132fd82fe1b210884a06c57e19f535"
+    },
+    {
+      "path": "app/test_console.html",
+      "bytes": 109255,
+      "sha256": "adc3bc6ee8a593baa85a4e46b1f3f59063e9ee94f8284a7b5c433677a624dff9"
+    },
+    {
+      "path": "app/trace_service.py",
+      "bytes": 21101,
+      "sha256": "b69f78fb3a1353277b5f612df532eb593a578cd9fcbfda4bb00040d760007a77"
+    },
+    {
+      "path": "app/weknora_client.py",
+      "bytes": 9101,
+      "sha256": "9c5f9143c53ead875a09a3849ec0c18c914a2bef9d93929579e25a1dbf0daad2"
+    },
+    {
+      "path": "prompts/answer_generator.jinja2",
+      "bytes": 2868,
+      "sha256": "ebc9e6d9f0316f63a2097cde4cf4d1bf5194edaa008cf9fd8f7f254cd7a466e0"
+    },
+    {
+      "path": "prompts/answer_verifier.jinja2",
+      "bytes": 2540,
+      "sha256": "5edbfc5f19bc4b3d8616e2a33a2ef9f346a0038873b01801657b5ff3949d0781"
+    },
+    {
+      "path": "prompts/boundary.jinja2",
+      "bytes": 2889,
+      "sha256": "82cd089b72b07a9c64644d461b04eaee902bebd0a952decbbd052b0f05537a13"
+    },
+    {
+      "path": "prompts/intent.jinja2",
+      "bytes": 2076,
+      "sha256": "9041d6f17445ea95c05f98d065d30fa249c35bbac85637862ad1adc95720a0eb"
+    },
+    {
+      "path": "prompts/query_planner.jinja2",
+      "bytes": 873,
+      "sha256": "ed7c72b331173d5e85afece35efd9c406544283ba90487024e5593081718762a"
+    },
+    {
+      "path": "prompts/retrieval_grader.jinja2",
+      "bytes": 2127,
+      "sha256": "9a3e4817e2c3f438c2494d920dc35160db30731e9e48aa2e8f888a05b9b7620a"
+    },
+    {
+      "path": "prompts/skill_router.jinja2",
+      "bytes": 1749,
+      "sha256": "5425d9b646064968132dc98a0c9cc094b9bdb5706434b201c2e812edcf74fe91"
+    },
+    {
+      "path": "prompts/versions.json",
+      "bytes": 194,
+      "sha256": "e27a6034b26e8c0b567b1ee3f3b6cc1d60f906fa378a656430c78d3395f3131a"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 196,
+      "sha256": "a5f6ef3969ad557708a0d2376fdca23a3d2ad1acfb9bc33840e0788db1b633b6"
+    },
+    {
+      "path": "skills/general_no_rag/skill.yaml",
+      "bytes": 333,
+      "sha256": "136208069cc92ac35168d9b6cf9da4209c82b277467c0d2a5422239c764cde5e"
+    },
+    {
+      "path": "skills/human_handoff/skill.yaml",
+      "bytes": 397,
+      "sha256": "4e10889f44456f86ac563817e13c70a0598d860cff9f43086a39663630f87e46"
+    },
+    {
+      "path": "skills/operation_guide/skill.yaml",
+      "bytes": 503,
+      "sha256": "9791304fa9b51795dfdde7ecac1f3ce499c4a77d07084c349d46d129a8fc610c"
+    },
+    {
+      "path": "skills/platform_membership/skill.yaml",
+      "bytes": 457,
+      "sha256": "ed97ee6f5506b006d663861b21de0fd42e79936b6683fc9a15828ae5b031df36"
+    },
+    {
+      "path": "skills/transaction_risk/skill.yaml",
+      "bytes": 617,
+      "sha256": "c10092a5aa382c1dbacd38d00e2c8a5a45580e1f5e907e5000a2489d74b5983f"
+    }
+  ],
+  "all_files_match_running_source_inventory": true,
+  "exclusions": [
+    "environment files and values",
+    "credentials",
+    "database",
+    "approved knowledge contents",
+    "logs",
+    "runtime caches",
+    "Git history",
+    "image base layers",
+    "gateway source"
+  ],
+  "source_executed_locally": false,
+  "remote_files_written": false,
+  "remote_services_restarted": false,
+  "existing_project_overwritten": false,
+  "scope": "Exact application/prompts/skills/requirements snapshot only; not a full deployable environment or Git checkout"
+}

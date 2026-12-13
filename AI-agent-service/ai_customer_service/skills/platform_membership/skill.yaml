@@ -1,0 +1,20 @@
+id: platform_membership
+version: 1.0.0
+status: draft
+description: 平台规则、会员、权益、费用和活动类知识咨询
+intent:
+  include:
+    - 平台规则
+    - 会员费用和权益
+    - 活动规则
+  exclude:
+    - 账号实时状态
+    - 特批和赔付
+retrieval:
+  enabled: true
+answer:
+  required_fields:
+    - 适用条件
+    - 用户可执行的查询或操作路径
+  forbidden:
+    - 无依据承诺优惠、金额或生效时间

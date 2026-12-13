@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>典型案例</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      --ink: #162033;
+      --muted: #667085;
+      --line: #dfe4ea;
+      --soft-line: #edf0f3;
+      --surface: #fff;
+      --canvas: #f5f6f8;
+      --primary: #176b5b;
+      --primary-hover: #125447;
+      --primary-soft: #e7f3ef;
+      --danger: #bd2d2d;
+      --danger-soft: #fff0ef;
+      --warning: #9a5c0a;
+      --warning-soft: #fff7e6;
+      --info: #245ea8;
+      --info-soft: #edf5ff;
+      --shadow: 0 12px 36px rgba(16, 24, 40, .14);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); min-width: 320px; }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(36, 94, 168, .24); outline-offset: 2px;
+    }
+    button { border: 0; border-radius: 6px; min-height: 36px; padding: 7px 12px; cursor: pointer; font-weight: 600; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    .button-primary { color: #fff; background: var(--primary); }
+    .button-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .button-secondary { color: #344054; background: #fff; border: 1px solid #cfd5dd; }
+    .button-secondary:hover:not(:disabled) { background: #f8fafb; }
+    .button-danger { color: var(--danger); background: #fff; border: 1px solid #e9b7b4; }
+    .button-danger:hover:not(:disabled) { background: var(--danger-soft); }
+    .button-quiet { color: #344054; background: transparent; }
+    .button-quiet:hover:not(:disabled) { background: #edf0f3; }
+    .icon-button { width: 36px; padding: 0; font-size: 21px; line-height: 1; }
+    a { color: var(--info); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .hidden { display: none !important; }
+    .app-header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.97); border-bottom: 1px solid var(--line); }
+    .header-inner { max-width: 1500px; min-height: 62px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 16px; }
+    .brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: 0; white-space: nowrap; }
+    .brand-sub { color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .header-spacer { flex: 1; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .identity { color: var(--muted); font-size: 13px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    main { width: min(1500px, calc(100% - 48px)); margin: 22px auto 50px; }
+    .toolbar { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+    .toolbar-row { display: grid; grid-template-columns: minmax(190px, 1.35fr) repeat(4, minmax(130px, 1fr)) auto; gap: 12px; align-items: end; }
+    label { color: #344054; display: block; font-size: 13px; font-weight: 600; }
+    input, select, textarea { width: 100%; color: var(--ink); background: #fff; border: 1px solid #cfd5dd; border-radius: 6px; padding: 8px 10px; }
+    input, select { min-height: 38px; }
+    textarea { resize: vertical; line-height: 1.55; }
+    label input, label select { margin-top: 6px; }
+    .date-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .toolbar-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .run-panel { margin-top: 14px; display: grid; grid-template-columns: repeat(5, minmax(90px, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--line); }
+    .metric { background: #fafbfc; min-height: 66px; padding: 11px 13px; }
+    .metric-label { color: var(--muted); display: block; font-size: 12px; margin-bottom: 4px; }
+    .metric-value { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .metric-value.small { font-size: 14px; line-height: 24px; }
+    .coverage-alert { margin-top: 12px; border-radius: 6px; padding: 10px 12px; font-size: 13px; line-height: 1.5; }
+    .coverage-alert.warning { color: #7a4705; background: var(--warning-soft); border: 1px solid #f2d39b; }
+    .coverage-alert.error { color: #992424; background: var(--danger-soft); border: 1px solid #efc0bd; }
+    .coverage-alert.info { color: #1f4d83; background: var(--info-soft); border: 1px solid #c8ddf7; }
+    .workspace { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .tabs-bar { min-height: 54px; padding: 0 14px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 4px; }
+    .tab { position: relative; color: #475467; background: transparent; border-radius: 0; min-height: 53px; padding: 0 14px; }
+    .tab[aria-selected="true"] { color: var(--primary); }
+    .tab[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; background: var(--primary); }
+    .tab-count { display: inline-block; min-width: 20px; margin-left: 5px; border-radius: 10px; padding: 1px 6px; background: #edf0f3; font-size: 12px; line-height: 18px; }
+    .tab[aria-selected="true"] .tab-count { background: var(--primary-soft); }
+    .selection-bar { min-height: 52px; padding: 8px 14px; background: #fafbfc; border-bottom: 1px solid var(--soft-line); display: flex; align-items: center; gap: 10px; }
+    .selection-summary { color: var(--muted); font-size: 13px; }
+    .selection-spacer { flex: 1; }
+    .table-wrap { width: 100%; overflow: auto; }
+    table { width: 100%; min-width: 1320px; border-collapse: collapse; }
+    th { position: sticky; top: 0; z-index: 1; color: #667085; background: #f9fafb; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--soft-line); text-align: left; vertical-align: top; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: #f8fbfa; }
+    tbody tr.selected { background: #f1f8f5; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .check-cell { width: 40px; text-align: center; }
+    .check-cell input { width: 16px; min-height: 16px; margin: 2px 0 0; }
+    .issue-title { max-width: 350px; font-weight: 700; line-height: 1.45; }
+    .issue-reason { color: var(--muted); max-width: 350px; margin-top: 4px; font-size: 12px; line-height: 1.5; }
+    .representative { max-width: 330px; color: #344054; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .test-tags { max-width: 250px; display: flex; flex-wrap: wrap; gap: 5px; }
+    .test-focus { max-width: 320px; color: #344054; font-size: 12px; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .number { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .badge { display: inline-flex; align-items: center; min-height: 24px; border-radius: 12px; padding: 2px 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .badge-critical, .badge-high { color: #a82424; background: #feeceb; }
+    .badge-medium { color: #80500e; background: #fff2d9; }
+    .badge-low { color: #315b75; background: #eaf4fa; }
+    .badge-neutral { color: #475467; background: #eef1f4; }
+    .badge-good { color: #176b5b; background: var(--primary-soft); }
+    .badge-typical { color: #176b5b; background: #e7f3ef; }
+    .badge-boundary { color: #80500e; background: #fff2d9; }
+    .badge-risk { color: #a82424; background: #feeceb; }
+    .badge-test { color: #245ea8; background: #edf5ff; }
+    .empty { padding: 56px 24px; text-align: center; }
+    .empty-title { font-weight: 700; margin-bottom: 8px; }
+    .empty-copy { color: var(--muted); font-size: 13px; }
+    .loading-line { height: 3px; background: transparent; overflow: hidden; }
+    .loading-line.active::after { content: ""; display: block; width: 36%; height: 100%; background: var(--primary); animation: loading 1.2s ease-in-out infinite; }
+    @keyframes loading { from { transform: translateX(-110%); } to { transform: translateX(390%); } }
+    .toast-region { position: fixed; z-index: 80; right: 24px; bottom: 24px; display: grid; gap: 8px; width: min(400px, calc(100% - 32px)); }
+    .toast { border-radius: 6px; padding: 12px 14px; color: #fff; background: #344054; box-shadow: var(--shadow); font-size: 13px; line-height: 1.5; }
+    .toast.error { background: #a82424; }
+    .toast.success { background: #176b5b; }
+    .drawer-backdrop { position: fixed; inset: 0; z-index: 39; background: rgba(16,24,40,.34); }
+    .drawer { position: fixed; z-index: 40; top: 0; right: 0; bottom: 0; width: min(760px, 94vw); background: #fff; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+    .drawer-header { min-height: 64px; padding: 12px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; }
+    .drawer-heading { min-width: 0; flex: 1; }
+    .drawer-heading h2 { margin: 0; font-size: 18px; }
+    .drawer-kicker { color: var(--muted); margin-top: 3px; font-size: 12px; }
+    .drawer-body { overflow-y: auto; flex: 1; padding: 18px; }
+    .drawer-footer { padding: 11px 16px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; background: #fafbfc; }
+    .detail-section { padding: 0 0 20px; margin: 0 0 20px; border-bottom: 1px solid var(--line); }
+    .detail-section:last-child { border-bottom: 0; }
+    .detail-section h3 { margin: 0 0 12px; font-size: 15px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .detail-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .message-stream { display: grid; gap: 8px; }
+    .message { max-width: 88%; border-radius: 6px; padding: 9px 11px; background: #f1f3f5; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+    .message.customer { justify-self: start; border-left: 3px solid #8090a5; }
+    .message.agent { justify-self: end; background: var(--primary-soft); border-right: 3px solid var(--primary); }
+    .message-role { color: var(--muted); display: block; font-size: 11px; margin-bottom: 3px; }
+    .reply-compare { display: grid; gap: 10px; }
+    .reply-box { border-left: 3px solid #98a2b3; background: #f8f9fa; padding: 10px 12px; }
+    .reply-box.changed { border-left-color: var(--warning); background: var(--warning-soft); }
+    .reply-box.sent { border-left-color: var(--primary); background: var(--primary-soft); }
+    .reply-label { color: #475467; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+    .reply-content { line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+    .test-spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .test-spec-block { background: #f8f9fa; border-left: 3px solid #8090a5; padding: 10px 12px; }
+    .test-spec-block strong { color: #475467; font-size: 12px; }
+    .test-spec-block ul { margin: 7px 0 0; padding-left: 18px; }
+    .test-spec-block li { margin: 4px 0; line-height: 1.5; }
+    .evidence-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .evidence { color: #475467; background: #f0f2f5; border-radius: 4px; padding: 5px 8px; font-size: 12px; }
+    .sample { border: 1px solid var(--line); border-radius: 6px; padding: 11px; margin-bottom: 8px; }
+    .sample-head { display: flex; align-items: center; gap: 8px; }
+    .sample-head strong { flex: 1; font-size: 13px; }
+    .sample-copy { color: #475467; margin-top: 8px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; }
+    .sample-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .sample-actions button { min-height: 30px; padding: 4px 8px; font-size: 12px; }
+    .form-note { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    dialog { width: min(700px, calc(100% - 32px)); max-height: min(86vh, 820px); padding: 0; border: 0; border-radius: 8px; box-shadow: var(--shadow); }
+    dialog::backdrop { background: rgba(16,24,40,.42); }
+    .dialog-header { padding: 17px 20px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; }
+    .dialog-header h2 { margin: 0; font-size: 18px; flex: 1; }
+    .dialog-body { padding: 18px 20px; max-height: 62vh; overflow-y: auto; }
+    .dialog-footer { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; background: #fafbfc; }
+    .preview-item { padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .preview-item:last-child { border-bottom: 0; }
+    .preview-item h3 { margin: 0 0 7px; font-size: 14px; }
+    .preview-meta { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .redaction-check { margin-bottom: 14px; border: 1px solid #f2d39b; background: var(--warning-soft); border-radius: 6px; padding: 10px 12px; line-height: 1.5; }
+    .auth-gate { width: min(520px, calc(100% - 32px)); margin: 80px auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 28px; text-align: center; }
+    .auth-gate h1 { margin: 0 0 10px; font-size: 21px; }
+    .auth-gate p { color: var(--muted); line-height: 1.6; }
+    @media (max-width: 960px) {
+      .toolbar-row { grid-template-columns: 1fr 1fr; }
+      .toolbar-actions { justify-content: flex-start; }
+      .run-panel { grid-template-columns: repeat(3, 1fr); }
+      main { width: min(100% - 24px, 1500px); }
+    }
+    @media (max-width: 640px) {
+      .header-inner { padding: 0 12px; }
+      .brand-sub, .identity, .back-label { display: none; }
+      main { width: calc(100% - 16px); margin-top: 10px; }
+      .toolbar { padding: 12px; }
+      .toolbar-row, .detail-grid, .test-spec-grid { grid-template-columns: 1fr; }
+      .date-fields { grid-template-columns: 1fr; }
+      .run-panel { grid-template-columns: repeat(2, 1fr); }
+      .run-panel .metric:last-child { grid-column: 1 / -1; }
+      .tabs-bar { padding: 0 4px; overflow-x: auto; }
+      .tab { padding: 0 9px; white-space: nowrap; }
+      .selection-bar { align-items: flex-start; flex-wrap: wrap; }
+      .selection-spacer { display: none; }
+      .drawer { width: 100%; }
+      .drawer-body { padding: 14px; }
+      .drawer-footer { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="hidden">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <h1>Badcase 案例协作中心</h1>
+          <span class="brand-sub">共享挑选、客服反馈、最终入库</span>
+        </div>
+        <div class="header-spacer"></div>
+        <span class="identity">所有账号共享</span>
+        <div class="header-actions">
+          <button id="refreshButton" type="button" class="button-secondary">刷新</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="toolbar" aria-label="案例筛选和批次操作">
+        <div class="toolbar-row">
+          <div>
+            <label>分析时间范围</label>
+            <div class="date-fields">
+              <input id="startDate" type="date" aria-label="开始日期">
+              <input id="endDate" type="date" aria-label="结束日期">
+            </div>
+          </div>
+          <label>账号
+            <select id="accountFilter"><option value="">全部账号</option></select>
+          </label>
+          <label>案例池
+            <select id="casePoolFilter">
+              <option value="">全部案例池</option>
+              <option value="answer_quality">回答质量</option>
+              <option value="operational">运行异常</option>
+              <option value="needs_evidence">待补证</option>
+            </select>
+          </label>
+          <label>业务范围
+            <select id="businessFilter"><option value="">全部业务范围</option></select>
+          </label>
+          <label>测试标签
+            <select id="testLabelFilter"><option value="">全部测试标签</option></select>
+          </label>
+          <div class="toolbar-actions">
+            <button id="applyFilterButton" type="button" class="button-secondary">查询</button>
+            <button id="generateButton" type="button" class="button-primary">生成案例</button>
+          </div>
+        </div>
+
+        <div id="runPanel" class="run-panel" aria-label="最近一次分析覆盖情况">
+          <div class="metric"><span class="metric-label">分析批次</span><span id="runId" class="metric-value small">尚未生成</span></div>
+          <div class="metric"><span class="metric-label">扫描记录</span><span id="scannedCount" class="metric-value">0</span></div>
+          <div class="metric"><span class="metric-label">已分析</span><span id="analyzedCount" class="metric-value">0</span></div>
+          <div class="metric"><span class="metric-label">失败 / 跳过</span><span id="failedCount" class="metric-value">0</span></div>
+          <div class="metric"><span class="metric-label">批次状态</span><span id="runStatus" class="metric-value small">-</span></div>
+        </div>
+        <div id="coverageAlert" class="coverage-alert info">尚无分析批次。生成后会在这里显示实际覆盖量与失败量。</div>
+      </section>
+
+      <section class="workspace">
+        <div id="loadingLine" class="loading-line" aria-hidden="true"></div>
+        <div class="tabs-bar" role="tablist" aria-label="案例状态">
+          <button class="tab" type="button" role="tab" data-tab="selection" aria-selected="true">待挑选 <span id="selectionCount" class="tab-count">0</span></button>
+          <button class="tab" type="button" role="tab" data-tab="feedback" aria-selected="false">待客服反馈 <span id="feedbackCount" class="tab-count">0</span></button>
+          <button class="tab" type="button" role="tab" data-tab="library" aria-selected="false">已反馈案例库 <span id="libraryCount" class="tab-count">0</span></button>
+        </div>
+
+        <div class="selection-bar">
+          <label style="display:flex;align-items:center;gap:7px;font-weight:500">
+            <input id="selectAll" type="checkbox" style="width:16px;min-height:16px;margin:0"> 本页全选
+          </label>
+          <span id="selectionSummary" class="selection-summary">未选择案例</span>
+          <div class="selection-spacer"></div>
+          <button id="mergeButton" type="button" class="button-secondary" disabled>合并所选</button>
+          <button id="previewPublishButton" type="button" class="button-primary" disabled>预览交付内容</button>
+          <button id="exportJsonButton" type="button" class="button-secondary">导出 JSON</button>
+          <button id="exportCsvButton" type="button" class="button-secondary">导出 CSV</button>
+        </div>
+
+        <div class="table-wrap">
+          <table aria-label="典型案例列表">
+            <thead>
+              <tr>
+                <th class="check-cell">选择</th>
+                <th>问题摘要 / 入选理由</th>
+                <th>案例池 / 测试分类</th>
+                <th>测试重点</th>
+                <th>疑似严重程度</th>
+                <th>独立出现 / 原始记录</th>
+                <th>会话 / 账号</th>
+                <th>代表案例</th>
+                <th>协作方式</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="groupRows"></tbody>
+          </table>
+          <div id="emptyState" class="empty hidden">
+            <div class="empty-title">当前范围没有案例</div>
+            <div id="emptyCopy" class="empty-copy">调整筛选条件，或先生成一个分析批次。</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+    <aside id="detailDrawer" class="drawer hidden" aria-labelledby="detailTitle" aria-hidden="true">
+      <div class="drawer-header">
+        <div class="drawer-heading">
+          <h2 id="detailTitle">案例详情</h2>
+          <div id="detailKicker" class="drawer-kicker"></div>
+        </div>
+        <button id="closeDrawerButton" type="button" class="button-quiet icon-button" aria-label="关闭详情">&times;</button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+      <div id="drawerFooter" class="drawer-footer">
+        <button id="excludeButton" type="button" class="button-danger">排除误判</button>
+        <button id="saveButton" type="button" class="button-primary">保存修改</button>
+        <button id="submitFeedbackButton" type="button" class="button-primary hidden">提交客服反馈</button>
+        <button id="requestSupplementButton" type="button" class="button-secondary hidden">退回补充</button>
+        <button id="archiveFeedbackButton" type="button" class="button-secondary hidden">归档结论</button>
+        <button id="confirmBadcaseButton" type="button" class="button-primary hidden">确认收入 Badcase 库</button>
+      </div>
+    </aside>
+
+    <dialog id="publishDialog" aria-labelledby="publishDialogTitle">
+      <div class="dialog-header">
+        <h2 id="publishDialogTitle">发布前预览</h2>
+        <button id="closePublishDialog" type="button" class="button-quiet icon-button" aria-label="关闭预览">&times;</button>
+      </div>
+      <div id="publishPreviewBody" class="dialog-body"></div>
+      <div class="dialog-footer">
+        <button id="cancelPublishButton" type="button" class="button-secondary">返回调整</button>
+        <button id="confirmPublishButton" type="button" class="button-primary">确认交给客服</button>
+      </div>
+    </dialog>
+
+    <dialog id="splitDialog" aria-labelledby="splitDialogTitle">
+      <div class="dialog-header">
+        <h2 id="splitDialogTitle">拆分为新问题</h2>
+        <button id="closeSplitDialog" type="button" class="button-quiet icon-button" aria-label="关闭拆分">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <label>新问题摘要<input id="splitTitle" maxlength="160" placeholder="说明被拆出的独立问题"></label>
+        <p class="form-note">勾选详情中的同类样本后再拆分。代表案例不能在没有其他样本可替换时单独拆出。</p>
+      </div>
+      <div class="dialog-footer">
+        <button id="cancelSplitButton" type="button" class="button-secondary">取消</button>
+        <button id="confirmSplitButton" type="button" class="button-primary">确认拆分</button>
+      </div>
+    </dialog>
+
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </div>
+  <script src="/admin/badcases.js" defer></script>
+</body>
+</html>

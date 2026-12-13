@@ -1,0 +1,49 @@
+services:
+  scrm-admin:
+    image: scrm-admin:0.3.0
+    pull_policy: build
+    build:
+      context: .
+      args:
+        PYTHON_BASE_IMAGE: ${PYTHON_BASE_IMAGE:-docker.m.daocloud.io/library/python:3.12-slim}
+    restart: unless-stopped
+    cpus: 0.25
+    mem_limit: 256m
+    ports:
+      - "${SCRM_ADMIN_BIND_HOST:-192.168.24.70}:${SCRM_ADMIN_PORT:-18880}:8000"
+    environment:
+      SCRM_ADMIN_DATABASE_PATH: /app/data/scrm_admin.db
+      SCRM_ADMIN_SIGNING_KEY_PATH: /app/data/lease-signing-key.pem
+      SCRM_ADMIN_BOOTSTRAP_FILE_PATH: /app/data/bootstrap-admin.txt
+      SCRM_ADMIN_BOOTSTRAP_USERNAME: ${SCRM_ADMIN_BOOTSTRAP_USERNAME:-admin}
+      SCRM_ADMIN_LEASE_HOURS: ${SCRM_ADMIN_LEASE_HOURS:-72}
+      SCRM_ADMIN_RENEW_AFTER_HOURS: ${SCRM_ADMIN_RENEW_AFTER_HOURS:-24}
+      SCRM_FEISHU_APP_ID: ${SCRM_FEISHU_APP_ID:-}
+      SCRM_FEISHU_APP_SECRET: ${SCRM_FEISHU_APP_SECRET:-}
+      SCRM_FEISHU_VERIFICATION_TOKEN: ${SCRM_FEISHU_VERIFICATION_TOKEN:-}
+      SCRM_BADCASE_FEISHU_BASE_TOKEN: ${SCRM_BADCASE_FEISHU_BASE_TOKEN:-}
+      SCRM_BADCASE_FEISHU_TABLE_ID: ${SCRM_BADCASE_FEISHU_TABLE_ID:-}
+      SCRM_BADCASE_SCOPE_RULES_JSON: ${SCRM_BADCASE_SCOPE_RULES_JSON:-}
+      SCRM_BADCASE_SCHEDULE_ENABLED: ${SCRM_BADCASE_SCHEDULE_ENABLED:-false}
+      SCRM_BADCASE_MODEL_ENDPOINT: ${SCRM_BADCASE_MODEL_ENDPOINT:-}
+      SCRM_BADCASE_MODEL_NAME: ${SCRM_BADCASE_MODEL_NAME:-}
+      SCRM_BADCASE_MODEL_API_KEY: ${SCRM_BADCASE_MODEL_API_KEY:-}
+      SCRM_BADCASE_MODEL_TIMEOUT: ${SCRM_BADCASE_MODEL_TIMEOUT:-20}
+    volumes:
+      - ./data:/app/data
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旧 Trace 执行详情 · AI 客服</title>
+  <style>
+    :root { color-scheme: light; --bg:#f4f6f8; --surface:#fff; --border:#dce3e8; --text:#18242d; --muted:#687783; --accent:#176b52; --danger:#a73532; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; color:var(--text); background:var(--bg); font:14px/1.65 "Microsoft YaHei","Segoe UI",sans-serif; }
+    button,a { font:inherit; }
+    a { color:var(--accent); text-underline-offset:3px; }
+    button,.button { display:inline-block; padding:7px 13px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text); cursor:pointer; text-decoration:none; }
+    button:hover,.button:hover { background:#eef3f1; }
+    button:disabled { opacity:.55; cursor:wait; }
+    :focus-visible { outline:3px solid #9dcbb8; outline-offset:3px; }
+    header { border-bottom:1px solid var(--border); background:var(--surface); }
+    .header-inner,main { max-width:1320px; margin:auto; padding:22px 28px; }
+    .header-inner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
+    h1 { font-size:23px; margin:0; }
+    h2 { font-size:17px; margin:0 0 14px; }
+    h3 { font-size:15px; margin:0; }
+    p { margin:0; }
+    .muted,.subline { color:var(--muted); }
+    .subline { margin-top:4px; font-size:12px; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .notice { margin-bottom:18px; padding:12px 16px; border:1px solid #c7dbd1; border-radius:8px; background:#eff7f3; color:var(--accent); white-space:pre-wrap; overflow-wrap:anywhere; }
+    .notice.error { background:#fff2f0; border-color:#e4bbb5; color:var(--danger); }
+    .trace-id { display:block; overflow-wrap:anywhere; font-size:12px; margin:0 0 16px; color:var(--muted); }
+    .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+    .metric,.panel { background:var(--surface); border:1px solid var(--border); border-radius:8px; }
+    .metric { padding:15px 18px; }
+    .metric span { color:var(--muted); font-size:12px; display:block; }
+    .metric strong { font-size:20px; display:block; margin-top:3px; overflow-wrap:anywhere; }
+    .panel { padding:20px; margin-bottom:18px; }
+    .overview { display:grid; grid-template-columns:1fr 1.3fr; gap:18px; }
+    .overview .panel { min-width:0; }
+    .prose { white-space:pre-wrap; overflow-wrap:anywhere; }
+    .metadata { display:flex; flex-wrap:wrap; gap:6px 24px; margin-top:16px; color:var(--muted); font-size:12px; }
+    .reason { padding-top:14px; margin-top:14px; border-top:1px solid var(--border); }
+    .section-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:14px; }
+    .section-head h2 { margin:0; }
+    .section-note { font-size:12px; color:var(--muted); }
+    .nodes { display:grid; gap:10px; }
+    .node { border:1px solid var(--border); border-radius:7px; padding:14px 16px; }
+    .node.failed { border-left:4px solid #c1574c; background:#fffafa; }
+    .node-head { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; }
+    .node-number { display:inline-flex; justify-content:center; align-items:center; min-width:25px; height:25px; border-radius:50%; background:#edf2ef; color:var(--accent); font-size:12px; }
+    .node-name { flex:1; min-width:160px; }
+    .technical { color:var(--muted); font-size:12px; font-weight:400; margin-left:8px; }
+    .pill { display:inline-block; font-size:12px; padding:2px 8px; border-radius:12px; color:var(--accent); background:#eaf4ee; }
+    .pill.failed { color:var(--danger); background:#ffede9; }
+    .pill.running { color:#825e1c; background:#fff5d9; }
+    .duration { font-variant-numeric:tabular-nums; min-width:68px; text-align:right; }
+    .bar { height:4px; background:#edf1f3; border-radius:2px; margin:12px 0 8px; overflow:hidden; }
+    .bar span { display:block; height:100%; background:#80b29e; }
+    .node-note { color:var(--muted); white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; }
+    .node-error { margin-top:8px; color:var(--danger); white-space:pre-wrap; overflow-wrap:anywhere; }
+    .json-group { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    details { border:1px solid var(--border); border-radius:6px; margin-top:10px; overflow:hidden; }
+    .json-group details { flex:1 1 220px; min-width:0; margin:0; }
+    summary { padding:8px 12px; cursor:pointer; background:#f7f9fa; color:var(--muted); font-size:12px; }
+    pre { margin:0; padding:14px; white-space:pre-wrap; overflow-wrap:anywhere; max-height:480px; overflow:auto; font:12px/1.6 Consolas,monospace; }
+    .documents { display:grid; gap:12px; }
+    .document { border:1px solid var(--border); border-radius:7px; padding:16px; min-width:0; }
+    .document h3 { overflow-wrap:anywhere; }
+    .doc-meta { margin:7px 0 12px; color:var(--muted); font-size:12px; overflow-wrap:anywhere; white-space:pre-wrap; }
+    .document .prose { max-height:340px; overflow:auto; border-top:1px solid var(--border); padding-top:12px; }
+    .empty { color:var(--muted); padding:18px 0; }
+    footer { color:var(--muted); font-size:12px; padding-bottom:20px; }
+    @media(max-width:760px) { .header-inner,main { padding:18px 16px; } .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .overview { grid-template-columns:1fr; gap:0; } .panel { padding:16px; } .node-name { min-width:120px; } .section-head { align-items:flex-start; flex-direction:column; gap:4px; } }
+    .title-row { display:flex; align-items:center; gap:14px; }
+    .button.version-switch { background:#fff0d6; border-color:#d4a44f; color:#754b00; font-size:12px; font-weight:600; white-space:nowrap; padding:5px 12px; }
+    .button.version-switch:hover { background:#ffe2ad; border-color:#bb8628; }
+    .trace-embedded .header-inner { padding:10px 20px; justify-content:flex-end; }
+    .trace-embedded .header-inner > div,.trace-embedded header nav > a:not(#rawLink) { display:none; }
+    .trace-embedded main { padding:18px 20px; }
+  </style>
+</head>
+<body>
+  <header><div class="header-inner">
+    <div><div class="title-row"><h1>旧 Trace 执行详情</h1><a id="versionSwitch" class="button version-switch" href="/traces" aria-label="切换新版 Trace">切换新版</a></div><p class="subline">查看一次 AI 请求的结果、节点耗时和知识依据</p></div>
+    <nav class="actions" aria-label="Trace 操作">
+      <a class="button" href="/flow">流程工作台</a>
+      <a id="listLink" class="button" href="/traces/legacy">Trace 记录</a>
+      <a id="backLink" class="button" href="/test">返回测试台</a>
+      <a id="rawLink" class="button" target="_blank" rel="noopener" hidden>查看原始 JSON</a>
+      <button id="refreshButton" type="button">刷新记录</button>
+    </nav>
+  </div></header>
+  <main>
+    <div id="notice" class="notice" role="status" aria-live="polite">正在读取执行记录…</div>
+    <div id="content" hidden>
+      <code id="traceId" class="trace-id"></code>
+      <section class="metrics" aria-label="执行概览">
+        <div class="metric"><span>执行状态</span><strong id="traceStatus">—</strong></div>
+        <div class="metric"><span>最终动作</span><strong id="finalAction">—</strong></div>
+        <div class="metric"><span id="durationLabel">总耗时</span><strong id="totalDuration">—</strong></div>
+        <div class="metric"><span>执行节点 / 检索证据</span><strong id="counts">—</strong></div>
+      </section>
+      <div class="overview">
+        <section class="panel" aria-labelledby="questionTitle"><h2 id="questionTitle">用户问题</h2><p id="question" class="prose"></p><div id="requestMeta" class="metadata"></div></section>
+        <section class="panel" aria-labelledby="answerTitle"><h2 id="answerTitle">最终回复</h2><p id="answer" class="prose"></p><p id="reason" class="prose reason muted"></p><div id="answerMeta" class="metadata"></div></section>
+      </div>
+      <section class="panel" aria-labelledby="nodesTitle">
+        <div class="section-head"><h2 id="nodesTitle">执行过程</h2><span class="section-note">按实际执行顺序展示；重复节点表示重试或重新规划</span></div>
+        <div id="nodes" class="nodes"></div>
+      </section>
+      <section class="panel" aria-labelledby="evidenceTitle">
+        <div class="section-head"><h2 id="evidenceTitle">检索证据</h2><span class="section-note">展示最后一次检索后的证据集合；命中不代表答案已通过校验</span></div>
+        <div id="evidence" class="documents"></div>
+      </section>
+      <section class="panel" aria-labelledby="rawTitle"><h2 id="rawTitle">原始记录</h2><p class="section-note">完整请求、响应及错误在下方按需展开。</p><div id="rawDetails"></div></section>
+    </div>
+    <footer>此页仅读取已保存的 Trace，不重新调用模型或知识库，不发送客户消息。</footer>
+  </main>
+  <script>
+    "use strict";
+    if (new URLSearchParams(location.search).get("embed") === "1" && window.self !== window.top) {
+      document.documentElement.classList.add("trace-embedded");
+    }
+    const $ = id => document.getElementById(id);
+    const nodeLabels = {load_context:"加载上下文", input_guard:"输入过滤", event_understanding:"理解问题与意图", boundary:"业务边界判断", skill_router:"选择业务技能", query_planner:"规划检索问题", retrieval:"检索知识", retrieval_grader:"评估知识是否充分", answer_generator:"生成回答", answer_verifier:"校验回答", finalize:"最终决策"};
+    const actionLabels = {reply:"回复", clarify:"追问", transfer:"转人工", reject:"拒绝", no_reply:"无需回复"};
+    const statusLabels = {running:"运行中", completed:"已完成", failed:"失败"};
+    let loading = false;
+
+    function element(tag, text, className = "") {
+      const node = document.createElement(tag);
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      if (className) node.className = className;
+      return node;
+    }
+    function object(value) { return value && typeof value === "object" && !Array.isArray(value) ? value : {}; }
+    function formatDuration(value) {
+      if (value === null || value === undefined || !Number.isFinite(Number(value))) return "未记录";
+      const ms = Math.max(0, Number(value));
+      return ms < 1000 ? Math.round(ms) + " 毫秒" : (ms / 1000).toFixed(ms < 10000 ? 2 : 1) + " 秒";
+    }
+    function formatTime(value) { const date = value ? new Date(value) : null; return date && !Number.isNaN(date.getTime()) ? date.toLocaleString("zh-CN", {hour12:false}) : "未记录"; }
+    function printable(value) { return typeof value === "string" ? value : JSON.stringify(value, null, 2) ?? "无"; }
+    function addMeta(target, label, value) { if (value !== undefined && value !== null && value !== "") target.append(element("span", label + "：" + value)); }
+    function jsonDetails(title, value) {
+      const details = element("details");
+      details.append(element("summary", title));
+      details.addEventListener("toggle", () => {
+        if (details.open && !details.querySelector("pre")) details.append(element("pre", printable(value)));
+      });
+      return details;
+    }
+    function collectEvidence(trace, nodes) {
+      let docs = null;
+      for (const node of nodes) {
+        const output = object(node.output_json);
+        if (Array.isArray(output.retrieved_documents)) docs = output.retrieved_documents;
+      }
+      if (docs === null) {
+        for (const node of nodes) {
+          const input = object(node.input_json);
+          if (Array.isArray(input.retrieved_documents)) docs = input.retrieved_documents;
+        }
+      }
+      if (docs === null) docs = Array.isArray(object(trace.response_json).evidence) ? trace.response_json.evidence : [];
+      const seen = new Set();
+      return docs.filter(doc => {
+        if (!doc || typeof doc !== "object") return false;
+        const key = JSON.stringify([doc.backend, doc.document_id, doc.chunk_id, doc.content]);
+        if (seen.has(key)) return false;
+        seen.add(key); return true;
+      });
+    }
+    function nodeSummary(node) {
+      const out = object(node.output_json);
+      const pieces = [];
+      if (out.resolved_query) pieces.push("理解的问题：" + out.resolved_query);
+      if (Array.isArray(out.intents) && out.intents.length) pieces.push("意图：" + out.intents.join("、"));
+      if (out.skill_id) pieces.push("技能：" + out.skill_id);
+      if (Array.isArray(out.rewritten_queries)) pieces.push("检索问题：" + out.rewritten_queries.join("；"));
+      if (Array.isArray(out.retrieved_documents)) {
+        const backends = [...new Set(out.retrieved_documents.map(doc => doc.backend).filter(Boolean))];
+        pieces.push("召回 " + out.retrieved_documents.length + " 条知识" + (backends.length ? " · " + backends.join("、") : ""));
+      }
+      const evaluation = out.retrieval_evaluation || out.answer_evaluation || out.boundary_result;
+      if (evaluation && typeof evaluation === "object") {
+        if (typeof evaluation.sufficient === "boolean") pieces.push(evaluation.sufficient ? "知识依据充分" : "知识依据不足");
+        if (typeof evaluation.passed === "boolean") pieces.push(evaluation.passed ? "校验通过" : "校验未通过");
+        if (evaluation.decision) pieces.push("判断：" + (actionLabels[evaluation.decision] || evaluation.decision));
+        if (evaluation.reason || evaluation.reason_code) pieces.push("原因：" + (evaluation.reason || evaluation.reason_code));
+      }
+      if (out.final_answer) pieces.push("生成内容：" + out.final_answer);
+      if (out.final_action) pieces.push("动作：" + (actionLabels[out.final_action] || out.final_action));
+      if (out.reason && !node.error_json) pieces.push("说明：" + out.reason);
+      return pieces.join("\n") || "本节点已记录，展开下方数据查看完整字段。";
+    }
+    function renderNodes(nodes, total) {
+      const target = $("nodes"); target.replaceChildren();
+      if (!nodes.length) { target.append(element("p", "暂无节点记录。若请求仍在运行，请稍后刷新。", "empty")); return; }
+      for (const node of nodes) {
+        const failed = node.status === "failed" || Boolean(node.error_json);
+        const card = element("article", null, "node" + (failed ? " failed" : ""));
+        const head = element("div", null, "node-head");
+        const name = element("h3", nodeLabels[node.node_name] || node.node_name || "未知节点", "node-name");
+        name.append(element("span", node.node_name || "", "technical"));
+        head.append(element("span", node.sequence ?? "—", "node-number"), name,
+          element("span", statusLabels[node.status] || node.status || "未记录", "pill" + (failed ? " failed" : node.status === "running" ? " running" : "")),
+          element("span", formatDuration(node.elapsed_ms), "duration"));
+        const bar = element("div", null, "bar"); const fill = element("span");
+        fill.style.width = (Number(total) > 0 ? Math.min(100, Math.max(0, Number(node.elapsed_ms) || 0) / total * 100) : 0) + "%";
+        bar.append(fill); card.append(head, bar, element("p", nodeSummary(node), "node-note"));
+        if (failed) card.append(element("p", "执行错误：" + printable(node.error_json || object(node.output_json).error || "节点未完成"), "node-error"));
+        const data = element("div", null, "json-group");
+        data.append(jsonDetails("输入数据（执行前状态）", node.input_json), jsonDetails("输出数据（本节点结果）", node.output_json));
+        if (node.error_json) data.append(jsonDetails("错误数据", node.error_json));
+        card.append(data); target.append(card);
+      }
+    }
+    function renderEvidence(docs) {
+      const target = $("evidence"); target.replaceChildren();
+      if (!docs.length) { target.append(element("p", "本次执行未记录检索证据，可能走了直接回复、拒绝或提前转人工路径。", "empty")); return; }
+      docs.forEach((doc, index) => {
+        const card = element("article", null, "document");
+        card.append(element("h3", (index + 1) + ". " + (doc.source || doc.title || doc.document_id || "未提供来源")));
+        const score = doc.provider_score ?? doc.score;
+        const meta = ["文档：" + (doc.document_id || "未提供"), "片段：" + (doc.chunk_id || "未提供"), "来源后端：" + (doc.backend || "未提供"), "相关度：" + (score ?? "未提供")];
+        if (doc.provider_score !== undefined) meta.push("排序分：" + (doc.score ?? "未提供"));
+        card.append(element("p", meta.join(" · "), "doc-meta"), element("div", doc.content || "此记录仅保存了证据元数据，未保存正文。", "prose"));
+        target.append(card);
+      });
+    }
+    function renderTrace(payload) {
+      const trace = object(payload.trace); const response = object(trace.response_json);
+      const request = object(trace.request_json); const conversation = object(request.conversation);
+      const nodes = Array.isArray(payload.nodes) ? payload.nodes.filter(node => node && typeof node === "object").slice().sort((a,b) => (Number(a.sequence) || 0) - (Number(b.sequence) || 0) || (Number(a.id) || 0) - (Number(b.id) || 0)) : [];
+      const docs = collectEvidence(trace, nodes);
+      $("content").hidden = false;
+      $("traceId").textContent = "Trace ID：" + (trace.trace_id || "未记录");
+      $("traceStatus").textContent = statusLabels[trace.status] || trace.status || "未记录";
+      $("finalAction").textContent = actionLabels[trace.final_action || response.final_action] || trace.final_action || (trace.status === "running" ? "等待结果" : "未记录");
+      $("durationLabel").textContent = trace.status === "running" ? "已运行时间" : "总耗时";
+      const started = trace.started_at ? new Date(trace.started_at).getTime() : NaN;
+      const elapsed = trace.elapsed_ms ?? (trace.status === "running" && Number.isFinite(started) ? Math.max(0, Date.now() - started) : null);
+      $("totalDuration").textContent = formatDuration(elapsed);
+      $("counts").textContent = nodes.length + " / " + docs.length;
+      $("question").textContent = trace.query || object(request.current_message).content || "未记录问题";
+      $("answer").textContent = trace.final_answer || response.reply || (trace.status === "running" ? "请求仍在执行，暂未生成最终回复。" : "本次没有最终回复，请查看最终动作和节点判断。");
+      $("reason").textContent = "判断原因：" + (response.reason || object(response.decision_summary).answer?.reason || "未记录");
+      $("requestMeta").replaceChildren();
+      addMeta($("requestMeta"), "开始时间", formatTime(trace.started_at)); addMeta($("requestMeta"), "完成时间", formatTime(trace.finished_at));
+      addMeta($("requestMeta"), "来源账号", conversation.account_id === "anonymous" ? "匿名来源（anonymous）" : conversation.account_id || "未记录");
+      addMeta($("requestMeta"), "绑定标签", conversation.binding_id || "未记录");
+      addMeta($("requestMeta"), "会话", trace.session_id || conversation.conversation_id);
+      addMeta($("requestMeta"), "会话类型", conversation.simulation_mode || conversation.conversation_type === "simulation" ? "模拟会话" : conversation.conversation_type);
+      $("answerMeta").replaceChildren();
+      addMeta($("answerMeta"), "风险", response.risk_level); addMeta($("answerMeta"), "模型", trace.model_version || object(response.versions).model);
+      addMeta($("answerMeta"), "技能", trace.skill_id); addMeta($("answerMeta"), "Graph", trace.graph_version);
+      addMeta($("answerMeta"), "自动发送", response.auto_send ? "是" : "否");
+      renderNodes(nodes, elapsed); renderEvidence(docs);
+      $("rawDetails").replaceChildren(jsonDetails("完整请求", trace.request_json), jsonDetails("完整响应", trace.response_json));
+      if (trace.error_json) $("rawDetails").append(jsonDetails("请求错误", trace.error_json));
+      if (payload.knowledge_gap) $("rawDetails").append(jsonDetails("知识审核关联", payload.knowledge_gap));
+      const nodeFailed = nodes.some(node => node.status === "failed" || node.error_json);
+      $("notice").hidden = trace.status !== "running" && trace.status !== "failed" && !nodeFailed;
+      $("notice").className = "notice" + (trace.status === "failed" || nodeFailed ? " error" : "");
+      $("notice").textContent = trace.status === "running" ? "此请求尚未结束，点击「刷新记录」查看新节点。刷新不会重新调用模型。" : "本次执行包含失败节点，请查看执行过程中的错误信息。";
+    }
+    function traceUrl() {
+      const match = /^\/traces\/legacy\/([^/]+)\/?$/.exec(window.location.pathname);
+      if (!match) throw new Error("Trace 地址格式不正确。");
+      const id = decodeURIComponent(match[1]);
+      if (!id || id.length > 200) throw new Error("Trace 编号无效。");
+      const params = new URLSearchParams(window.location.search);
+      params.delete("return_to");
+      params.delete("embed");
+      return "/api/legacy/traces/" + encodeURIComponent(id) + (params.size ? "?" + params.toString() : "");
+    }
+    async function loadTrace() {
+      if (loading) return;
+      loading = true; $("refreshButton").disabled = true; $("refreshButton").textContent = "读取中…";
+      const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 20000);
+      try {
+        const url = traceUrl(); $("rawLink").href = url; $("rawLink").hidden = false;
+        const params = new URLSearchParams(window.location.search);
+        const returnTo = params.get("return_to");
+        const listUrl = returnTo ? new URL(returnTo, window.location.origin) : null;
+        $("listLink").href = listUrl && listUrl.origin === window.location.origin && listUrl.pathname === "/traces/legacy"
+          ? listUrl.pathname + listUrl.search : "/traces/legacy";
+        $("versionSwitch").href = "/traces" + new URL($("listLink").href, window.location.origin).search;
+        params.delete("return_to");
+        params.delete("embed");
+        $("backLink").href = "/test" + (params.size ? "?" + params.toString() : "");
+        const response = await fetch(url, {cache:"no-store", signal:controller.signal});
+        if (response.status === 404) { $("content").hidden = true; throw new Error("未找到这条 Trace，可能编号错误或记录已清理。"); }
+        if (!response.ok) throw new Error("读取 Trace 失败（HTTP " + response.status + "），请稍后重试。");
+        const payload = await response.json();
+        if (!payload || !payload.trace || typeof payload.trace !== "object") throw new Error("Trace 数据格式不正确。");
+        renderTrace(payload);
+      } catch (error) {
+        $("notice").hidden = false; $("notice").className = "notice error";
+        $("notice").textContent = error.name === "AbortError" ? "读取超时，请稍后点击「刷新记录」重试。" : error.message || "无法连接本地 Runtime。";
+      } finally { clearTimeout(timer); loading = false; $("refreshButton").disabled = false; $("refreshButton").textContent = "刷新记录"; }
+    }
+    $("refreshButton").addEventListener("click", loadTrace);
+    void loadTrace();
+  </script>
+</body>
+</html>

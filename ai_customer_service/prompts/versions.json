@@ -1,0 +1,8 @@
+{
+  "decision": "1.4.1",
+  "query_planner": "1.8.0",
+  "retrieval_grader": "2.7.2",
+  "answer_generator": "2.8.0",
+  "answer_verifier": "2.7.2",
+  "customer_reply_style": "1.0.1"
+}

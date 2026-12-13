@@ -1,0 +1,15 @@
+id: human_handoff
+version: 1.1.0
+status: production
+description: 仅处理个人实时状态、人工权限执行、规则冲突和高风险最终裁决
+intent:
+  include:
+    - 投诉赔付和权限特批
+    - 账号订单审核等实时状态
+    - 规则冲突或需要最终裁决
+retrieval:
+  enabled: false
+answer:
+  required_fields: []
+  forbidden:
+    - 自动发送未经核实的结论

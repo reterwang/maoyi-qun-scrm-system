@@ -1,0 +1,4 @@
+# Windows SCRM client dependencies; optional services have separate requirements.
+cryptography==46.0.3
+PyMySQL==1.1.1
+openpyxl==3.1.5

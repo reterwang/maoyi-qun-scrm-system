@@ -1,0 +1,10 @@
+1.获取源码:从本机共享文件夹复制一份到自己的开发目录:
+\\10.238.123.5\报价数据\AI-agent-service
+2.修改、测试、打包:使用 scripts\build_windows_package.ps1,指定新版本号生成EXE。
+3.停止服务后部署:备份旧EXE,替换第二台的:
+C:\Users\Administrator\Desktop\AI-SCRM\程序\SCRM.exe
+改了管理器则同时替换Launcher.exe。
+4.保留原配置和数据:不要覆盖
+.env、
+weiling 和 C: Users\Administrator/AppData\Local\AI-SCRM。
+5.从桌面"启动SCRM"重新启动并验证

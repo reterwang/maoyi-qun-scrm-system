@@ -1,0 +1,75 @@
+# Runtime databases and SQLite sidecar files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Local runtime config/state may contain tokens or machine-specific values
+customer_service_config.json
+customer_service_config.json.bak*
+customer_service_config.pre_*.json
+customer_service_state.json
+auth_state.bin
+high_intent_secrets.bin*
+bootstrap-admin.txt
+
+# Secret-bearing environment and key material. Commit only example files.
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+.zzcli/
+
+# Logs, downloaded media, generated outputs, and local caches
+logs/
+media/
+outputs/
+uploads/
+updates/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Large/binary local reference files and bundled client artifacts
+wecom/
+知识库整理/
+*.xlsx
+*.xls
+*.pdf
+*.docx
+*.dll
+*.exe
+*.previous
+wecom_customer_service_demo.pre_*.py
+__MACOSX/
+
+# Local editor/system noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# AI Runtime local secrets and caches
+ai_customer_service/.env
+ai_customer_service/.pytest_cache/
+
+# SCRM admin runtime database, signing keys, and bootstrap credentials
+scrm_admin/data/
+scrm_admin/wheelhouse/
+
+# Reproducible build and deployment outputs
+dist/
+.build/
+
+# Private migration bundles and vendor runtime caches stay on the local machine.
+/AI-SCRM-*迁移包/
+/AI-SCRM-*.zip
+/weiling/
